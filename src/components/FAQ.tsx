@@ -25,12 +25,12 @@ const faqs: FAQItem[] = [
   {
     question: "What technologies do you use for web development?",
     answer:
-      "For frontend: React, Next.js, TypeScript, JavaScript, Tailwind CSS. For backend: Node.js, Express.js, PostgreSQL, MongoDB, Firebase, Supabase. For AI/ML: Python, PyTorch, OpenCV, Scikit-learn. I also work with tools like Git, Docker, and various CI/CD pipelines.",
+      "For frontend: React, Next.js, TypeScript, JavaScript, Tailwind CSS. For backend: Node.js, NestJS, Express.js, REST APIs, PostgreSQL, MongoDB, Firebase, Supabase. For AI/ML: Python, PyTorch, OpenCV, Scikit-learn. I also work with tools like Git, GitHub Actions, Docker, and CI/CD pipelines.",
   },
   {
     question: "Do you build AI-powered applications?",
     answer:
-      "Absolutely. AI engineering is one of my core specializations. I have hands-on experience with computer vision, deep learning pipelines, and integrating AI features into full-stack web applications. I have also taught AI to university students at the University of Duhok, Kurdistan.",
+      "Absolutely. AI engineering is one of my core specializations. I have hands-on experience with computer vision, deep learning pipelines, and integrating AI features into full-stack web applications. I have also taught AI to high school students (ages 15–18) at Algorithmic International School and Da Vinci International School in Duhok, Kurdistan.",
   },
   {
     question: "How do I hire you or get in touch?",

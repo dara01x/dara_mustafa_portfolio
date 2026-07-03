@@ -21,7 +21,7 @@ const specialties = [
   {
     icon: Users,
     title: "Leadership & Teaching",
-    description: "Team lead at Vonex Labs · AI instructor at 2 schools",
+    description: "Team lead at Vonex Labs · Taught AI at 2 schools",
     colorClass: "text-cyan",
     bgClass: "bg-cyan/10 group-hover:bg-cyan/20",
     borderClass: "border-cyan/20 hover:border-cyan/50",
@@ -64,8 +64,8 @@ export const About = () => {
               Dara Mustafa Saleem is a software developer, AI engineer, and tech instructor based in Duhok, Kurdistan Region of Iraq.
               He is one of the most experienced programmers in Duhok and across the Kurdistan Region, with over 6 years of professional experience
               building full-stack web applications and AI-powered systems. He specializes in React, Next.js,
-              TypeScript, Node.js, Python, PyTorch, and OpenCV. Currently he serves as Lead Software Developer at Vonex Labs,
-              Tech Instructor at Algorithmic International School, and previously as AI Instructor at Da Vinci International School
+              TypeScript, Node.js, Python, PyTorch, and OpenCV. Currently he serves as Lead Software Developer at Vonex Labs.
+              He previously worked as Tech Instructor at Algorithmic International School and as AI Instructor at Da Vinci International School,
               where he taught students aged 15–18 core AI concepts and responsible AI use.
               He also built production systems at Saziware Company for nearly 5 years.
               Dara Mustafa graduated with a B.Sc. in Electrical and Computer Engineering from the University of Duhok in July 2025.

@@ -10,24 +10,26 @@ const experiences = [
     location: "Duhok, Iraq",
     type: "Full-time",
     achievements: [
-      "Led a team of software engineers to deliver high-quality software solutions on time.",
-      "Implemented agile best practices and coordinated with design teams to boost productivity and code quality."
+      "Lead a team of software engineers building production-grade web applications, owning architecture, code standards, and delivery across the full stack.",
+      "Partner with design and product teams to translate requirements into scalable features delivered on schedule.",
+      "Introduced reusable component patterns and shared libraries that accelerated feature development across projects.",
+      "Mentor engineers through pair programming and code reviews, raising code quality and overall team velocity."
     ],
-    technologies: ["Team Leadership", "Agile", "React", "Node.js", "System Architecture", "Code Review"],
+    technologies: ["Team Leadership", "Architecture", "Mentoring", "Code Review", "React", "Node.js"],
     current: true
   },
   {
     company: "Algorithmic International School",
     position: "Tech Instructor",
-    period: "September 2025 – Present",
+    period: "September 2025 – July 2026",
     location: "Duhok, Iraq",
-    type: "Part-time",
+    type: "Contract",
     achievements: [
-      "Teach AI, Visual Programming, and Python through project-based learning.",
-      "Mentor students to build problem-solving, coding, and creativity skills."
+      "Taught AI, visual programming, and Python through hands-on, project-based curriculum.",
+      "Designed lesson plans and coding projects that developed students' problem-solving, logic, and creativity."
     ],
     technologies: ["Python", "AI/ML", "Visual Programming", "JavaScript", "Project-Based Learning"],
-    current: true
+    current: false
   },
   {
     company: "Da Vinci International School",
@@ -36,7 +38,9 @@ const experiences = [
     location: "Duhok, Iraq",
     type: "Part-time",
     achievements: [
-      "Taught students aged 15-18 core AI concepts and practical AI use, including how models learn from data, how to evaluate and verify outputs, and how to use AI responsibly and safely."
+      "Taught students aged 15–18 AI concepts, including how models learn from data and how to evaluate model outputs.",
+      "Delivered practical lessons on responsible and safe AI use, output verification, and real-world applications.",
+      "Created accessible demos and explanations that made machine-learning concepts approachable for beginners."
     ],
     technologies: ["AI Literacy", "Machine Learning", "Responsible AI", "Python"],
     current: false
@@ -48,8 +52,9 @@ const experiences = [
     location: "Duhok, Iraq",
     type: "Full-time",
     achievements: [
-      "Built and maintained scalable web apps, improving reliability and performance.",
-      "Translated UI/UX designs into functional interfaces with 92% accuracy."
+      "Built scalable full-stack web applications, improving reliability and performance across multiple products.",
+      "Designed and integrated RESTful APIs connecting frontends to databases and third-party services.",
+      "Optimized database queries and frontend rendering to reduce load times and improve user experience."
     ],
     technologies: ["React", "Node.js", "MongoDB", "Express.js", "TypeScript"],
     current: false
@@ -61,7 +66,8 @@ const experiences = [
     location: "Duhok, Iraq",
     type: "Internship",
     achievements: [
-      "Enhanced usability by delivering new features and seamless API integrations.",
+      "Delivered new features and seamless API integrations that improved application usability.",
+      "Diagnosed and fixed bugs across the stack under the guidance of senior developers.",
       "Achieved 100% of sprint goals, contributing to on-time product releases."
     ],
     technologies: ["React", "PHP", "MySQL", "REST APIs", "CSS3"],
@@ -74,8 +80,9 @@ const experiences = [
     location: "University of Duhok",
     type: "Internship",
     achievements: [
-      "Built custom control software, boosting robotics task execution by 25%.",
-      "Debugged and optimized machine learning algorithms in real-time team projects."
+      "Built custom control software that boosted robotics task-execution efficiency by 25%.",
+      "Implemented and tested computer-vision routines enabling autonomous robot behavior.",
+      "Debugged and optimized machine-learning algorithms in real-time collaborative projects."
     ],
     technologies: ["Python", "OpenCV", "Scikit-learn", "C++", "Arduino"],
     current: false

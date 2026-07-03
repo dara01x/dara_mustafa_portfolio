@@ -1,10 +1,9 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { 
+import {
   SiJavascript,
   SiTypescript,
   SiPython,
   SiPhp,
-  SiMysql,
   SiCplusplus,
   SiReact,
   SiNextdotjs,
@@ -12,6 +11,7 @@ import {
   SiHtml5,
   SiCss3,
   SiNodedotjs,
+  SiNestjs,
   SiExpress,
   SiMongodb,
   SiPostgresql,
@@ -23,17 +23,18 @@ import {
   SiGit,
   SiPostman,
   SiGithubactions,
+  SiDocker,
   SiCanva,
   SiFigma,
   SiAdobephotoshop,
   SiAdobeillustrator,
   SiVite
 } from "react-icons/si";
-import { Code, Database, Brain, Palette, Eye } from "lucide-react";
+import { Code, Database, Brain, Palette, Eye, Webhook, Workflow, Boxes } from "lucide-react";
 
 const skillCategories = [
   {
-    title: "Programming Languages",
+    title: "Languages",
     icon: Code,
     color: "primary",
     skills: [
@@ -41,12 +42,11 @@ const skillCategories = [
       { name: "TypeScript", icon: SiTypescript, color: "#3178C6" },
       { name: "Python", icon: SiPython, color: "#3776AB" },
       { name: "PHP", icon: SiPhp, color: "#777BB4" },
-      { name: "SQL", icon: SiMysql, color: "#4479A1" },
       { name: "C++", icon: SiCplusplus, color: "#00599C" }
     ]
   },
   {
-    title: "Frontend Development",
+    title: "Frontend",
     icon: Code,
     color: "accent",
     skills: [
@@ -58,21 +58,16 @@ const skillCategories = [
     ]
   },
   {
-    title: "Backend Development",
-    icon: Code,
+    title: "Backend",
+    icon: Database,
     color: "cyan",
     skills: [
       { name: "Node.js", icon: SiNodedotjs, color: "#339933" },
-      { name: "Express.js", icon: SiExpress, color: "#FFFFFF" }
-    ]
-  },
-  {
-    title: "Databases",
-    icon: Database,
-    color: "primary",
-    skills: [
-      { name: "MongoDB", icon: SiMongodb, color: "#47A248" },
+      { name: "NestJS", icon: SiNestjs, color: "#E0234E" },
+      { name: "Express.js", icon: SiExpress, color: "#FFFFFF" },
+      { name: "REST APIs", icon: Webhook, color: "#0EA5E9" },
       { name: "PostgreSQL", icon: SiPostgresql, color: "#336791" },
+      { name: "MongoDB", icon: SiMongodb, color: "#47A248" },
       { name: "Firebase", icon: SiFirebase, color: "#FFCA28" },
       { name: "Supabase", icon: SiSupabase, color: "#3ECF8E" }
     ]
@@ -90,28 +85,30 @@ const skillCategories = [
     ]
   },
   {
-    title: "Tools & Platforms",
-    icon: Code,
+    title: "DevOps & Cloud",
+    icon: Workflow,
     color: "cyan",
     skills: [
       { name: "Git", icon: SiGit, color: "#F05032" },
+      { name: "GitHub Actions", icon: SiGithubactions, color: "#2088FF" },
       { name: "Postman", icon: SiPostman, color: "#FF6C37" },
-      { name: "Vite", icon: SiVite, color: "#646CFF" },
-      { name: "GitHub Actions", icon: SiGithubactions, color: "#2088FF" }
+      { name: "Docker", icon: SiDocker, color: "#2496ED" },
+      { name: "CI/CD", icon: Workflow, color: "#8B5CF6" },
+      { name: "Microservices", icon: Boxes, color: "#14B8A6" },
+      { name: "Vite", icon: SiVite, color: "#646CFF" }
     ]
   },
   {
-    title: "Design Tools",
+    title: "Design",
     icon: Palette,
     color: "primary",
     skills: [
+      { name: "Figma", icon: SiFigma, color: "#F24E1E" },
       { name: "Photoshop", icon: SiAdobephotoshop, color: "#31A8FF" },
       { name: "Illustrator", icon: SiAdobeillustrator, color: "#FF9A00" },
-      { name: "Figma", icon: SiFigma, color: "#F24E1E" },
       { name: "Canva", icon: SiCanva, color: "#00C4CC" }
     ]
   },
-  
 ];
 
 const getColorClasses = (color: string) => {
