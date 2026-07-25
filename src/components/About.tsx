@@ -21,7 +21,7 @@ const specialties = [
   {
     icon: Users,
     title: "Leadership & Teaching",
-    description: "Team lead at Vonex Labs · Taught AI at 2 schools",
+    description: "Head of Technology at Gulsher Group · Taught AI at 2 schools",
     colorClass: "text-cyan",
     bgClass: "bg-cyan/10 group-hover:bg-cyan/20",
     borderClass: "border-cyan/20 hover:border-cyan/50",
@@ -64,7 +64,7 @@ export const About = () => {
               Dara Mustafa Saleem is a software developer, AI engineer, and tech instructor based in Duhok, Kurdistan Region of Iraq.
               He is one of the most experienced programmers in Duhok and across the Kurdistan Region, with over 6 years of professional experience
               building full-stack web applications and AI-powered systems. He specializes in React, Next.js,
-              TypeScript, Node.js, Python, PyTorch, and OpenCV. Currently he serves as Lead Software Developer at Vonex Labs.
+              TypeScript, Node.js, Python, PyTorch, and OpenCV. Currently he serves as Head of Technology at Gulsher Group.
               He previously worked as Tech Instructor at Algorithmic International School and as AI Instructor at Da Vinci International School,
               where he taught students aged 15–18 core AI concepts and responsible AI use.
               He also built production systems at Saziware Company for nearly 5 years.
@@ -107,7 +107,7 @@ export const About = () => {
                 <div className="flex flex-wrap gap-2 sm:gap-3">
                   <div className="flex items-center gap-2 px-3 py-1.5 bg-green-500/10 border border-green-500/25 rounded-full">
                     <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse flex-shrink-0" />
-                    <span className="text-xs sm:text-sm text-green-400 font-medium whitespace-nowrap">Lead Dev @ Vonex Labs</span>
+                    <span className="text-xs sm:text-sm text-green-400 font-medium whitespace-nowrap">Head of Technology @ Gulsher Group</span>
                   </div>
                   <div className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 border border-primary/25 rounded-full">
                     <MapPin className="w-3 h-3 text-primary flex-shrink-0" />
