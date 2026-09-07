@@ -76,6 +76,48 @@ export const projectsData: Project[] = [
     status: "Completed"
   },
   {
+    slug: "k-engineer-career-platform",
+    title: "K-Engineer — AI Engineering Career Platform",
+    description: "AI-powered career platform with ATS resume generation, CV scoring, and a live job marketplace.",
+    longDescription: "K-Engineer is an AI-powered career platform built for engineers, combining resume tooling with a real-time job marketplace. It generates ATS-optimized resumes from structured profile data and scores uploaded PDF CVs using multimodal analysis, returning actionable feedback on formatting, keyword coverage, and role fit. The marketplace side connects engineers with employers through role-based dashboards, letting candidates track applications and recruiters manage postings and pipelines from a single interface. Built with React, TypeScript, and Vite on the frontend and Firebase for authentication, data, and real-time synchronization.",
+    image: "/project_cover_images/k-engineer.svg",
+    screenshots: [],
+    technologies: ["React", "TypeScript", "Vite", "Tailwind CSS", "shadcn/ui", "Firebase", "AI Integration"],
+    features: [
+      "ATS-optimized resume generation from structured profile data",
+      "Multimodal PDF CV scoring with actionable improvement feedback",
+      "Real-time job marketplace with live posting and application updates",
+      "Role-based dashboards for candidates and employers",
+      "Application tracking and recruiter pipeline management",
+      "Firebase Authentication with granular access control"
+    ],
+    github: "https://github.com/dara01x/k-engineer",
+    demo: "https://k-engineer-hub.vercel.app/",
+    type: "AI/ML",
+    status: "Production"
+  },
+  {
+    slug: "gulsher-group-platform",
+    title: "Gulsher Group — Corporate & Operations Platform",
+    description: "Corporate web platform with a full internal operations suite for a multi-sector business group.",
+    longDescription: "The Gulsher Group platform pairs a public-facing corporate website with a complete internal operations suite for a multi-sector business group. The internal side covers HR and employee management, leave request and approval workflows, and payment tracking, all behind role-based access control so each department sees only what it needs. Built with Next.js and TypeScript on a Node.js and PostgreSQL backend, the system was designed to consolidate operations that previously ran across disconnected spreadsheets and manual processes into a single auditable platform.",
+    image: "/project_cover_images/gulsher-group.svg",
+    screenshots: [],
+    technologies: ["Next.js", "TypeScript", "Node.js", "PostgreSQL", "Tailwind CSS"],
+    features: [
+      "Public corporate website for a multi-sector business group",
+      "Employee management with departmental records and profiles",
+      "Leave request, approval, and balance tracking workflows",
+      "Payment and payroll tracking across the organization",
+      "Role-based access control scoped by department",
+      "Server-rendered Next.js frontend on a PostgreSQL backend"
+    ],
+    github: null,
+    demo: "https://gulshergroup.com/",
+    type: "Full-Stack",
+    status: "Production"
+  },
+  {
     slug: "fastaqar-portal-v2",
     title: "Fast Aqar",
     description: "Real estate portal for property/project management with Mapbox mapping.",
@@ -145,8 +187,8 @@ export const projectsData: Project[] = [
       "Dark/light mode support",
       "One-click PDF download"
     ],
-    github: null,
-    demo: "https://invonest.me/",
+    github: "https://github.com/dara01x/Invonest",
+    demo: "https://invonest.site/",
     type: "Full-Stack",
     status: "Production"
   }

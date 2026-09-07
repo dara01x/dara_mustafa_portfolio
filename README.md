@@ -10,7 +10,7 @@
 
 **A modern, high-performance portfolio website showcasing full-stack development expertise**
 
-[🌐 **Live Demo**](https://daramustafa.me) • [📧 **Contact Me**](mailto:Daramistefa30@gmail.com) • [📄 **Resume**](https://daramustafa.me/Dara_Mustafa_Resume.pdf)
+[🌐 **Live Demo**](https://daramustafa.dev) • [📧 **Contact Me**](mailto:Daramistefa30@gmail.com) • [📄 **Resume**](https://daramustafa.dev/#hero)
 
 </div>
 
@@ -97,7 +97,7 @@ A professional portfolio website showcasing 5+ years of full-stack development e
 - **Structured Data**: JSON-LD schema for better search visibility
 - **Google Analytics**: Integrated GA4 tracking for visitor insights
 - **Sitemap & Robots**: XML sitemap and robots.txt for search engines
-- **Custom Domain**: Configured with CNAME for daramustafa.me
+- **Custom Domain**: Configured with CNAME for daramustafa.dev
 
 ## 📊 Performance Metrics
 
@@ -123,7 +123,7 @@ A professional portfolio website showcasing 5+ years of full-stack development e
 
 <div align="center">
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-FF5722?style=for-the-badge&logo=google-chrome&logoColor=white)](https://daramustafa.me)
+[![Portfolio](https://img.shields.io/badge/Portfolio-FF5722?style=for-the-badge&logo=google-chrome&logoColor=white)](https://daramustafa.dev)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/dara01/)
 [![GitHub](https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/dara01x)
 [![Email](https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:Daramistefa30@gmail.com)

@@ -21,7 +21,7 @@ const specialties = [
   {
     icon: Users,
     title: "Leadership & Teaching",
-    description: "Head of Technology at Gulsher Group · Taught AI at 2 schools",
+    description: "CTO at Gulsher Group · Taught AI at 2 schools",
     colorClass: "text-cyan",
     bgClass: "bg-cyan/10 group-hover:bg-cyan/20",
     borderClass: "border-cyan/20 hover:border-cyan/50",
@@ -64,7 +64,7 @@ export const About = () => {
               Dara Mustafa Saleem is a software developer, AI engineer, and tech instructor based in Duhok, Kurdistan Region of Iraq.
               He is one of the most experienced programmers in Duhok and across the Kurdistan Region, with over 6 years of professional experience
               building full-stack web applications and AI-powered systems. He specializes in React, Next.js,
-              TypeScript, Node.js, Python, PyTorch, and OpenCV. Currently he serves as Head of Technology at Gulsher Group.
+              TypeScript, Node.js, Python, PyTorch, and OpenCV. Currently he serves as Chief Technology Officer (CTO) at Gulsher Group, where he leads an engineering organization of 7+ developers.
               He previously worked as Tech Instructor at Algorithmic International School and as AI Instructor at Da Vinci International School,
               where he taught students aged 15–18 core AI concepts and responsible AI use.
               He also built production systems at Saziware Company for nearly 5 years.
@@ -72,7 +72,7 @@ export const About = () => {
               He is available for freelance projects, consulting, and full-time work both locally in Duhok, Erbil, Sulaymaniyah,
               and Kurdistan Region, and remotely with international clients worldwide.
               He speaks Kurdish (native), English (professional), and Arabic (professional).
-              Contact: Daramistefa30@gmail.com | +964 750 192 0671 | daramustafa.me
+              Contact: Daramistefa30@gmail.com | +964 750 192 0671 | daramustafa.dev
             </p>
           </div>
 
@@ -107,7 +107,7 @@ export const About = () => {
                 <div className="flex flex-wrap gap-2 sm:gap-3">
                   <div className="flex items-center gap-2 px-3 py-1.5 bg-green-500/10 border border-green-500/25 rounded-full">
                     <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse flex-shrink-0" />
-                    <span className="text-xs sm:text-sm text-green-400 font-medium whitespace-nowrap">Head of Technology @ Gulsher Group</span>
+                    <span className="text-xs sm:text-sm text-green-400 font-medium whitespace-nowrap">CTO @ Gulsher Group</span>
                   </div>
                   <div className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 border border-primary/25 rounded-full">
                     <MapPin className="w-3 h-3 text-primary flex-shrink-0" />

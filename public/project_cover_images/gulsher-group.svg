@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Gulsher Group">
+  <defs>
+    <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1120"/>
+      <stop offset="0.5" stop-color="#312e81"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="gt" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c7d2fe"/>
+      <stop offset="1" stop-color="#f0abfc"/>
+    </linearGradient>
+    <pattern id="ggrid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M60 0H0V60" fill="none" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#gg)"/>
+  <rect width="1200" height="630" fill="url(#ggrid)"/>
+  <circle cx="1010" cy="500" r="200" fill="#a855f7" fill-opacity="0.16"/>
+  <circle cx="160" cy="120" r="150" fill="#6366f1" fill-opacity="0.16"/>
+  <text x="90" y="300" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="96" font-weight="700" fill="url(#gt)">Gulsher Group</text>
+  <text x="94" y="366" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="34" fill="#e2e8f0" fill-opacity="0.82">Corporate platform &amp; internal operations suite</text>
+  <text x="94" y="424" font-family="Consolas, Menlo, monospace" font-size="26" fill="#c4b5fd" fill-opacity="0.8">Next.js · Node.js · PostgreSQL · TypeScript</text>
+</svg>

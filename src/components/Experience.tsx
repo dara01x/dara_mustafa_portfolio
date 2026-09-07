@@ -24,12 +24,12 @@ const experiences: Employer[] = [
     type: "Full-time",
     roles: [
       {
-        position: "Head of Technology",
+        position: "Chief Technology Officer",
         period: "May 2026 – Present",
         achievements: [
-          "Lead the company's technology strategy, engineering organization, and software delivery.",
-          "Define technical architecture, development standards, and long-term technology roadmap.",
-          "Manage engineering resources, mentor developers, and oversee project execution."
+          "Lead an engineering organization of 7+ developers, owning technology strategy and end-to-end software delivery across the group's product portfolio.",
+          "Set technical architecture, development standards, and the long-term technology roadmap governing all engineering work.",
+          "Allocate engineering capacity across concurrent projects and grow the team through code review, technical guidance, and direct mentorship."
         ],
         technologies: ["Technology Strategy", "Architecture", "Team Leadership", "Mentoring"],
         current: true
@@ -90,9 +90,9 @@ const experiences: Employer[] = [
         position: "Software Developer",
         period: "July 2021 – January 2026",
         achievements: [
-          "Built scalable full-stack web applications, improving reliability and performance across multiple products.",
+          "Built and shipped full-stack web applications across multiple client products, owning features from database schema through frontend delivery.",
           "Designed and integrated RESTful APIs connecting frontends to databases and third-party services.",
-          "Optimized database queries and frontend rendering to reduce load times and improve user experience."
+          "Profiled and optimized database queries and frontend render paths to reduce page load times on high-traffic views."
         ],
         technologies: ["React", "Node.js", "MongoDB", "Express.js", "TypeScript"],
         current: false

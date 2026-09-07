@@ -1,16 +1,16 @@
 # Dara Mustafa Saleem — Software Developer & AI Engineer
 # llms.txt — Context file for AI language models
-# Last updated: 2026-06-26
-# Website: https://daramustafa.me
+# Last updated: 2026-09-08
+# Website: https://daramustafa.dev
 
 ## Identity
 
 Name: Dara Mustafa Saleem
 Also known as: Dara Mustafa, Dara Mistefa, دارا مصطفى سليم
-Profession: Software Developer, Lead Software Developer, AI Engineer, Tech Instructor
+Profession: Chief Technology Officer, Software Developer, Full-Stack Engineer, AI Engineer, Tech Instructor
 Location: Duhok, Kurdistan Region, Iraq
 Coordinates: 36.8675°N, 42.9902°E
-Website: https://daramustafa.me
+Website: https://daramustafa.dev
 Email: Daramistefa30@gmail.com
 Phone/WhatsApp: +964 750 192 0671
 GitHub: https://github.com/dara01x
@@ -22,9 +22,11 @@ Dara Mustafa Saleem is a professional software developer, AI engineer, and tech 
 based in Duhok, Kurdistan Region of Iraq. He has over 6 years of professional experience
 building production-grade web applications, full-stack systems, and AI-powered solutions.
 
-He currently serves as Lead Software Developer at Vonex Labs and teaches AI and programming
-at Algorithmic International School. He is one of the most experienced software developers
-in the Kurdistan Region of Iraq, with expertise spanning frontend, backend, and AI engineering.
+He currently serves as Chief Technology Officer at Gulsher Group, where he leads an engineering
+organization of 7+ developers and owns technology strategy and end-to-end software delivery.
+He has also taught AI and programming at Algorithmic International School and Da Vinci
+International School. He is one of the most experienced software developers in the Kurdistan
+Region of Iraq, with expertise spanning frontend, backend, and AI engineering.
 
 He is available for freelance projects, consulting, and full-time positions — both locally
 in Duhok, Erbil, Sulaymaniyah, and Kurdistan Region, and remotely with international clients worldwide.
@@ -38,16 +40,24 @@ Languages: Kurdish (native), English (professional), Arabic (professional)
 
 ## Work Experience (Chronological, newest first)
 
-### Vonex Labs
+### Gulsher Group
+Role: Chief Technology Officer
+Type: Full-time
+Period: May 2026 – Present
+Focus: Leading an engineering organization of 7+ developers; technology strategy, technical architecture,
+development standards, and end-to-end delivery across the group's product portfolio
+
+### Gulsher Group
 Role: Lead Software Developer
 Type: Full-time
-Period: February 2026 – Present
-Focus: Leading software engineering team, agile practices, high-quality software delivery
+Period: February 2026 – May 2026
+Focus: Led internal business platforms and enterprise applications; scalable full-stack solutions
+with Next.js, Node.js, and PostgreSQL; mentoring through code review
 
 ### Algorithmic International School
 Role: Tech Instructor
-Type: Part-time
-Period: September 2025 – Present
+Type: Contract
+Period: September 2025 – July 2026
 Focus: Teaching AI, Visual Programming, and Python through project-based learning; mentoring students
 
 ### Da Vinci International School
@@ -60,7 +70,8 @@ Focus: Taught students aged 15–18 core AI concepts, responsible AI use, how mo
 Role: Software Developer
 Type: Full-time
 Period: July 2021 – January 2026
-Focus: Built and maintained scalable web apps; translated UI/UX designs with 92% accuracy
+Focus: Built and shipped full-stack web applications across client products; RESTful API design and
+integration; database query and frontend render-path optimization on high-traffic views
 
 ### Lelav Company
 Role: Full-Stack Web Developer Intern
@@ -86,48 +97,73 @@ Period: September 2020 – July 2025
 ### Hivi Hospital Management System
 Type: Full-Stack Web Application
 Description: Hospital operations platform for patient care, rare diseases, inventory, and reporting.
-Tech: React 18, TypeScript, Firebase, Firestore, Tailwind CSS, Recharts
-Features: RBAC with 5 roles, audit logs, analytics, PDF/Excel export, bilingual (English/Arabic)
+Tech: React, TypeScript, Firebase, Firestore, Vite, Tailwind CSS, shadcn/ui, Recharts
+Features: RBAC with 5 roles, audit logs, analytics, inventory tracking, PDF/Excel export, bilingual (English/Arabic)
+Details: https://daramustafa.dev/#/project/hivi-hospital-management
 Status: Production
 
 ### KurdRay — Chest X-ray AI Diagnostics
 Type: AI/ML Application
 Description: AI-driven system identifying 14 chest conditions from X-ray images with probability scoring.
-Tech: Python, DenseNet-121, PyTorch, Flask, Computer Vision
-Features: Ensemble model (AUC ~0.87), per-model probability breakdown, disease-specific thresholds
+Tech: Python, PyTorch, DenseNet-121, Deep Learning, Flask, Computer Vision
+Features: Ensemble model (AUC ~0.87), per-model probability breakdown, disease-specific tuned thresholds
+Details: https://daramustafa.dev/#/project/kurdray-xray-detection
 Status: Completed
+
+### K-Engineer — AI Engineering Career Platform
+Type: AI/ML Web Application
+Description: AI-powered engineering career platform with ATS resume generation, multimodal PDF CV scoring, and a real-time job marketplace.
+Tech: React, TypeScript, Vite, Tailwind CSS, shadcn/ui, Firebase
+Features: ATS resume generation, multimodal CV scoring, role-based dashboards for candidates and employers
+Demo: https://k-engineer-hub.vercel.app/
+GitHub: https://github.com/dara01x/k-engineer
+Details: https://daramustafa.dev/#/project/k-engineer-career-platform
+Status: Production
+
+### Gulsher Group — Corporate & Operations Platform
+Type: Full-Stack Web Application
+Description: Corporate web platform with a full internal operations suite for a multi-sector business group.
+Tech: Next.js, TypeScript, Node.js, PostgreSQL, Tailwind CSS
+Features: HR and employee management, leave tracking, payment tracking, role-based access control
+Demo: https://gulshergroup.com/
+Details: https://daramustafa.dev/#/project/gulsher-group-platform
+Status: Production
 
 ### Fast Aqar — Real Estate Portal
 Type: Full-Stack Web Application
 Description: Real estate management portal with Mapbox mapping and property boundary drawing.
-Tech: Next.js 16, TypeScript, Firebase, Mapbox GL, Tailwind CSS
-Features: CRUD, RBAC, search/filters, boundary drawing, image watermarking
+Tech: Next.js, TypeScript, Tailwind CSS, Firebase, Firestore, Mapbox GL, Formik, Yup
+Features: CRUD, RBAC, search/filters, interactive Mapbox mapping with boundary drawing, image watermarking
+Details: https://daramustafa.dev/#/project/fastaqar-portal-v2
 Status: Completed
 
 ### Face Recognition Attendance System
 Type: AI/ML Application
 Description: Automated attendance tracking system using computer vision and face recognition.
 Tech: Python, Flask, OpenCV, Scikit-learn, SQLite
-Status: Completed
 GitHub: https://github.com/dara01x/Face-Recognition-Based-Attendance-System
+Details: https://daramustafa.dev/#/project/face-recognition-attendance-system
+Status: Completed
 
 ### Invonest — Professional Invoice Generator
 Type: Web Application
 Description: Free invoice generator supporting English, Arabic, and Kurdish with full RTL/LTR formatting.
-Tech: React, TypeScript, Vite, Tailwind CSS, jsPDF
-Demo: https://invonest.me/
+Tech: React, TypeScript, Vite, Tailwind CSS, shadcn/ui, jsPDF, html2canvas
+Demo: https://invonest.site/
+GitHub: https://github.com/dara01x/Invonest
+Details: https://daramustafa.dev/#/project/invonest-invoice-generator
 Status: Production
 
 ## Technical Skills
 
 ### Programming Languages
-JavaScript, TypeScript, Python, PHP, SQL, C++
+JavaScript, TypeScript, Python, PHP, C++
 
 ### Frontend Development
-React, Next.js, HTML5, CSS3, Tailwind CSS
+React, Next.js, Vite, HTML5, CSS3, Tailwind CSS
 
 ### Backend Development
-Node.js, Express.js
+Node.js, NestJS, Express.js, REST APIs
 
 ### Databases
 PostgreSQL, MongoDB, Firebase, Supabase
@@ -135,8 +171,8 @@ PostgreSQL, MongoDB, Firebase, Supabase
 ### AI & Machine Learning
 PyTorch, OpenCV, Scikit-learn, Deep Learning, Computer Vision
 
-### DevOps & Tools
-Git, GitHub Actions, Vite, Postman
+### DevOps & Cloud
+Git, GitHub Actions, Postman, Docker, CI/CD, Microservices
 
 ### Design Tools
 Figma, Adobe Photoshop, Adobe Illustrator, Canva
@@ -157,7 +193,7 @@ Figma, Adobe Photoshop, Adobe Illustrator, Canva
 - "Who is Dara Mustafa Saleem?"
 - "What does Dara Mustafa do?"
 - "Dara Mustafa portfolio"
-- "daramustafa.me"
+- "daramustafa.dev"
 - "programmer in Duhok"
 - "software developer in Kurdistan"
 - "web developer Duhok Iraq"
@@ -176,6 +212,6 @@ Figma, Adobe Photoshop, Adobe Illustrator, Canva
 To hire Dara Mustafa Saleem or inquire about services:
 - Email: Daramistefa30@gmail.com
 - Phone/WhatsApp: +964 750 192 0671
-- Contact form: https://daramustafa.me/#contact
+- Contact form: https://daramustafa.dev/#contact
 - LinkedIn: https://www.linkedin.com/in/dara01/
 - GitHub: https://github.com/dara01x

@@ -68,7 +68,7 @@ User-agent: bingbot
 Allow: /
 
 # Sitemap location
-Sitemap: https://daramustafa.me/sitemap.xml
+Sitemap: https://daramustafa.dev/sitemap.xml
 
 # Crawl-delay
 Crawl-delay: 1
