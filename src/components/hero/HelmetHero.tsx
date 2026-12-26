@@ -32,8 +32,6 @@ export const HelmetHero = () => {
   const text = useRef<HTMLDivElement>(null);
   const footer = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const slider = useRef<HTMLDivElement>(null);
-  const range = useRef<HTMLInputElement>(null);
   const nav = useRef<HTMLElement>(null);
   const [no3d, setNo3d] = useState(false);
 
@@ -45,7 +43,6 @@ export const HelmetHero = () => {
       header: header.current!,
       text: text.current!,
       footer: footer.current!,
-      slider: slider.current!,
       links: [...nav.current!.querySelectorAll("a")],
     };
     let gone = false;
@@ -73,7 +70,6 @@ export const HelmetHero = () => {
         helmet = await createHelmet({
           ...pieces,
           canvas: canvas.current!,
-          range: range.current!,
           onLost: () => {
             helmet?.dispose();
             helmet = null;
@@ -165,11 +161,6 @@ export const HelmetHero = () => {
           aria-label="A bone-white and orange armoured robot head. It comes apart, and its parts lead to the pages."
         />
       )}
-      <div className="hh-slider" ref={slider}>
-        <span aria-hidden="true">Assembled</span>
-        <input ref={range} type="range" min="0" max="100" defaultValue="100" aria-label="Take the helmet apart" />
-        <span aria-hidden="true">Exploded</span>
-      </div>
 
       <footer className="hh-footer" ref={footer}>
         <nav ref={nav} aria-label="Main">

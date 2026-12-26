@@ -61,8 +61,6 @@ interface HelmetOptions {
   text: HTMLElement;
   footer: HTMLElement;
   canvas: HTMLCanvasElement;
-  slider: HTMLElement;
-  range: HTMLInputElement;
   links: HTMLAnchorElement[];
   /** The graphics card gave up. */
   onLost: () => void;
@@ -73,7 +71,7 @@ export interface Helmet {
 }
 
 export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
-  const { root, canvas, range } = options;
+  const { root, canvas } = options;
   const calm = prefersCalm();
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const listeners = new AbortController();
@@ -208,12 +206,11 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
 
   // ---------------------------------------------------------------- state
   let time = 0;
-  let rest = canHover && !calm ? 0 : APART; // how it stands when nobody points at it; the slider changes this
+  let rest = canHover && !calm ? 0 : APART; // how it stands when nobody points at it
   let arrived = false; // it flew in and closed
   let ready = false; // ...and may now open by itself, where there is no cursor to point with
   let over = false; // the cursor is on the helmet or its links
   let leaveAt = Infinity;
-  let dragging = false;
   let wasOpen = true;
   const apart = new Spring(1, 1.15);
   let hot: Tag | null = null;
@@ -246,10 +243,10 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
   /** Aims for the pose that fits what the visitor does right now. */
   const decide = () => {
     const was = isOpen();
-    const goal = dragging ? rest : over ? Math.max(APART, rest) : arrived && (canHover || ready) ? rest : arrived ? 0 : apart.target;
+    const goal = over ? APART : arrived && (canHover || ready) ? rest : arrived ? 0 : apart.target;
     if (goal === apart.target) return;
     apart.target = goal;
-    apart.hz = dragging ? 4 : over ? 2.1 : 1.6;
+    apart.hz = over ? 2.1 : 1.6;
     if (isOpen() === was) return;
     waveAt = time;
     if (isOpen()) zoom.v -= 1.1; // a short dip before it springs open
@@ -404,8 +401,6 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
       frame.lines[o * 4 + 3] = y;
     }
 
-    const shownValue = String(Math.round(clamp(k) * 100));
-    if (!dragging && range.value !== shownValue) range.value = shownValue;
     painter.draw(frame);
   };
 
@@ -465,17 +460,6 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     },
     { signal },
   );
-  range.addEventListener(
-    "input",
-    () => {
-      rest = Number(range.value) / 100;
-      dragging = arrived = ready = true;
-      decide();
-      if (calm) settle();
-    },
-    { signal },
-  );
-  for (const type of ["change", "pointerup", "blur"]) range.addEventListener(type, () => (dragging = false), { signal });
   for (const g of tags) {
     g.el.addEventListener("pointerenter", (e) => e.pointerType !== "touch" && highlight(g), { signal });
     g.el.addEventListener(

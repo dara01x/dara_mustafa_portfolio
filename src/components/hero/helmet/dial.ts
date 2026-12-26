@@ -9,7 +9,6 @@ interface Pieces {
   root: HTMLElement;
   header: HTMLElement;
   text: HTMLElement;
-  slider: HTMLElement;
   footer: HTMLElement;
   links: HTMLElement[];
 }
@@ -70,10 +69,10 @@ const placeLinks = (radius: number, room: number, sizes: Map<string, { w: number
 };
 
 /**
- * Fits the dial, its links and the slider under it in the clear space that the header, text, footer and page margins
+ * Fits the dial and its links in the clear space that the header, text, footer and page margins
  * leave. Wide windows: right of the text. Tall windows: above it. The CSS gets the result as variables.
  */
-export const measureDial = ({ root, header, text, slider, footer, links }: Pieces) => {
+export const measureDial = ({ root, header, text, footer, links }: Pieces) => {
   const W = root.clientWidth;
   const H = root.clientHeight;
   const margin = header.offsetLeft;
@@ -81,19 +80,18 @@ export const measureDial = ({ root, header, text, slider, footer, links }: Piece
   const left = beside ? text.offsetLeft + text.offsetWidth + Math.max(12, W * 0.024) : margin;
   const right = W - margin;
   const top = header.offsetTop + header.offsetHeight * (beside ? 0.7 : 1);
-  const bottom = (beside ? footer.offsetTop - H * 0.035 : text.offsetTop - Math.max(4, H * 0.018)) - slider.offsetHeight;
+  const bottom = beside ? footer.offsetTop - H * 0.02 : text.offsetTop - Math.max(6, H * 0.03);
 
   const sizes = new Map(links.map((el) => [el.dataset.id!, { w: el.offsetWidth, h: el.offsetHeight }]));
   const highest = header.offsetTop + header.offsetHeight + 2;
   const plain = root.classList.contains("is-plain");
   const dial: Dial = { x: (left + right) / 2, y: 0, r: 0 };
   let spots: Map<string, Spot> | null = null;
-  let below = 0; // where the slider goes
   // the largest dial that fits together with its links
   for (let r = Math.min((right - left) / 2, (bottom - top) / 2) / CROSSHAIR; ; r *= 0.985) {
     spots = plain ? null : placeLinks(r, (right - left) / 2, sizes);
     let first = top + r * CROSSHAIR;
-    below = r * CROSSHAIR;
+    let below = r * CROSSHAIR;
     spots?.forEach((spot, id) => {
       first = Math.max(first, highest + sizes.get(id)!.h - spot.y);
       below = Math.max(below, spot.y + 4);
@@ -109,7 +107,6 @@ export const measureDial = ({ root, header, text, slider, footer, links }: Piece
     spot.y += dial.y;
   });
   root.style.setProperty("--drawing", `${Math.ceil(reach) * 2}px`);
-  root.style.setProperty("--slider-y", `${dial.y + below}px`);
   for (const name of ["x", "y", "r"] as const) root.style.setProperty(`--dial-${name}`, `${dial[name]}px`);
   for (const el of links) {
     const spot = spots?.get(el.dataset.id!);
