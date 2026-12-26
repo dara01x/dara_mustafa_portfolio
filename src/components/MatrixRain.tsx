@@ -27,10 +27,14 @@ export const MatrixRain = ({ className = '' }: MatrixRainProps) => {
     window.addEventListener('resize', resizeCanvas);
     setTimeout(resizeCanvas, 100);
 
+    // While the hero fills the window this canvas is hidden behind it, so drawing would only cost speed
+    let covered = false;
+
     const handleScroll = () => {
       const heroSection = document.getElementById('hero');
       if (heroSection) {
         const heroRect = heroSection.getBoundingClientRect();
+        covered = heroRect.top <= 0 && heroRect.bottom >= window.innerHeight;
         const isHeroVisible = heroRect.top < window.innerHeight && heroRect.bottom > 0;
         setCurrentOpacity(isHeroVisible ? 0.9 : 0.5);
       }
@@ -38,6 +42,7 @@ export const MatrixRain = ({ className = '' }: MatrixRainProps) => {
 
     handleScroll();
     window.addEventListener('scroll', handleScroll);
+    window.addEventListener('resize', handleScroll);
 
     const themeObserver = new MutationObserver(() => {});
     themeObserver.observe(document.documentElement, {
@@ -52,6 +57,7 @@ export const MatrixRain = ({ className = '' }: MatrixRainProps) => {
     let speeds: number[] = new Array(columns).fill(0).map(() => Math.random() * 3 + 1);
 
     const draw = () => {
+      if (covered) return;
       const isDarkMode = document.documentElement.classList.contains('dark');
       ctx.fillStyle = isDarkMode
         ? 'rgba(15, 23, 42, 0.05)'
@@ -96,6 +102,7 @@ export const MatrixRain = ({ className = '' }: MatrixRainProps) => {
       clearInterval(interval);
       window.removeEventListener('resize', resizeCanvas);
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
       themeObserver.disconnect();
     };
   }, []);

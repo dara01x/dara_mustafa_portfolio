@@ -32,8 +32,6 @@ export const HelmetHero = () => {
   const text = useRef<HTMLDivElement>(null);
   const footer = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const lines = useRef<SVGSVGElement>(null);
-  const arc = useRef<SVGCircleElement>(null);
   const slider = useRef<HTMLDivElement>(null);
   const range = useRef<HTMLInputElement>(null);
   const nav = useRef<HTMLElement>(null);
@@ -48,6 +46,7 @@ export const HelmetHero = () => {
       text: text.current!,
       footer: footer.current!,
       slider: slider.current!,
+      links: [...nav.current!.querySelectorAll("a")],
     };
     let gone = false;
     let helmet: Helmet | null = null;
@@ -60,6 +59,13 @@ export const HelmetHero = () => {
     place();
     el.classList.add("is-in");
 
+    const giveUp = () => {
+      window.clearTimeout(showPlainMenu);
+      el.classList.remove("is-ready");
+      el.classList.add("is-plain");
+      place();
+      setNo3d(true);
+    };
     const start = async () => {
       try {
         const { createHelmet } = await import("./helmet/scene");
@@ -67,10 +73,12 @@ export const HelmetHero = () => {
         helmet = await createHelmet({
           ...pieces,
           canvas: canvas.current!,
-          lines: lines.current!,
-          arc: arc.current!,
           range: range.current!,
-          links: [...nav.current!.querySelectorAll("a")],
+          onLost: () => {
+            helmet?.dispose();
+            helmet = null;
+            giveUp();
+          },
         });
         if (gone) return helmet.dispose();
         window.clearTimeout(showPlainMenu);
@@ -80,9 +88,7 @@ export const HelmetHero = () => {
       } catch (error) {
         if (gone) return;
         console.warn("No 3D here, showing a still picture.", error);
-        window.clearTimeout(showPlainMenu);
-        el.classList.add("is-plain");
-        setNo3d(true);
+        giveUp();
       }
     };
     const seen = new IntersectionObserver(([entry]) => {
@@ -148,20 +154,17 @@ export const HelmetHero = () => {
       <svg className="hh-dial" viewBox="-115 -115 230 230" aria-hidden="true">
         <path d={CROSSHAIR} className="hh-crosshair" />
         <path d={SHORT_MARKS + LONG_MARKS} />
-        <circle ref={arc} r="100" pathLength="360" transform="rotate(-86.5)" />
+        <circle r="100" pathLength="360" transform="rotate(-86.5)" />
       </svg>
       {no3d ? (
         <img className="hh-still" src={stillImage} alt="A bone-white and orange armoured robot head" />
       ) : (
-        <>
-          <canvas
-            ref={canvas}
-            className="hh-canvas"
-            role="img"
-            aria-label="A bone-white and orange armoured robot head. It comes apart, and its parts lead to the pages."
-          />
-          <svg ref={lines} className="hh-lines" aria-hidden="true" />
-        </>
+        <canvas
+          ref={canvas}
+          className="hh-canvas"
+          role="img"
+          aria-label="A bone-white and orange armoured robot head. It comes apart, and its parts lead to the pages."
+        />
       )}
       <div className="hh-slider" ref={slider}>
         <span aria-hidden="true">Assembled</span>
@@ -176,7 +179,9 @@ export const HelmetHero = () => {
         <nav ref={nav} aria-label="Main">
           {helmetLinks.map(({ id, name }) => (
             <a key={id} className="hh-link" data-id={id} href="#/" onClick={goTo(id)}>
-              {name} <ArrowUpRight aria-hidden="true" />
+              <span>
+                {name} <ArrowUpRight aria-hidden="true" />
+              </span>
             </a>
           ))}
         </nav>

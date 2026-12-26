@@ -211,7 +211,7 @@
   fill: none;
   stroke: var(--orange);
   stroke-width: 3;
-  stroke-dasharray: 66.4 360;
+  stroke-dasharray: 75.5 360;
 }
 .hh-shadow {
   width: calc(var(--dial-r) * 1.5);
@@ -221,82 +221,74 @@
   opacity: 0;
   transition: opacity 0.8s;
 }
-.hh.is-ready .hh-shadow {
+.hh.is-plain .hh-shadow {
   opacity: 1;
 }
+/* the canvas draws its own dial and shadow, on the colour of the page */
 .hh-canvas {
-  width: calc(var(--dial-r) * 2.3);
-  height: calc(var(--dial-r) * 2.3);
+  width: var(--drawing);
+  height: var(--drawing);
+  max-width: none;
+  visibility: hidden;
+}
+.hh.is-ready .hh-canvas {
+  visibility: visible;
 }
 .hh-still {
   width: calc(var(--dial-r) * 2);
   max-width: none;
 }
 
-/* the menu: every link belongs to a part of the helmet; scene.ts places it in a corner of the dial */
-.hh-lines {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.hh-line {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.6;
-}
-.hh-line.is-over {
-  stroke: #fff;
-}
-.hh-line.is-hot {
-  stroke-width: 2.6;
-}
-.hh-dot {
-  r: clamp(4px, calc(var(--dial-r) * 0.02), 8px);
-  fill: #fff;
-  stroke: var(--ink);
-  stroke-width: 1.5;
-}
-.hh-dot.is-hot {
-  r: clamp(6px, calc(var(--dial-r) * 0.027), 11px);
-  fill: var(--orange);
-}
+/* the menu: every link belongs to a part of the helmet; helmet/dial.ts places it in a corner of the dial */
 .hh-link {
   position: absolute;
   z-index: 4;
   left: 0;
   top: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.35em;
-  padding: 0 1.1em 0.3em 0;
+  padding: 0 1em 0.3em 0;
   border-bottom: 1.6px solid var(--ink);
   font-size: clamp(16px, 1.48vw, 30px);
   font-weight: 650;
   line-height: 1.2;
   white-space: nowrap;
   opacity: 0;
+  translate: 14px 0;
   pointer-events: none;
+  transition: opacity 0.12s, translate 0.2s, border-color 0.12s;
 }
-.hh-link:not([data-id="projects"], [data-id="contact"]) {
-  padding: 0 0 0.3em 1.1em;
+.hh-link span {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+.hh-link:is([data-id="experience"], [data-id="clients"], [data-id="skills"]) {
+  padding: 0 0 0.3em 1em;
+  translate: -14px 0;
 }
 .hh-link::after {
   content: "";
   position: absolute;
-  inset: -12px -8px;
+  inset: -6px -8px;
 }
 .hh-link.is-shown {
+  opacity: 1;
+  translate: 0 0;
   pointer-events: auto;
+  transition: opacity 0.22s 0.1s, translate 0.4s cubic-bezier(0.16, 0.9, 0.2, 1) 0.1s, border-color 0.12s;
+}
+.hh.has-hot .hh-link:not(.is-hot) span {
+  opacity: 0.55;
+}
+.hh-link span,
+.hh-link svg.lucide {
+  transition: opacity 0.12s, transform 0.18s;
 }
 .hh-link.is-hot {
-  border-bottom-width: 2.6px;
+  border-color: var(--orange);
 }
 .hh-link.is-hot svg.lucide {
   color: var(--orange);
-  transform: translate(2px, -2px);
+  transform: translate(3px, -3px) scale(1.15);
 }
 
 /* assembled - exploded */
@@ -304,7 +296,7 @@
   position: absolute;
   z-index: 3;
   left: var(--dial-x);
-  top: calc(var(--dial-y) + var(--dial-r) * 1.1);
+  top: var(--slider-y);
   display: flex;
   align-items: center;
   gap: clamp(12px, 1.4vw, 28px);
@@ -391,6 +383,7 @@
   padding: 8px 0;
   border: 0;
   opacity: 1;
+  translate: 0 0;
   pointer-events: auto;
 }
 .hh.is-plain .hh-link svg {
