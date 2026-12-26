@@ -26,9 +26,8 @@ const SPOTS: { id: string; side: -1 | 1; at: number }[] = [
   { id: "clients", side: 1, at: 0.5 },
 ];
 const CROSSHAIR = 1.1; // the lines of the dial stick out this far
-const NAME_WIDTH = 3.55; // of "Mustafa.", for a font size of 1
 
-/** Must match the media query in helmet-hero.css that puts the name on both sides of the helmet. */
+/** Then the dial can reach up between the logo and "Let's talk". The same query as in helmet-hero.css. */
 const isWide = () => window.matchMedia("(min-width: 600px) and (min-aspect-ratio: 6/5)").matches;
 
 export interface Spot {
@@ -70,8 +69,8 @@ const placeLinks = (radius: number, room: number, sizes: Map<string, { w: number
 };
 
 /**
- * Fits the dial and its links in the clear space, always in the middle of the page. Wide windows: between the two halves
- * of the name, which get what is left on the sides. Tall windows: above the name. The CSS gets the result as variables.
+ * Fits the dial and its links in the clear space above the name, always in the middle of the page.
+ * The CSS gets the result as variables.
  */
 export const measureDial = ({ root, header, name, footer, links }: Pieces) => {
   const W = root.clientWidth;
@@ -79,26 +78,31 @@ export const measureDial = ({ root, header, name, footer, links }: Pieces) => {
   const margin = header.offsetLeft;
   const wide = isWide();
   const room = W / 2 - margin;
-  const top = header.offsetTop + header.offsetHeight * (wide ? 0.5 : 1);
-  const bottom = wide ? footer.offsetTop - H * 0.012 : name.offsetTop - Math.max(6, H * 0.03);
+  const below = header.offsetTop + header.offsetHeight;
+  const top = wide ? H * 0.016 : below;
+  const bottom = Math.min(name.offsetTop, footer.offsetTop) - (wide ? H * 0.014 : Math.max(6, H * 0.03));
 
   const sizes = new Map(links.map((el) => [el.dataset.id!, { w: el.offsetWidth, h: el.offsetHeight }]));
-  const highest = header.offsetTop + header.offsetHeight + 2;
+  // how far from the middle a link can reach before it has to stay below the logo or "Let's talk"
+  const [logo, talk] = [...header.children].map((el) => (el as HTMLElement).offsetLeft + margin);
+  const free = { "-1": W / 2 - logo - (header.firstElementChild as HTMLElement).offsetWidth - 20, "1": talk - W / 2 - 20 };
   const plain = root.classList.contains("is-plain");
   const dial: Dial = { x: W / 2, y: 0, r: 0 };
   let spots: Map<string, Spot> | null = null;
   // the largest dial that fits together with its links
-  for (let r = Math.min(wide ? W * 0.235 : room, (bottom - top) / 2) / CROSSHAIR; ; r *= 0.985) {
+  for (let r = Math.min(room, (bottom - top) / 2) / CROSSHAIR; ; r *= 0.985) {
     spots = plain ? null : placeLinks(r, room, sizes);
     let first = top + r * CROSSHAIR;
-    let below = r * CROSSHAIR;
+    let last = r * CROSSHAIR;
     spots?.forEach((spot, id) => {
-      first = Math.max(first, highest + sizes.get(id)!.h - spot.y);
-      below = Math.max(below, spot.y + 4);
+      const { w, h } = sizes.get(id)!;
+      const beside = wide && Math.abs(spot.x) + w < free[spot.side];
+      first = Math.max(first, (beside ? top : below + 2) + h - spot.y);
+      last = Math.max(last, spot.y + 4);
     });
     dial.r = r;
-    dial.y = (first + bottom - below) / 2;
-    if ((first <= bottom - below + 1 && (spots || plain)) || r < 45) break;
+    dial.y = (first + bottom - last) / 2;
+    if ((first <= bottom - last + 1 && (spots || plain)) || r < 45) break;
   }
   let reach = dial.r * 1.15; // the drawing covers the dial and every line
   spots?.forEach((spot) => {
@@ -106,11 +110,6 @@ export const measureDial = ({ root, header, name, footer, links }: Pieces) => {
     spot.x += dial.x;
     spot.y += dial.y;
   });
-  if (wide) {
-    const side = room - dial.r * CROSSHAIR - Math.max(12, W * 0.016);
-    const between = (dial.r * 0.5 - (links[0]?.offsetHeight || 0)) / 0.5; // the links above and below it
-    root.style.setProperty("--name", `${Math.max(20, Math.min(W * 0.074, H * 0.15, side / NAME_WIDTH, between))}px`);
-  }
   root.style.setProperty("--drawing", `${Math.ceil(reach) * 2}px`);
   for (const name of ["x", "y", "r"] as const) root.style.setProperty(`--dial-${name}`, `${dial[name]}px`);
   for (const el of links) {
