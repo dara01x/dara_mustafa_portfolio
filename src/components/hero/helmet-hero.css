@@ -1,0 +1,411 @@
+/* The helmet hero (.hh) and the small helmet button (.hm). */
+.hh,
+.hm {
+  --orange: #ff5a24;
+  --ink: #120805;
+  --paper: #fff;
+  color: var(--ink);
+  font: 500 18px/1.45 "Instrument Sans", system-ui, sans-serif;
+}
+.hh *,
+.hm * {
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------------ hero
+   The helmet has its own clear area, measured in helmet/area.ts.
+   Tall windows: above the text. Wide windows: right of the text (see the last media queries). */
+.hh {
+  --margin: clamp(20px, 3.4vw, 56px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: max(100svh, 560px);
+  padding: 0 var(--margin);
+  overflow: hidden;
+  background: radial-gradient(
+    min(78vw, 86vh) min(78vw, 86vh) at var(--area-cx, 50%) var(--area-cy, 34%),
+    #ff7d45 0,
+    var(--orange) 62%,
+    #f9501a 100%
+  );
+}
+.hh-canvas,
+.hh-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hh-lines {
+  pointer-events: none;
+}
+.hh-lines polyline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.hh-lines polyline.is-hot {
+  stroke-width: 3;
+}
+.hh-lines circle {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.hh-still {
+  position: absolute;
+  left: var(--area-x);
+  top: var(--area-y);
+  width: var(--area-w);
+  height: var(--area-h);
+  padding: 12px;
+  object-fit: contain;
+}
+
+.hh-bar,
+.hh-text {
+  position: relative;
+  z-index: 3;
+  pointer-events: none;
+}
+.hh-bar a,
+.hh-buttons > * {
+  pointer-events: auto;
+}
+.hh-bar {
+  padding: 16px 0 10px;
+}
+.hh-bar a {
+  display: inline-block;
+  padding: 10px 0;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+/* one block of text: headline, intro and buttons share the same left edge */
+.hh-text {
+  margin-top: auto;
+  padding-bottom: 22px;
+}
+.hh h1 {
+  width: max-content;
+  margin-left: -0.045em;
+  font-size: min(17.6vw, 11.5vh);
+  font-weight: 600;
+  line-height: 0.88;
+  letter-spacing: -0.06em;
+}
+.hh-row {
+  display: block;
+  margin-bottom: -0.16em;
+  padding: 0.04em 0.06em 0.16em 0.04em;
+  overflow: hidden;
+}
+.hh-row > span {
+  display: block;
+  transform: translateY(112%);
+  transition: transform 1.3s cubic-bezier(0.16, 0.9, 0.2, 1) 0.15s;
+}
+.hh-row + .hh-row > span {
+  transition-delay: 0.27s;
+}
+.hh.is-in .hh-row > span {
+  transform: none;
+}
+.hh p {
+  max-width: 27em;
+  margin: 14px 0 18px;
+  font-size: clamp(17px, 2.1vw, 21px);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.hh p b {
+  display: block;
+  font-weight: 700;
+}
+.hh-buttons {
+  display: flex;
+  gap: 10px;
+  white-space: nowrap;
+}
+.hh-buttons > * {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 clamp(12px, 4.6vw, 18px);
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  transition: background 0.3s, color 0.3s;
+}
+.hh-buttons a:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.hh-buttons button {
+  min-width: 6.7em;
+  background: var(--paper);
+  color: var(--ink);
+}
+.hh-buttons button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* the menu: every link belongs to a part of the helmet; scene.ts places it above or below */
+.hh-link {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: 0;
+  padding: 6px 10px 7px;
+  border-bottom: 1.5px solid var(--ink);
+  font-size: clamp(17px, 1.45vw, 22px);
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: background 0.22s, color 0.22s;
+}
+.hh-link::after {
+  content: "";
+  position: absolute;
+  inset: -8px -7px;
+}
+.hh-link small {
+  display: block;
+  font-size: clamp(14px, 0.72em, 16px);
+  font-weight: 500;
+}
+.hh.is-open .hh-link {
+  pointer-events: auto;
+}
+.hh-link:hover,
+.hh-link.is-hot {
+  background: var(--ink);
+  color: var(--paper);
+}
+.hh-link:is([data-id="projects"], [data-id="contact"], [data-id="clients"]) {
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 0;
+}
+.hh-link:is([data-id="skills"], [data-id="contact"]) {
+  text-align: center;
+}
+.hh-link:is([data-id="experience"], [data-id="clients"]) {
+  text-align: right;
+}
+.hh.is-small .hh-link {
+  padding: 4px 7px 5px;
+  font-size: 16px;
+}
+.hh.is-small .hh-link small {
+  display: none;
+}
+
+/* without 3D, or while it is still loading: a plain row of links under the text */
+.hh.is-plain .hh-text {
+  padding-bottom: 12px;
+}
+.hh.is-plain .hh-nav {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  padding-bottom: 18px;
+}
+.hh.is-plain .hh-link {
+  position: relative;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  opacity: 1;
+  pointer-events: auto;
+}
+.hh.is-plain .hh-link small {
+  display: none;
+}
+.hh.is-plain .hh-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.hh :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+@media (max-height: 760px) {
+  .hh-bar {
+    padding: 8px 0 4px;
+  }
+  .hh h1 {
+    font-size: min(15.6vw, 11vh);
+  }
+  .hh-text {
+    padding-bottom: 18px;
+  }
+  .hh p {
+    margin: 10px 0 14px;
+    font-size: 16px;
+  }
+  .hh-buttons > * {
+    min-height: 46px;
+  }
+}
+@media (max-height: 600px) {
+  .hh h1 {
+    font-size: min(13.6vw, 10.5vh);
+  }
+  .hh p {
+    margin: 8px 0 12px;
+  }
+}
+
+/* helmet beside the text; keep this query the same as in helmet/area.ts */
+@media (min-width: 600px) and (min-aspect-ratio: 1/1) {
+  .hh {
+    min-height: 100svh;
+  }
+  .hh-text {
+    width: max-content;
+    padding-bottom: var(--margin);
+  }
+  .hh h1 {
+    font-size: clamp(42px, min(7.7vw, 14vh), 168px);
+  }
+  .hh p {
+    width: 0;
+    min-width: 100%;
+    max-width: none;
+    margin: min(26px, 3vh) 0 min(28px, 3.2vh);
+    font-size: clamp(16px, 1.35vw, 21px);
+  }
+  .hh-buttons > * {
+    min-height: clamp(46px, 6.6vh, 54px);
+    padding: 0 clamp(16px, 1.7vw, 24px);
+  }
+  .hh-buttons button {
+    min-width: clamp(6.6em, 10vw, 8.1em);
+  }
+}
+@media (min-width: 600px) and (min-aspect-ratio: 1/1) and (max-height: 560px) {
+  .hh-bar {
+    padding: 6px 0 2px;
+  }
+}
+
+/* ------------------------------------------------------------------ small helmet button */
+.hm-button {
+  position: fixed;
+  z-index: 51;
+  top: 14px;
+  right: clamp(14px, 2vw, 28px);
+  width: 68px;
+  height: 68px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--orange);
+  box-shadow: 0 6px 22px rgb(18 8 5 / 0.25);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-24px) scale(0.7);
+  transition: transform 0.5s cubic-bezier(0.2, 1.3, 0.4, 1), opacity 0.25s, visibility 0s 0.5s;
+}
+.hm-button span {
+  display: block;
+  width: 60px;
+  height: 60px;
+  background: url("@/assets/helmet/helmet-button.webp") 0 0 / 1500% 100%;
+}
+.hm-panel {
+  position: fixed;
+  z-index: 50;
+  top: 92px;
+  right: clamp(14px, 2vw, 28px);
+  width: min(300px, calc(100vw - 28px));
+  max-height: calc(100svh - 106px);
+  padding: 8px;
+  overflow: auto;
+  border-radius: 16px;
+  background: var(--orange);
+  box-shadow: 0 10px 36px rgb(18 8 5 / 0.32);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-10px) scale(0.94);
+  transform-origin: calc(100% - 34px) 0;
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.2s, visibility 0s 0.28s;
+}
+.hm .is-up {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+.hm-panel a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  transition: background 0.2s, color 0.2s;
+}
+.hm-panel small {
+  font-size: 15px;
+  font-weight: 500;
+}
+.hm-panel a[aria-current] {
+  background: var(--paper);
+}
+.hm-panel a:hover,
+.hm-panel a:focus-visible {
+  background: var(--ink);
+  color: var(--paper);
+}
+.hm-panel a:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: -3px;
+}
+.hm-button:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--ink);
+}
+
+/* phones: a smaller button, and sections stop a little lower so their title stays clear of it */
+@media (max-width: 600px) {
+  .hm-button {
+    top: 10px;
+    right: 10px;
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+  }
+  .hm-button span {
+    width: 50px;
+    height: 50px;
+  }
+  .hm-panel {
+    top: 76px;
+    right: 10px;
+  }
+  main > .hh ~ [id] {
+    scroll-margin-top: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hh *,
+  .hm * {
+    transition: none !important;
+  }
+}

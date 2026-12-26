@@ -1,8 +1,8 @@
-import { Hero } from "@/components/Hero";
+import { HelmetHero } from "@/components/hero/HelmetHero";
+import { HelmetMenu } from "@/components/hero/HelmetMenu";
 import { SEO } from "@/components/SEO";
 import { StructuredData } from "@/components/StructuredData";
 import { MatrixRain } from "@/components/MatrixRain";
-import { Navigation } from "@/components/Navigation";
 import { LazySection } from "@/components/LazySection";
 import { PerformanceMonitor } from "@/components/PerformanceMonitor";
 import loadable from '@loadable/component';
@@ -70,10 +70,10 @@ const Index = () => {
       {/* Global Matrix Rain Background */}
       <MatrixRain />
       
-      <Navigation />
+      <HelmetMenu />
       <main className="relative z-[5]">
         {/* Hero loads immediately for better LCP */}
-        <Hero />
+        <HelmetHero />
         
         {/* Lazy load other sections as user scrolls */}
         <LazySection sectionId="about">

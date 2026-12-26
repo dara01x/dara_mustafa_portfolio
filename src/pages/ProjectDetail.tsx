@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, ExternalLink, Github, Calendar, Tag, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { Navigation } from "@/components/Navigation";
+import { goToSection } from "@/components/hero/links";
 import { projectsData } from "@/data/projects";
 
 export const ProjectDetail = () => {
@@ -18,19 +19,7 @@ export const ProjectDetail = () => {
   const handleBackToProjects = () => {
     navigate('/');
     // Wait for navigation to complete, then scroll to projects
-    setTimeout(() => {
-      const projectsSection = document.getElementById('projects');
-      if (projectsSection) {
-        const offset = 80;
-        const elementPosition = projectsSection.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - offset;
-        
-        window.scrollTo({
-          top: offsetPosition,
-          behavior: "smooth"
-        });
-      }
-    }, 100);
+    setTimeout(() => goToSection("projects"), 100);
   };
 
   if (!project) {
