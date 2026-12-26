@@ -94,6 +94,7 @@
   justify-content: flex-end;
 }
 .hh-text {
+  --text: clamp(16px, 1.3vw, 26px);
   position: relative;
   z-index: 3;
   padding-bottom: 20px;
@@ -101,7 +102,7 @@
 .hh h1 {
   width: max-content;
   margin: 0.13em 0 0 -0.055em;
-  font-size: min(18.5vw, 12vh);
+  font-size: min(14.6vw, 9.6vh);
   font-weight: 760;
   line-height: 0.8;
   letter-spacing: -0.04em;
@@ -115,6 +116,9 @@
   margin-bottom: -0.12em;
   padding: 0.06em 0.06em 0.12em 0;
   overflow: hidden;
+}
+.hh-row.is-light {
+  font-weight: 400;
 }
 .hh-row > span {
   display: block;
@@ -134,15 +138,15 @@
 .hh-buttons {
   display: flex;
   align-items: center;
-  gap: clamp(18px, 2.8vw, 56px);
+  gap: clamp(18px, 2vw, 40px);
   margin-top: 1.1em;
 }
 .hh-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
-  min-height: max(48px, 2.35em);
-  padding: 0 1.4em;
+  min-height: max(44px, 2.35em);
+  padding: 0 1.3em;
   border-radius: 99px;
   background: var(--ink);
   color: var(--paper);
@@ -150,6 +154,20 @@
   font-weight: 650;
   white-space: nowrap;
   transition: background 0.25s, color 0.25s;
+}
+.hh-quiet {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 44px;
+  font-size: var(--text);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.hh-quiet:hover svg.lucide {
+  color: var(--orange);
+  transform: translateY(2px);
 }
 .hh-pill:hover {
   background: var(--orange);
@@ -447,12 +465,12 @@
     padding-top: 1.6vh;
   }
   .hh-text {
-    width: clamp(268px, 36.5vw, 900px);
+    width: clamp(268px, 32.5vw, 800px);
     padding-bottom: 0;
   }
   .hh h1 {
     margin-top: 0.22em;
-    font-size: min(9.1vw, 18.2vh);
+    font-size: min(7.1vw, 14.2vh);
   }
   .hh-intro {
     margin-top: min(1.3em, 3.6vh);
@@ -489,7 +507,7 @@
     padding: 6px 0 0;
   }
   .hh h1 {
-    font-size: min(17vw, 11vh);
+    font-size: min(13.6vw, 8.8vh);
   }
   .hh-intro,
   .hh-buttons {

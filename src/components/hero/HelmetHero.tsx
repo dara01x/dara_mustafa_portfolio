@@ -129,7 +129,7 @@ export const HelmetHero = () => {
             <span className="hh-row">
               <span>Dara</span>
             </span>{" "}
-            <span className="hh-row">
+            <span className="hh-row is-light">
               <span>
                 Mustafa<i>.</i>
               </span>
@@ -142,7 +142,7 @@ export const HelmetHero = () => {
             <a href="#/" onClick={goTo("projects")} className="hh-pill">
               View my work <ArrowDownRight aria-hidden="true" />
             </a>
-            <a href={resumePdf} download="Dara_Mustafa_Resume.pdf" className="hh-underlined">
+            <a href={resumePdf} download="Dara_Mustafa_Resume.pdf" className="hh-quiet">
               Résumé <Download aria-hidden="true" />
             </a>
           </div>
