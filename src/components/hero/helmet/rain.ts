@@ -18,7 +18,7 @@ export type Box = [number, number, number, number];
 
 const LETTERS = "{}()<>[]/=;:+*#$&%01{}<>/=;01ABCDEFGHKLMNPRSTXYZabcdefhiknorstuvxz234579@~?!|^_-.".slice(0, 64);
 const LENGTH = 26; // letters in the longest stream
-const MAX_BOXES = 6;
+const MAX_BOXES = 8;
 
 const VERTEX = `#version 300 es
 precision highp float;precision highp int;

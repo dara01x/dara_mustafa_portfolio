@@ -13,8 +13,8 @@
 }
 
 /* ------------------------------------------------------------------ hero
-   The helmet floats in a round dial, placed by helmet/dial.ts in the space the text leaves free.
-   Tall windows: above the text. Wide windows: right of the text (see the last media queries). */
+   The helmet floats in a round dial in the middle, placed by helmet/dial.ts in the space the text leaves free.
+   Tall windows: above the name. Wide windows: between its two halves (see the last media queries). */
 .hh {
   --margin: clamp(20px, 3.5vw, 72px);
   --text: clamp(16px, 1.58vw, 32px);
@@ -44,8 +44,7 @@
   transform: translateY(2px);
 }
 
-.hh-header,
-.hh-footer {
+.hh-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -86,35 +85,28 @@
   border-color: var(--orange);
 }
 
-/* the text: everything shares the same left edge */
-.hh-middle {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-.hh-text {
-  --text: clamp(16px, 1.3vw, 26px);
+/* the name: one line under the helmet, or half of it on each side */
+.hh h1 {
   position: relative;
   z-index: 3;
-  padding-bottom: 20px;
-}
-.hh h1 {
-  width: max-content;
-  margin: 0.13em 0 0 -0.055em;
-  font-size: min(14.6vw, 9.6vh);
+  display: flex;
+  justify-content: center;
+  gap: 0.2em;
+  margin-top: auto;
+  font-size: min(14.8vw, 8.6vh);
   font-weight: 760;
   line-height: 0.8;
   letter-spacing: -0.04em;
+  white-space: nowrap;
 }
 .hh h1 i {
   color: var(--orange);
   font-style: normal;
 }
 .hh-row {
-  display: block;
-  margin-bottom: -0.12em;
-  padding: 0.06em 0.06em 0.12em 0;
+  flex: none;
+  padding: 0.06em 0.06em 0.12em;
+  margin: 0 -0.06em;
   overflow: hidden;
 }
 .hh-row.is-light {
@@ -129,7 +121,7 @@
   transition-delay: 0.2s;
 }
 .hh-intro {
-  margin-top: 1em;
+  max-width: 24em;
   font-size: var(--text);
   font-weight: 400;
   line-height: 1.28;
@@ -139,7 +131,6 @@
   display: flex;
   align-items: center;
   gap: clamp(18px, 2vw, 40px);
-  margin-top: 1.1em;
 }
 .hh-pill {
   display: inline-flex;
@@ -303,14 +294,23 @@
   transform: translate(3px, -3px) scale(1.15);
 }
 
+/* the text and buttons; the links in here are placed around the dial */
 .hh-footer {
-  justify-content: center;
-  padding-top: 10px;
+  --text: clamp(16px, 1.3vw, 26px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding-top: 14px;
+  text-align: center;
+}
+.hh-footer > :not(nav) {
+  position: relative;
+  z-index: 3;
 }
 /* "Scroll to explore" stands on a line that runs out of the window, with a drop of orange falling along it */
 .hh-scroll {
   --line: clamp(26px, 5.4vh, 60px);
-  position: relative;
   padding: 4px 16px calc(var(--line) + 10px);
   font-size: clamp(15px, 1.3vw, 26px);
   font-weight: 600;
@@ -364,16 +364,10 @@
 }
 
 /* without 3D, or while it is still loading: a plain row of links in the footer */
-.hh.is-plain .hh-footer {
-  flex-wrap: wrap;
-  gap: 0 24px;
-}
 .hh.is-plain nav {
   display: flex;
   flex-wrap: wrap;
-  order: -1;
   justify-content: center;
-  width: 100%;
   gap: 0 22px;
 }
 .hh.is-plain .hh-link {
@@ -403,76 +397,83 @@
   outline: 0;
 }
 
-/* helmet beside the text; keep this query the same as in helmet/dial.ts */
-@media (min-width: 600px) and (min-aspect-ratio: 1/1) {
+/* wide windows: the helmet in the middle, the name on both sides; keep this query the same as in helmet/dial.ts */
+@media (min-width: 600px) and (min-aspect-ratio: 6/5) {
   .hh {
     min-height: 100svh;
   }
   .hh-header {
     padding: min(20px, 2.4vh) 0 min(8px, 1vh);
   }
-  .hh-middle {
-    justify-content: center;
-    padding-top: 1.6vh;
-  }
-  .hh-text {
-    width: clamp(268px, 32.5vw, 800px);
-    padding-bottom: 0;
-  }
   .hh h1 {
-    margin-top: 0.22em;
-    font-size: min(7.1vw, 14.2vh);
+    position: absolute;
+    top: var(--dial-y);
+    left: var(--margin);
+    right: var(--margin);
+    justify-content: space-between;
+    margin: 0;
+    font-size: var(--name, 6vw);
+    transform: translateY(-50%);
+    pointer-events: none;
   }
-  .hh-intro {
-    margin-top: min(1.3em, 3.6vh);
-  }
-  .hh-buttons {
-    margin-top: min(1.9em, 5vh);
-  }
-  .hh-pill {
-    min-height: clamp(44px, 7.4vh, 2.4em);
+  .hh-row {
+    pointer-events: auto;
   }
   .hh-footer {
-    padding-top: min(10px, 1.2vh);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: 0;
+    margin-top: auto;
+    padding-top: 0;
+    text-align: left;
+  }
+  .hh-footer nav {
+    grid-area: 1 / 1 / 2 / 4;
+  }
+  .hh-intro {
+    grid-area: 2 / 1;
+    margin-bottom: min(26px, 3.4vh);
+  }
+  .hh-scroll {
+    grid-area: 2 / 2;
+  }
+  .hh-buttons {
+    grid-area: 2 / 3;
+    justify-self: end;
+    margin-bottom: min(22px, 2.8vh);
+  }
+  .hh-pill {
+    min-height: clamp(44px, 6.4vh, 2.35em);
   }
 }
-@media (min-width: 600px) and (max-width: 800px) and (min-aspect-ratio: 1/1) {
+@media (min-width: 600px) and (max-width: 860px) and (min-aspect-ratio: 6/5) {
   .hh-pill {
     padding: 0 1em;
   }
   .hh-buttons {
-    gap: 16px;
+    gap: 14px;
+  }
+  .hh-scroll {
+    padding-inline: 4px;
   }
 }
-@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
-  .hh-intro span {
-    display: block;
-  }
-}
-/* very short windows: no footer, more room for the helmet */
-@media (max-aspect-ratio: 1/1) and (max-height: 700px), (max-width: 599px) and (max-height: 700px) {
+/* very short windows: more room for the helmet */
+@media (max-aspect-ratio: 1199/1000) and (max-height: 700px), (max-width: 599px) and (max-height: 700px) {
   .hh {
     min-height: max(100svh, 540px);
   }
   .hh-header {
     padding: 6px 0 0;
   }
-  .hh h1 {
-    font-size: min(13.6vw, 8.8vh);
-  }
-  .hh-intro,
-  .hh-buttons {
-    margin-top: 0.75em;
-  }
-  .hh-text {
-    padding-bottom: 8px;
+  .hh-footer {
+    gap: 12px;
+    padding: 8px 0 16px;
   }
 }
-@media (max-height: 440px), (max-aspect-ratio: 1/1) and (max-height: 700px), (max-width: 599px) and (max-height: 700px) {
-  .hh:not(.is-plain) .hh-footer {
-    padding: 0 0 8px;
-  }
-  .hh:not(.is-plain) .hh-scroll {
+@media (max-height: 440px), (max-aspect-ratio: 1199/1000) and (max-height: 700px), (max-width: 599px) and (max-height: 700px),
+  (min-width: 600px) and (max-width: 699px) and (min-aspect-ratio: 6/5) {
+  .hh-scroll {
     display: none;
   }
 }

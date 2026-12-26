@@ -29,7 +29,7 @@ const CROSSHAIR = marks(98.5, 110, (i) => i % 36 === 0);
 export const HelmetHero = () => {
   const root = useRef<HTMLElement>(null);
   const header = useRef<HTMLElement>(null);
-  const text = useRef<HTMLDivElement>(null);
+  const name = useRef<HTMLHeadingElement>(null);
   const footer = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const sky = useRef<HTMLCanvasElement>(null);
@@ -42,7 +42,7 @@ export const HelmetHero = () => {
     const pieces = {
       root: el,
       header: header.current!,
-      text: text.current!,
+      name: name.current!,
       footer: footer.current!,
       links: [...nav.current!.querySelectorAll("a")],
     };
@@ -53,7 +53,7 @@ export const HelmetHero = () => {
     // the dial is there from the start, before the helmet has loaded
     const place = () => measureDial(pieces);
     const resize = new ResizeObserver(place);
-    [el, pieces.header, pieces.text, pieces.footer].forEach((piece) => resize.observe(piece));
+    [el, pieces.header, pieces.name, pieces.footer].forEach((piece) => resize.observe(piece));
     place();
     el.classList.add("is-in");
 
@@ -122,31 +122,16 @@ export const HelmetHero = () => {
         </a>
       </header>
 
-      <div className="hh-middle">
-        <div className="hh-text" ref={text}>
-          <h1>
-            <span className="hh-row">
-              <span>Dara</span>
-            </span>{" "}
-            <span className="hh-row is-light">
-              <span>
-                Mustafa<i>.</i>
-              </span>
-            </span>
-          </h1>
-          <p className="hh-intro">
-            I build interfaces, backend systems and AI tools. <span>Currently CTO at Gulsher Group.</span>
-          </p>
-          <div className="hh-buttons">
-            <a href="#/" onClick={goTo("projects")} className="hh-pill">
-              View my work <ArrowDownRight aria-hidden="true" />
-            </a>
-            <a href={resumePdf} download="Dara_Mustafa_Resume.pdf" className="hh-quiet">
-              Résumé <Download aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-      </div>
+      <h1 ref={name}>
+        <span className="hh-row">
+          <span>Dara</span>
+        </span>{" "}
+        <span className="hh-row is-light">
+          <span>
+            Mustafa<i>.</i>
+          </span>
+        </span>
+      </h1>
 
       <div className="hh-shadow" />
       <svg className="hh-dial" viewBox="-115 -115 230 230" aria-hidden="true">
@@ -166,6 +151,17 @@ export const HelmetHero = () => {
       )}
 
       <footer className="hh-footer" ref={footer}>
+        <p className="hh-intro">
+          I build interfaces, backend systems and AI tools. <span>Currently CTO at Gulsher Group.</span>
+        </p>
+        <div className="hh-buttons">
+          <a href="#/" onClick={goTo("projects")} className="hh-pill">
+            View my work <ArrowDownRight aria-hidden="true" />
+          </a>
+          <a href={resumePdf} download="Dara_Mustafa_Resume.pdf" className="hh-quiet">
+            Résumé <Download aria-hidden="true" />
+          </a>
+        </div>
         <nav ref={nav} aria-label="Main">
           {helmetLinks.map(({ id, name }) => (
             <a key={id} className="hh-link" data-id={id} href="#/" onClick={goTo(id)}>

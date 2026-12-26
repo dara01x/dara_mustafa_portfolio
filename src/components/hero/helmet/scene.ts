@@ -50,7 +50,7 @@ const LINKS: Record<string, { part: string; point: Vec3; owns: string[] }> = {
 };
 
 const SPREAD = 0.8; // how far the parts travel
-const TURN = { shut: -0.58, open: -0.86 }; // which way the helmet faces
+const TURN = { shut: -0.42, open: -0.86 }; // which way the helmet faces
 const PITCH = 0.1;
 const APART = 0.88; // how far apart it comes by itself
 const SWIRL = 0.55; // the parts leave on a curve
@@ -59,7 +59,7 @@ const ARC = (75.5 / 180) * Math.PI; // the orange arc when everything is apart
 interface HelmetOptions {
   root: HTMLElement;
   header: HTMLElement;
-  text: HTMLElement;
+  name: HTMLElement;
   footer: HTMLElement;
   canvas: HTMLCanvasElement;
   /** The background, as large as the hero. */
@@ -201,17 +201,16 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
   const weather: Weather = { time: 0, fall: 60, strength: 0, helmet: [0, 0, 1, 1], ring: [0, 0], open: 0, sway: [0, 0] };
   /** The text that the rain keeps away from. */
   const textBoxes = () => {
-    const boxes: Box[] = [];
     const words = document.createRange();
-    const from = root.getBoundingClientRect().left;
-    for (const el of [...options.header.children, ...options.text.children, options.footer.lastElementChild] as HTMLElement[]) {
-      if (!el.offsetHeight) continue;
+    const from = root.getBoundingClientRect();
+    const { header, name, footer } = options;
+    return [...header.children, ...name.children, ...footer.querySelectorAll(":scope > :not(nav)")].flatMap((el): Box[] => {
+      const { top, bottom, height } = el.getBoundingClientRect();
+      if (!height) return [];
       words.selectNodeContents(el);
       const { left, right } = words.getBoundingClientRect();
-      const top = el.offsetTop + (el.offsetParent === root ? 0 : (el.offsetParent as HTMLElement).offsetTop);
-      boxes.push([left - from, top, right - from, top + el.offsetHeight]);
-    }
-    return boxes;
+      return [[left - from.left, top - from.top, right - from.left, bottom - from.top]];
+    });
   };
   const linkBoxes = () =>
     tags.flatMap(({ spot, el }): Box[] => {
@@ -563,7 +562,7 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     if (calm) settle();
     else tick(0);
   });
-  [root, options.header, options.text, options.footer, ...options.links].forEach((el) => resize.observe(el));
+  [root, options.header, options.name, options.footer, ...options.links].forEach((el) => resize.observe(el));
 
   let request = 0;
   let last = 0;

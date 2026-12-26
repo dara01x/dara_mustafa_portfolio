@@ -8,7 +8,7 @@ export interface Dial {
 interface Pieces {
   root: HTMLElement;
   header: HTMLElement;
-  text: HTMLElement;
+  name: HTMLElement;
   footer: HTMLElement;
   links: HTMLElement[];
 }
@@ -26,9 +26,10 @@ const SPOTS: { id: string; side: -1 | 1; at: number }[] = [
   { id: "clients", side: 1, at: 0.5 },
 ];
 const CROSSHAIR = 1.1; // the lines of the dial stick out this far
+const NAME_WIDTH = 3.55; // of "Mustafa.", for a font size of 1
 
-/** Must match the media query in helmet-hero.css that puts the helmet beside the text. */
-const isBeside = () => window.matchMedia("(min-width: 600px) and (min-aspect-ratio: 1/1)").matches;
+/** Must match the media query in helmet-hero.css that puts the name on both sides of the helmet. */
+const isWide = () => window.matchMedia("(min-width: 600px) and (min-aspect-ratio: 6/5)").matches;
 
 export interface Spot {
   /** The inner end of the link's underline, where its line starts. */
@@ -69,27 +70,26 @@ const placeLinks = (radius: number, room: number, sizes: Map<string, { w: number
 };
 
 /**
- * Fits the dial and its links in the clear space that the header, text, footer and page margins
- * leave. Wide windows: right of the text. Tall windows: above it. The CSS gets the result as variables.
+ * Fits the dial and its links in the clear space, always in the middle of the page. Wide windows: between the two halves
+ * of the name, which get what is left on the sides. Tall windows: above the name. The CSS gets the result as variables.
  */
-export const measureDial = ({ root, header, text, footer, links }: Pieces) => {
+export const measureDial = ({ root, header, name, footer, links }: Pieces) => {
   const W = root.clientWidth;
   const H = root.clientHeight;
   const margin = header.offsetLeft;
-  const beside = isBeside();
-  const left = beside ? text.offsetLeft + text.offsetWidth + Math.max(12, W * 0.024) : margin;
-  const right = W - margin;
-  const top = header.offsetTop + header.offsetHeight * (beside ? 0.7 : 1);
-  const bottom = beside ? footer.offsetTop - H * 0.02 : text.offsetTop - Math.max(6, H * 0.03);
+  const wide = isWide();
+  const room = W / 2 - margin;
+  const top = header.offsetTop + header.offsetHeight * (wide ? 0.5 : 1);
+  const bottom = wide ? footer.offsetTop - H * 0.012 : name.offsetTop - Math.max(6, H * 0.03);
 
   const sizes = new Map(links.map((el) => [el.dataset.id!, { w: el.offsetWidth, h: el.offsetHeight }]));
   const highest = header.offsetTop + header.offsetHeight + 2;
   const plain = root.classList.contains("is-plain");
-  const dial: Dial = { x: (left + right) / 2, y: 0, r: 0 };
+  const dial: Dial = { x: W / 2, y: 0, r: 0 };
   let spots: Map<string, Spot> | null = null;
   // the largest dial that fits together with its links
-  for (let r = Math.min((right - left) / 2, (bottom - top) / 2) / CROSSHAIR; ; r *= 0.985) {
-    spots = plain ? null : placeLinks(r, (right - left) / 2, sizes);
+  for (let r = Math.min(wide ? W * 0.235 : room, (bottom - top) / 2) / CROSSHAIR; ; r *= 0.985) {
+    spots = plain ? null : placeLinks(r, room, sizes);
     let first = top + r * CROSSHAIR;
     let below = r * CROSSHAIR;
     spots?.forEach((spot, id) => {
@@ -106,6 +106,11 @@ export const measureDial = ({ root, header, text, footer, links }: Pieces) => {
     spot.x += dial.x;
     spot.y += dial.y;
   });
+  if (wide) {
+    const side = room - dial.r * CROSSHAIR - Math.max(12, W * 0.016);
+    const between = (dial.r * 0.5 - (links[0]?.offsetHeight || 0)) / 0.5; // the links above and below it
+    root.style.setProperty("--name", `${Math.max(20, Math.min(W * 0.074, H * 0.15, side / NAME_WIDTH, between))}px`);
+  }
   root.style.setProperty("--drawing", `${Math.ceil(reach) * 2}px`);
   for (const name of ["x", "y", "r"] as const) root.style.setProperty(`--dial-${name}`, `${dial[name]}px`);
   for (const el of links) {
