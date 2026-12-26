@@ -224,11 +224,23 @@
 .hh.is-plain .hh-shadow {
   opacity: 1;
 }
-/* the canvas draws its own dial and shadow, on the colour of the page */
+/* the code that rains behind everything */
+.hh-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* the canvas draws its own dial and shadow */
 .hh-canvas {
   width: var(--drawing);
   height: var(--drawing);
   max-width: none;
+  visibility: hidden;
+}
+.hh.is-ready .hh-dial {
   visibility: hidden;
 }
 .hh.is-ready .hh-canvas {

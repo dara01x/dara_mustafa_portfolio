@@ -32,6 +32,7 @@ export const HelmetHero = () => {
   const text = useRef<HTMLDivElement>(null);
   const footer = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const sky = useRef<HTMLCanvasElement>(null);
   const nav = useRef<HTMLElement>(null);
   const [no3d, setNo3d] = useState(false);
 
@@ -70,6 +71,7 @@ export const HelmetHero = () => {
         helmet = await createHelmet({
           ...pieces,
           canvas: canvas.current!,
+          sky: sky.current!,
           onLost: () => {
             helmet?.dispose();
             helmet = null;
@@ -105,6 +107,7 @@ export const HelmetHero = () => {
 
   return (
     <section id="hero" className="hh" ref={root}>
+      <canvas className="hh-sky" ref={sky} aria-hidden="true" />
       <header className="hh-header" ref={header}>
         <a href="#/" onClick={goTo("hero")} aria-label="Dara Mustafa, home" className="hh-logo">
           <svg viewBox="0 0 1086 440" aria-hidden="true">

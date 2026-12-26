@@ -203,7 +203,7 @@ void main(){
   color=vec4(c*a,a);
 }`;
 
-const build = (gl: WebGL2RenderingContext, vertex: string, fragment: string) => {
+export const build = (gl: WebGL2RenderingContext, vertex: string, fragment: string) => {
   const program = gl.createProgram()!;
   for (const [type, source] of [
     [gl.VERTEX_SHADER, vertex],
@@ -288,11 +288,11 @@ const loadShape = async () => {
 };
 
 /** "#fcf8f5" and the like */
-const parseColor = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
+export const parseColor = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
 
 export const createPainter = async (canvas: HTMLCanvasElement, paperColor: string) => {
   // Without a graphics card everything is drawn by the processor: then start with fewer pixels.
-  const settings: WebGLContextAttributes = { alpha: false, antialias: true, stencil: true, powerPreference: "high-performance" };
+  const settings: WebGLContextAttributes = { antialias: true, stencil: true, powerPreference: "high-performance" };
   let gl = canvas.getContext("webgl2", { ...settings, failIfMajorPerformanceCaveat: true }) as WebGL2RenderingContext | null;
   const slow = !gl;
   gl ??= canvas.getContext("webgl2", { ...settings, antialias: false }) as WebGL2RenderingContext | null;
@@ -341,7 +341,7 @@ export const createPainter = async (canvas: HTMLCanvasElement, paperColor: strin
   g.uniform1i(helmet.at("print"), 1);
   g.uniform1f(helmet.at("size"), shape.head.size);
   g.uniform3fv(helmet.at("paper"), paper);
-  g.clearColor(...paper, 1);
+  g.clearColor(0, 0, 0, 0); // the rain is behind it
   g.enable(g.CULL_FACE);
   g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
   g.stencilOp(g.KEEP, g.KEEP, g.REPLACE);

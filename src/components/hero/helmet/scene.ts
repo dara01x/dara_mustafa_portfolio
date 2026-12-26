@@ -3,6 +3,7 @@ import { prefersCalm } from "../links";
 import { measureDial, type Dial, type Spot } from "./dial";
 import { Spring, clamp, drift, ease, mix, times, turnUpTo, turnXYZ, type Turn } from "./motion";
 import { DISTANCE, MAX_LINES, createPainter, type Frame } from "./painter";
+import { createRain, type Box, type Rain, type Weather } from "./rain";
 
 type Vec3 = [number, number, number];
 
@@ -61,6 +62,8 @@ interface HelmetOptions {
   text: HTMLElement;
   footer: HTMLElement;
   canvas: HTMLCanvasElement;
+  /** The background, as large as the hero. */
+  sky: HTMLCanvasElement;
   links: HTMLAnchorElement[];
   /** The graphics card gave up. */
   onLost: () => void;
@@ -71,12 +74,13 @@ export interface Helmet {
 }
 
 export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
-  const { root, canvas } = options;
+  const { root, canvas, sky } = options;
   const calm = prefersCalm();
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const listeners = new AbortController();
   const { signal } = listeners;
-  const painter = await createPainter(canvas, getComputedStyle(root).getPropertyValue("--paper").trim());
+  const paper = getComputedStyle(root).getPropertyValue("--paper").trim();
+  const painter = await createPainter(canvas, paper);
 
   // ---------------------------------------------------------------- parts
   const parts = painter.parts.map(({ name, pivot, points }, index) => {
@@ -189,10 +193,39 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
   let dial: Dial = { x: 0, y: 0, r: 1 };
   const scale = { shut: 1, open: 1 };
   let quality = 1; // goes down on slow computers
+
+  // The rain leaves this much space around the helmet: to the sides and up, when shut and when open
+  const space = { shut: [1, 1], open: [1, 1] };
+  let rain: Rain | null = null;
+  let raining = true; // false on computers that cannot keep up
+  const weather: Weather = { time: 0, fall: 60, strength: 0, helmet: [0, 0, 1, 1], ring: [0, 0], open: 0, sway: [0, 0] };
+  /** The text that the rain keeps away from. */
+  const textBoxes = () => {
+    const boxes: Box[] = [];
+    const words = document.createRange();
+    const from = root.getBoundingClientRect().left;
+    for (const el of [...options.header.children, ...options.text.children, options.footer.lastElementChild] as HTMLElement[]) {
+      if (!el.offsetHeight) continue;
+      words.selectNodeContents(el);
+      const { left, right } = words.getBoundingClientRect();
+      const top = el.offsetTop + (el.offsetParent === root ? 0 : (el.offsetParent as HTMLElement).offsetTop);
+      boxes.push([left - from, top, right - from, top + el.offsetHeight]);
+    }
+    return boxes;
+  };
+  const linkBoxes = () =>
+    tags.flatMap(({ spot, el }): Box[] => {
+      if (!spot) return [];
+      const left = spot.side < 0 ? spot.x - el.offsetWidth : spot.x;
+      return [[left, spot.y - el.offsetHeight, left + el.offsetWidth, spot.y]];
+    });
   const sharpen = () => {
     const side = canvas.clientWidth;
     const pixels = Math.min(window.devicePixelRatio || 1, 2, 1500 / side);
     painter.resize(side, Math.max(0.5, (painter.slow ? Math.min(pixels, 1) : pixels) * quality));
+    const [w, h] = [root.clientWidth, root.clientHeight];
+    const skyPixels = Math.min(window.devicePixelRatio || 1, painter.slow ? 0.75 : 2, 2600 / Math.max(w, h));
+    rain?.resize(w, h, Math.max(0.42, skyPixels * quality), textBoxes(), linkBoxes());
   };
   const layout = () => {
     const found = measureDial(options);
@@ -202,6 +235,13 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     scale.open = Math.min((dial.r * 1.72) / OPEN.w, (dial.r * 1.62) / OPEN.h);
     scale.shut = Math.min((dial.r * 1.4) / SHUT.h, scale.open * 1.7);
     frame.radius = dial.r;
+    space.shut = [dial.r * 1.16, dial.r * 1.16];
+    space.open = [...space.shut];
+    for (const { spot, el } of tags) {
+      if (!spot) continue;
+      space.open[0] = Math.max(space.open[0], Math.abs(spot.x - dial.x) + el.offsetWidth);
+      space.open[1] = Math.max(space.open[1], Math.abs(spot.y - dial.y) + el.offsetHeight);
+    }
   };
 
   // ---------------------------------------------------------------- state
@@ -402,6 +442,29 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     }
 
     painter.draw(frame);
+
+    if (!rain) return;
+    // The rain belongs to the helmet: it makes room when the helmet opens, hurries for a moment, and a ring of orange
+    // runs through it. The near letters drift against the turn of the head.
+    const since = Math.max(0, time - waveAt);
+    weather.time = time;
+    weather.fall += dt * (1 + 6 * since * Math.exp(-since * 3.2));
+    weather.strength = calm ? 1 : clamp(weather.strength + (raining ? dt / 1.4 : -dt));
+    if (!raining && !weather.strength) {
+      rain.dispose();
+      rain = null;
+      return;
+    }
+    weather.helmet[0] = dial.x;
+    weather.helmet[1] = dial.y;
+    weather.helmet[2] = mix(space.shut[0], space.open[0], open);
+    weather.helmet[3] = mix(space.shut[1], space.open[1], open);
+    weather.open = clamp(openness * 1.4);
+    weather.ring[0] = dial.r + since * 720;
+    weather.ring[1] = calm ? 0 : Math.exp(-since * 1.7);
+    weather.sway[0] = (TURN.shut - lateYaw.x) * 34;
+    weather.sway[1] = (PITCH - latePitch.x) * 34;
+    rain.draw(weather);
   };
 
   /** Reduced motion: jumps straight to the finished pose and draws it once. */
@@ -483,6 +546,18 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
 
   // ---------------------------------------------------------------- go
   layout();
+  createRain(sky, paper)
+    .then((made) => {
+      if (signal.aborted) return made.dispose();
+      rain = made;
+      sharpen();
+      if (calm) settle();
+    })
+    .catch((error) => console.warn("No rain here.", error));
+  sky.addEventListener("webglcontextlost", () => {
+    sky.style.visibility = "";
+    rain = null;
+  }, { signal });
   const resize = new ResizeObserver(() => {
     layout();
     if (calm) settle();
@@ -498,10 +573,13 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
   let settled = false;
   /** Too slow for smooth movement: draws fewer pixels, which is hard to see while things move. Undone if it does not help. */
   const adapt = (gap: number) => {
-    if (settled || gap > 400) return;
+    if (gap > 400) return;
     average = mix(average, gap, 0.06);
     if (++counted < 45) return;
     counted = 0;
+    // still slower than 22 pictures a second: the helmet matters more than the rain
+    if (average > 45 && (settled || quality < 0.6)) raining = false;
+    if (settled) return;
     if (averageBefore && average > averageBefore * 0.88) {
       quality /= 0.75;
       settled = true;
@@ -547,6 +625,7 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
       view.disconnect();
       cancelAnimationFrame(request);
       painter.dispose();
+      rain?.dispose();
     },
   };
 };
