@@ -10,11 +10,12 @@ export const helmetLinks = [
 
 export const prefersCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const CANCEL = ["wheel", "touchmove", "keydown", "pointerdown"];
 let cancelLast: () => void = () => {};
 
 /**
  * Scrolls to a section. The sections load as they come into view and push the ones below them down,
- * so the position is corrected until it holds still, or until the visitor scrolls themselves.
+ * so the position is corrected until it has held still for a second, or until the visitor does something else.
  */
 export const goToSection = (id: string) => {
   const target = document.getElementById(id);
@@ -25,17 +26,20 @@ export const goToSection = (id: string) => {
   const go = () => target.scrollIntoView({ behavior: prefersCalm() ? "auto" : "smooth" });
   let lastY = -1;
   let checks = 0;
+  let still = 0;
   const timer = window.setInterval(() => {
     const y = window.scrollY;
-    if (y === lastY && Math.abs(target.getBoundingClientRect().top - gap) > 2) go();
+    const arrived = Math.abs(target.getBoundingClientRect().top - gap) <= 2;
+    if (y === lastY && !arrived) go();
+    still = y === lastY && arrived ? still + 1 : 0;
     lastY = y;
-    if (++checks > 20) stop();
+    if (++checks > 25 || still > 4) stop();
   }, 200);
   const stop = () => {
     window.clearInterval(timer);
-    ["wheel", "touchmove", "keydown"].forEach((e) => window.removeEventListener(e, stop));
+    CANCEL.forEach((e) => window.removeEventListener(e, stop));
   };
-  ["wheel", "touchmove", "keydown"].forEach((e) => window.addEventListener(e, stop, { passive: true }));
+  CANCEL.forEach((e) => window.addEventListener(e, stop, { passive: true }));
   cancelLast = stop;
   go();
 };

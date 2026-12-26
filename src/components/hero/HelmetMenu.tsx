@@ -20,8 +20,8 @@ export const HelmetMenu = () => {
     const hero = document.getElementById("hero");
     if (!hero) return;
     const away = new IntersectionObserver(
-      ([entry]) => {
-        const show = entry.intersectionRatio < 0.35;
+      (entries) => {
+        const show = entries[entries.length - 1].intersectionRatio < 0.35; // the last one is the latest
         setVisible(show);
         if (!show) setOpen(false);
       },

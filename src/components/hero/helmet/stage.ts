@@ -65,12 +65,14 @@ interface SoftOptions {
   vertexBody?: string;
   head?: string;
   body?: string;
+  /** Clear glass ignores the baked shadow: it would show up as ragged patches in the reflection. */
+  clear?: boolean;
 }
 
 /** Multiplies every indirect light by the soft shadow baked into the model (the _ao attribute). */
 export const soft = <M extends THREE.Material>(
   material: M,
-  { uniforms = {}, vertexHead = "", vertexBody = "", head = "", body = "" }: SoftOptions = {},
+  { uniforms = {}, vertexHead = "", vertexBody = "", head = "", body = "", clear = false }: SoftOptions = {},
 ): M => {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -81,7 +83,7 @@ export const soft = <M extends THREE.Material>(
       .replace("#include <common>", `#include <common>\nvarying float vAO;varying vec3 vN0;${head}`)
       .replace(
         "#include <aomap_fragment>",
-        `float ao=vAO;
+        `float ao=${clear ? "1." : "vAO"};
         reflectedLight.indirectDiffuse*=ao;
         reflectedLight.directDiffuse*=mix(.55,1.,ao);
         float so=clamp(pow(dot(geometryNormal,geometryViewDir)+ao,exp2(-16.*material.roughness-1.))-1.+ao,0.,1.);
@@ -93,7 +95,7 @@ export const soft = <M extends THREE.Material>(
       )
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${body}`);
   };
-  material.customProgramCacheKey = () => vertexHead + vertexBody + head + body;
+  material.customProgramCacheKey = () => vertexHead + vertexBody + head + body + clear;
   return material;
 };
 
