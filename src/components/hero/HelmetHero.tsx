@@ -125,7 +125,6 @@ export const HelmetHero = () => {
 
       <div className="hh-middle">
         <div className="hh-text" ref={text}>
-          <p className="hh-role">Full-stack engineer &amp; CTO</p>
           <h1>
             <span className="hh-row">
               <span>Dara</span>

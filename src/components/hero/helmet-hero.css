@@ -98,24 +98,6 @@
   z-index: 3;
   padding-bottom: 20px;
 }
-.hh-role {
-  display: flex;
-  align-items: center;
-  gap: 0.8em;
-  font: 400 clamp(14px, 1.42vw, 28px)/1.2 "JetBrains Mono", ui-monospace, monospace;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.hh-role::before {
-  content: "";
-  flex: none;
-  width: 1.25em;
-  height: 1.25em;
-  background:
-    linear-gradient(var(--orange) 0 0) 50% 50% / 100% 2px no-repeat,
-    linear-gradient(var(--orange) 0 0) 50% 50% / 2px 100% no-repeat;
-}
 .hh h1 {
   width: max-content;
   margin: 0.13em 0 0 -0.055em;
@@ -173,11 +155,11 @@
   background: var(--orange);
   color: var(--ink);
 }
-:is(.hh-role, .hh-intro, .hh-buttons) {
+:is(.hh-intro, .hh-buttons) {
   opacity: 0;
   transition: opacity 0.9s 0.35s;
 }
-.hh.is-in :is(.hh-role, .hh-intro, .hh-buttons) {
+.hh.is-in :is(.hh-intro, .hh-buttons) {
   opacity: 1;
 }
 .hh.is-in .hh-row > span {
