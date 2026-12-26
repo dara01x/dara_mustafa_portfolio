@@ -335,17 +335,63 @@
 }
 
 .hh-footer {
-  padding: 10px 0 12px;
-  border-top: 1px solid #c9c8c4;
-  font-size: clamp(15px, 1.3vw, 26px);
-  font-weight: 560;
+  justify-content: center;
+  padding-top: 10px;
 }
-.hh-footer > :is(span, a) {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 4px 0;
+/* "Scroll to explore" stands on a line that runs out of the window, with a drop of orange falling along it */
+.hh-scroll {
+  --line: clamp(26px, 5.4vh, 60px);
+  position: relative;
+  padding: 4px 16px calc(var(--line) + 10px);
+  font-size: clamp(15px, 1.3vw, 26px);
+  font-weight: 600;
+  line-height: 1.2;
   white-space: nowrap;
+}
+.hh-scroll i {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: var(--line);
+  overflow: hidden;
+  background: #c9c8c4;
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.9s cubic-bezier(0.16, 0.9, 0.2, 1) 0.5s;
+}
+.hh.is-in .hh-scroll i {
+  transform: none;
+}
+.hh-scroll i::before,
+.hh-scroll i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--orange);
+  transform: translateY(-101%);
+}
+/* the falling drop */
+.hh-scroll i::before {
+  bottom: 40%;
+  background: linear-gradient(transparent, var(--orange) 60%);
+  animation: hh-drop 2.2s cubic-bezier(0.6, 0, 0.3, 1) 1.4s infinite both;
+}
+@keyframes hh-drop {
+  from {
+    transform: translateY(-101%);
+  }
+  75%,
+  to {
+    transform: translateY(170%);
+  }
+}
+/* pointed at: the whole line fills */
+.hh-scroll i::after {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hh-scroll:is(:hover, :focus-visible) i::after {
+  transform: none;
 }
 
 /* without 3D, or while it is still loading: a plain row of links in the footer */
@@ -357,6 +403,7 @@
   display: flex;
   flex-wrap: wrap;
   order: -1;
+  justify-content: center;
   width: 100%;
   gap: 0 22px;
 }
@@ -417,11 +464,7 @@
     min-height: clamp(44px, 7.4vh, 2.4em);
   }
   .hh-footer {
-    padding: min(16px, 1.6vh) 0 min(22px, 2vh);
-  }
-  .hh.is-plain nav {
-    order: 0;
-    width: auto;
+    padding-top: min(10px, 1.2vh);
   }
 }
 @media (min-width: 600px) and (max-width: 800px) and (min-aspect-ratio: 1/1) {
@@ -459,9 +502,8 @@
 @media (max-height: 440px), (max-aspect-ratio: 1/1) and (max-height: 700px), (max-width: 599px) and (max-height: 700px) {
   .hh:not(.is-plain) .hh-footer {
     padding: 0 0 8px;
-    border: 0;
   }
-  .hh:not(.is-plain) .hh-footer > :is(span, a) {
+  .hh:not(.is-plain) .hh-scroll {
     display: none;
   }
 }
@@ -570,5 +612,9 @@
   .hh *,
   .hm * {
     transition: none !important;
+  }
+  .hh-scroll i::before {
+    animation: none;
+    transform: none;
   }
 }

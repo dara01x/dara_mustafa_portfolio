@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { ArrowDown, ArrowDownRight, ArrowUpRight, Download, MapPin } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Download } from "lucide-react";
 import resumePdf from "@/assets/Dara_Mustafa_Resume.pdf";
 import stillImage from "@/assets/helmet/helmet-still.webp";
 import { goToSection, helmetLinks } from "./links";
@@ -172,9 +172,6 @@ export const HelmetHero = () => {
       </div>
 
       <footer className="hh-footer" ref={footer}>
-        <span>
-          <MapPin aria-hidden="true" /> Duhok, Iraq
-        </span>
         <nav ref={nav} aria-label="Main">
           {helmetLinks.map(({ id, name }) => (
             <a key={id} className="hh-link" data-id={id} href="#/" onClick={goTo(id)}>
@@ -184,8 +181,9 @@ export const HelmetHero = () => {
             </a>
           ))}
         </nav>
-        <a href="#/" onClick={goTo("about")}>
-          Scroll to explore <ArrowDown aria-hidden="true" />
+        <a className="hh-scroll" href="#/" onClick={goTo("about")}>
+          Scroll to explore
+          <i aria-hidden="true" />
         </a>
       </footer>
     </section>
