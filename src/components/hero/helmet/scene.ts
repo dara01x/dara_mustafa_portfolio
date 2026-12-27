@@ -638,7 +638,7 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     last = 0;
     // nothing is drawn while the hero is scrolled away
     if (entries[entries.length - 1].isIntersecting && !calm) request = requestAnimationFrame(loop);
-  });
+  }, { rootMargin: "-2px" }); // touching the edge is not in sight: the next page stands exactly there
   if (calm) {
     arrived = ready = true;
     apart.target = rest;
