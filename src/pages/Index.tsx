@@ -1,106 +1,50 @@
+import { useLayoutEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { HelmetHero } from "@/components/hero/HelmetHero";
 import { HelmetMenu } from "@/components/hero/HelmetMenu";
+import { AboutPage, ClientsPage, ContactPage, ExperiencePage, ProjectsPage, SkillsPage } from "@/components/pages/Pages";
+import { sendMessage } from "@/components/pages/send";
 import { SEO } from "@/components/SEO";
 import { StructuredData } from "@/components/StructuredData";
-import { MatrixRain } from "@/components/MatrixRain";
-import { LazySection } from "@/components/LazySection";
 import { PerformanceMonitor } from "@/components/PerformanceMonitor";
-import loadable from '@loadable/component';
 
-const loadingFallback = (
-  <div className="w-full h-96 flex items-center justify-center">
-    <div className="animate-pulse">
-      <div className="w-8 h-8 bg-primary/20 rounded-full animate-bounce"></div>
-    </div>
-  </div>
-);
-
-// Lazy load heavy components
-const About = loadable(() => import("@/components/About"), {
-  fallback: <div className="w-full h-96 flex items-center justify-center">
-    <div className="animate-pulse">
-      <div className="w-8 h-8 bg-primary/20 rounded-full animate-bounce"></div>
-    </div>
-  </div>
-});
-
-const Experience = loadable(() => import("@/components/Experience"), {
-  fallback: <div className="w-full h-96 flex items-center justify-center">
-    <div className="animate-pulse">
-      <div className="w-8 h-8 bg-primary/20 rounded-full animate-bounce"></div>
-    </div>
-  </div>
-});
-
-const Projects = loadable(() => import("@/components/Projects"), {
-  fallback: <div className="w-full h-96 flex items-center justify-center">
-    <div className="animate-pulse">
-      <div className="w-8 h-8 bg-primary/20 rounded-full animate-bounce"></div>
-    </div>
-  </div>
-});
-
-const Skills = loadable(() => import("@/components/Skills"), {
-  fallback: <div className="w-full h-96 flex items-center justify-center">
-    <div className="animate-pulse">
-      <div className="w-8 h-8 bg-primary/20 rounded-full animate-bounce"></div>
-    </div>
-  </div>
-});
-
-const Clients = loadable(() => import("@/components/Clients"), {
-  fallback: <div className="w-full h-96 flex items-center justify-center">
-    <div className="animate-pulse">
-      <div className="w-8 h-8 bg-primary/20 rounded-full animate-bounce"></div>
-    </div>
-  </div>
-});
-
-const Contact = loadable(() => import("@/components/Contact"), {
-  fallback: loadingFallback
-});
+/** Where the visitor was when a project was opened, to come back to the same place. */
+let place = 0;
 
 const Index = () => {
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  // Coming back from a project: straight to where it was opened, or to the page that was asked for.
+  useLayoutEffect(() => {
+    const section = document.getElementById(state?.to ?? "");
+    const top = section && !(state.to === "projects" && place) ? section.getBoundingClientRect().top + window.scrollY : place;
+    place = 0;
+    if (top) window.scrollTo({ top, behavior: "instant" });
+    // only once: a reload stays where the visitor is
+    if (section) window.history.replaceState({ ...window.history.state, usr: null }, "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the page appears
+  }, []);
+
+  const open = (slug: string) => {
+    place = window.scrollY;
+    navigate(`/project/${slug}`);
+  };
   return (
-    <div className="min-h-screen bg-background text-foreground relative">
+    <>
       <SEO />
       <StructuredData />
       <PerformanceMonitor />
-      
-      {/* Global Matrix Rain Background */}
-      <MatrixRain />
-      
       <HelmetMenu />
-      <main className="relative z-[5]">
-        {/* Hero loads immediately for better LCP */}
+      <main>
         <HelmetHero />
-        
-        {/* Lazy load other sections as user scrolls */}
-        <LazySection sectionId="about">
-          <About />
-        </LazySection>
-        
-        <LazySection sectionId="experience">
-          <Experience />
-        </LazySection>
-        
-        <LazySection sectionId="projects">
-          <Projects />
-        </LazySection>
-        
-        <LazySection sectionId="clients">
-          <Clients />
-        </LazySection>
-        
-        <LazySection sectionId="skills">
-          <Skills />
-        </LazySection>
-
-        <LazySection sectionId="contact">
-          <Contact />
-        </LazySection>
+        <AboutPage />
+        <ExperiencePage />
+        <ProjectsPage onOpen={open} />
+        <ClientsPage />
+        <SkillsPage />
+        <ContactPage onSend={sendMessage} />
       </main>
-    </div>
+    </>
   );
 };
 

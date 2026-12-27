@@ -344,7 +344,9 @@ const load = () =>
     frame.states = new Float32Array(painter.parts.length * 4);
     for (const view of views) {
       layout(view);
-      still(view);
+      // the first drawing is the slowest one: better now than when the page scrolls into view
+      if (prefersCalm()) still(view);
+      else draw(view, 0, false);
     }
   })().catch((error) => console.warn("No 3D here.", error)));
 

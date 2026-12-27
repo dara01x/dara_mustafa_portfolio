@@ -1,5 +1,5 @@
 // The pages below the hero, in the same look: one part of the helmet for each of them.
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Boxes, Brain, Download, Eye, Webhook, Workflow } from "lucide-react";
 import type { IconType } from "react-icons";
 import {
@@ -69,7 +69,7 @@ const today = (): [number, number] => [new Date().getFullYear(), new Date().getM
 
 export const ExperiencePage = () => {
   const [now, setNow] = useState<Role>(roles[0]);
-  const player = useRef<Player>(null);
+  const player = useRef<Pick<Player, "point" | "talk"> | null>(null);
   const list = useRef<HTMLOListElement>(null);
   // the clock shows the job that is being read
   useEffect(() => {
@@ -138,8 +138,25 @@ const Words = ({ list }: { list: string[] }) => (
 /** A picture behind glass, like the visor: a reflection runs over it when it is pointed at. */
 const Shot = ({ src, alt }: { src: string; alt: string }) => (
   <span className="pp-shot">
-    <img src={pic(src)} alt={alt} loading="lazy" />
+    <img {...pic(src)} alt={alt} loading="lazy" decoding="async" />
   </span>
+);
+
+interface Open {
+  /** Shows the page of a project. */
+  onOpen: (slug: string) => void;
+}
+/** Has a real address, so it also opens in a new tab. */
+const ProjectLink = ({ slug, onOpen, ...rest }: Open & { slug: string } & AnchorHTMLAttributes<HTMLAnchorElement>) => (
+  <a
+    {...rest}
+    href={`#/project/${slug}`}
+    onClick={(e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      onOpen(slug);
+    }}
+  />
 );
 
 const ProjectLinks = ({ project }: { project: Project }) => (
@@ -157,7 +174,7 @@ const ProjectLinks = ({ project }: { project: Project }) => (
   </>
 );
 
-export const ProjectsPage = ({ onOpen }: { onOpen: (slug: string) => void }) => (
+export const ProjectsPage = ({ onOpen }: Open) => (
   <section id="projects" className="pp pp-projects">
     <PartView show={shows.eyes}>
       <div className="pp-dial" data-dial />
@@ -168,9 +185,9 @@ export const ProjectsPage = ({ onOpen }: { onOpen: (slug: string) => void }) => 
     <div className="pp-works">
       {projectsData.map((project) => (
         <article key={project.slug}>
-          <button type="button" onClick={() => onOpen(project.slug)} aria-label={`${project.title}, view details`}>
+          <ProjectLink slug={project.slug} onOpen={onOpen} aria-label={`${project.title}, view details`}>
             <Shot src={project.image} alt="" />
-          </button>
+          </ProjectLink>
           <div>
             <p className="pp-kind">
               {project.type} <span>{project.status}</span>
@@ -179,9 +196,9 @@ export const ProjectsPage = ({ onOpen }: { onOpen: (slug: string) => void }) => 
             <p>{project.description}</p>
             <Words list={project.technologies.slice(0, 5)} />
             <p className="pp-links">
-              <button type="button" onClick={() => onOpen(project.slug)} className="pp-link">
+              <ProjectLink slug={project.slug} onOpen={onOpen} className="pp-link">
                 View details <ArrowRight aria-hidden="true" />
-              </button>
+              </ProjectLink>
               <ProjectLinks project={project} />
             </p>
           </div>
@@ -192,7 +209,7 @@ export const ProjectsPage = ({ onOpen }: { onOpen: (slug: string) => void }) => 
 );
 
 /** The page of one project. */
-export const ProjectPage = ({ slug, onOpen, onClose }: { slug: string; onOpen: (slug: string) => void; onClose: (to: string) => void }) => {
+export const ProjectPage = ({ slug, onOpen, onClose }: Open & { slug: string; onClose: (to: string) => void }) => {
   const at = projectsData.findIndex((p) => p.slug === slug);
   const project = projectsData[at];
   const others = [projectsData[at - 1], projectsData[at + 1]];
@@ -246,10 +263,10 @@ export const ProjectPage = ({ slug, onOpen, onClose }: { slug: string; onOpen: (
       <nav className="pp-others" aria-label="Other projects">
         {others.map((other, i) =>
           other ? (
-            <button type="button" key={other.slug} onClick={() => onOpen(other.slug)}>
+            <ProjectLink key={other.slug} slug={other.slug} onOpen={onOpen}>
               <small>{i ? "Next project" : "Previous project"}</small>
               {whole(other.title)}
-            </button>
+            </ProjectLink>
           ) : (
             <span key={i} />
           ),
@@ -272,7 +289,7 @@ export const ClientsPage = () => (
     <ul className="pp-logos">
       {clients.map(({ name, field, logo }) => (
         <li key={name}>
-          <img src={pic(`/clients_logos/${logo}`)} alt="" loading="lazy" />
+          <img {...pic(`/clients_logos/${logo}`)} alt="" loading="lazy" decoding="async" />
           <b>{name}</b>
           {field}
         </li>
@@ -332,12 +349,22 @@ export const SkillsPage = () => (
   </section>
 );
 
-export const ContactPage = ({ onSend }: { onSend: (form: FormData) => void }) => {
-  const player = useRef<Player>(null);
-  const send = (e: MouseEvent<HTMLButtonElement>) => {
+export const ContactPage = ({ onSend }: { onSend: (form: FormData) => Promise<void> }) => {
+  const player = useRef<Pick<Player, "point" | "talk"> | null>(null);
+  const [state, setState] = useState<"" | "sending" | "sent" | "failed">("");
+  const send = async (e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     const form = e.currentTarget.form!;
-    if (form.reportValidity()) onSend(new FormData(form));
+    if (state === "sending" || !form.reportValidity()) return;
+    setState("sending");
+    try {
+      await onSend(new FormData(form));
+      form.reset();
+      setState("sent");
+    } catch (error) {
+      console.error("The message was not sent.", error);
+      setState("failed");
+    }
   };
   return (
     <section id="contact" className="pp pp-contact">
@@ -392,9 +419,17 @@ export const ContactPage = ({ onSend }: { onSend: (form: FormData) => void }) =>
           <input id="pp-subject" name="subject" placeholder="What's this about?" />
           <label htmlFor="pp-message">Message</label>
           <textarea id="pp-message" name="message" rows={4} placeholder="Tell me about your project or just say hello" required />
-          <button type="submit" onClick={send}>
-            Send message <ArrowUpRight aria-hidden="true" />
+          <button type="submit" onClick={send} aria-disabled={state === "sending"}>
+            {state === "sending" ? "Sending…" : "Send message"} <ArrowUpRight aria-hidden="true" />
           </button>
+          <p role="status">
+            {state === "sent" && "Thank you for your message. I'll get back to you soon."}
+            {state === "failed" && (
+              <>
+                Your message could not be sent. Please try again or write to <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+              </>
+            )}
+          </p>
         </form>
       </div>
       <footer>

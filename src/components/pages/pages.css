@@ -1,4 +1,10 @@
 /* The pages below the hero (.pp): the hero's paper, ink and orange, in fields that reach from edge to edge. */
+html:root {
+  color-scheme: light !important; /* the theme switcher writes "dark" on it */
+}
+html body {
+  background: #fcf8f5; /* seen when scrolling past the top */
+}
 .pp {
   --orange: #ff6405;
   --ink: #0b0a0a;
@@ -21,11 +27,13 @@
   color: var(--text);
   font: 400 clamp(17px, 1.25vw, 20px) / 1.5 "Albert Sans", system-ui, sans-serif;
   overflow-x: clip;
+  color-scheme: light;
 }
 .pp * {
   min-width: 0;
 }
 .pp.is-dark {
+  color-scheme: dark;
   --ground: #100e0d;
   --text: #fcf8f5;
   --quiet: #aaa39c;
@@ -364,6 +372,7 @@
 .pp-shot img {
   display: block;
   width: 100%;
+  height: auto;
   border-radius: clamp(9px, 1vw, 16px);
 }
 .pp-shot::after {
@@ -384,7 +393,7 @@
   gap: clamp(48px, 5.4vw, 90px) clamp(24px, 3.4vw, 56px);
   margin-top: clamp(48px, 6vw, 96px);
 }
-.pp-works article > button {
+.pp-works article > a {
   display: block;
   width: 100%;
 }
@@ -438,7 +447,7 @@
 
 /* one project */
 .pp-project {
-  min-height: 100%;
+  min-height: 100vh;
   padding-top: 0;
 }
 .pp-project header {
@@ -514,17 +523,17 @@
   padding-top: 24px;
   border-top: 2px solid var(--ink);
 }
-.pp-others button {
+.pp-others a {
   font-size: clamp(18px, 1.6vw, 26px);
   font-weight: 700;
   line-height: 1.2;
   text-align: left;
   transition: color 0.2s;
 }
-.pp-others button:hover {
+.pp-others a:hover {
   color: #c74600;
 }
-.pp-others button:last-child {
+.pp-others a:last-child {
   text-align: right;
 }
 .pp-others small {
@@ -751,6 +760,18 @@
 .pp-talk button:hover {
   background: var(--paper);
   color: var(--ink);
+}
+.pp-talk :is(input, textarea):autofill {
+  -webkit-text-fill-color: var(--ink);
+  box-shadow: 0 0 0 99px var(--orange) inset;
+}
+.pp-talk [role="status"] {
+  min-height: 3em;
+  margin-top: 16px;
+  font-weight: 650;
+}
+.pp-talk [role="status"] a {
+  text-decoration: underline;
 }
 .pp-contact footer {
   display: flex;

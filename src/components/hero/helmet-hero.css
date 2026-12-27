@@ -548,7 +548,7 @@
   outline-offset: 2px;
 }
 
-/* phones: a smaller button, and sections stop a little lower so their title stays clear of it */
+/* phones: a smaller button */
 @media (max-width: 600px) {
   .hm-button {
     top: 10px;
@@ -564,9 +564,6 @@
   .hm-panel {
     top: 76px;
     right: 10px;
-  }
-  main > .hh ~ [id] {
-    scroll-margin-top: 28px;
   }
 }
 
