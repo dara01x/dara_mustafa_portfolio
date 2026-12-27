@@ -43,6 +43,37 @@ export class Spring {
   }
 }
 
+/** Two springs in a row: it also starts softly, where a single one starts at full force. */
+export class Glide {
+  private first: Spring;
+  private second: Spring;
+  constructor(x = 0, hz = 2) {
+    this.first = new Spring(x, hz);
+    this.second = new Spring(x, hz);
+  }
+  get x() {
+    return this.second.x;
+  }
+  get v() {
+    return this.second.v;
+  }
+  get target() {
+    return this.first.target;
+  }
+  set target(x: number) {
+    this.first.target = x;
+  }
+  step(dt: number) {
+    this.second.target = this.first.step(dt);
+    return this.second.step(dt);
+  }
+  jump() {
+    this.first.jump();
+    this.second.target = this.first.x;
+    this.second.jump();
+  }
+}
+
 /** 3 x 3 turning matrices, stored by row. */
 export type Turn = number[];
 /** First around z, then y, then x. */

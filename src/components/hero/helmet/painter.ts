@@ -27,9 +27,8 @@ export interface Frame {
   look: [number, number]; // where the eyes look, -1 to 1
   eyes: [number, number]; // brightness, how wide they are open
   spin: number; // of the ring of ticks, in radians
-  arc: number; // the length of the orange arc, in radians
-  bump: [number, number]; // ticks near this angle grow, and how much
-  wave: [number, number]; // a ripple that runs around the ring: its angle and height
+  heights: Float32Array; // how far each tick has grown
+  hand: [number, number, number, number]; // the orange arc: start and length in radians, thickness, how much it fades to its start
   shadow: [number, number]; // width and strength
   lines: Float32Array; // for each line: x, y at the link, x, y at the part
   lineStates: Float32Array; // for each line: opacity, highlight
@@ -118,13 +117,12 @@ void main(){
 const FLAT_VERTEX = `${VERSION}
 uniform int mode;
 uniform float halfSize;uniform float radius;uniform float thin;
-uniform float spin;uniform float arc;
-uniform vec2 bump;uniform vec2 wave;uniform vec2 shadow;
+uniform float spin;uniform vec4 heights[${TICKS / 4}];uniform vec4 hand;
+uniform vec2 shadow;
 uniform vec4 lines[${MAX_LINES}];uniform vec2 lineStates[${MAX_LINES}];
 uniform vec3 ink;
 out vec2 vAt;out vec2 vHalf;out vec4 vColor;
 const float TAU=6.2831853;
-float near(float a,float b,float width){float d=abs(mod(a-b+TAU*.5,TAU)-TAU*.5)/width;return exp(-d*d);}
 void main(){
   vec2 corner=vec2(float(gl_VertexID%2),float(gl_VertexID/2));
   vec2 a,b;
@@ -141,19 +139,20 @@ void main(){
     int i=gl_InstanceID;
     bool hair=i>=${TICKS};
     float t=hair?float(i-${TICKS})*TAU*.25:float(i)/${TICKS}.*TAU+spin;
-    float grow=near(t,bump.x,.2)*bump.y+near(t,wave.x,.34)*wave.y;
+    float grow=hair?0.:heights[i/4][i%4];
     float from=.985,to=hair?1.1:i%36==0?.875:i%12==0?.90:.954;
     if(!hair){to-=grow*.055;w*=1.+grow*.5;}
     vec2 d=vec2(sin(t),-cos(t));
     a=d*from*radius;b=d*to*radius;
     vColor=vec4(hair?vec3(.56,.553,.545):vec3(.957,.337,.114),1.);
   }else if(mode==2){
-    float t=radians(3.5)+arc*float(gl_VertexID/2)/96.;
+    float along=float(gl_VertexID/2)/96.;
     float side=float(gl_VertexID%2)*2.-1.;
-    w=radius*.015;
-    vAt=vec2(0.,side*(w+1.));
-    vHalf=vec2(1e3,w);
-    vColor=vec4(1.,.392,.02,step(.002,arc));
+    w=radius*.015*hand.z;
+    vHalf=vec2(hand.y*radius,w);
+    vAt=vec2(mix(-w-1.,vHalf.x+w+1.,along),side*(w+1.));
+    float t=hand.x+vAt.x/radius;
+    vColor=vec4(1.,.392,.02,mix(1.,along*along,hand.w));
     gl_Position=vec4(vec2(sin(t),-cos(t))*(radius+vAt.y)/halfSize*vec2(1.,-1.),0.,1.);
     return;
   }else{
@@ -190,6 +189,9 @@ void main(){
     a=exp(-d*4.2)*(1.-d*d)*vHalf.x*step(d,1.);
     a+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.; // hides colour steps
     c=vec3(.16,.11,.08);
+  }else if(mode==2){
+    float d=length(vec2(max(max(-vAt.x,vAt.x-vHalf.x),0.),vAt.y)); // round at both ends
+    a=clamp((vHalf.y-d)*density+.5,0.,1.);
   }else if(mode==4){
     float d=length(vAt);
     a=clamp((vHalf.x+.75-d)*density+.5,0.,1.);
@@ -375,9 +377,8 @@ export const createPainter = async (canvas: HTMLCanvasElement, paperColor: strin
       g.uniform1f(flat.at("radius"), f.radius);
       g.uniform1f(flat.at("thin"), Math.max(1.4, 1 / density));
       g.uniform1f(flat.at("spin"), f.spin);
-      g.uniform1f(flat.at("arc"), f.arc);
-      g.uniform2fv(flat.at("bump"), f.bump);
-      g.uniform2fv(flat.at("wave"), f.wave);
+      g.uniform4fv(flat.at("heights"), f.heights);
+      g.uniform4fv(flat.at("hand"), f.hand);
       g.uniform2fv(flat.at("shadow"), f.shadow);
       g.uniform1i(flat.at("mode"), 0);
       g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
