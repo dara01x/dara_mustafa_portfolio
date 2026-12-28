@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { ArrowDownRight, ArrowUpRight, Download } from "lucide-react";
 import resumePdf from "@/assets/Dara_Mustafa_Resume.pdf";
-import stillImage from "@/assets/helmet/helmet-still.webp";
+import stillImage from "@/assets/helmet/robot-still.webp";
 import { goToSection, helmetLinks } from "./links";
 import { measureDial } from "./helmet/dial";
 import type { Helmet } from "./helmet/scene";
@@ -32,7 +32,6 @@ export const HelmetHero = () => {
   const name = useRef<HTMLHeadingElement>(null);
   const footer = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const sky = useRef<HTMLCanvasElement>(null);
   const nav = useRef<HTMLElement>(null);
   const [no3d, setNo3d] = useState(false);
 
@@ -71,7 +70,6 @@ export const HelmetHero = () => {
         helmet = await createHelmet({
           ...pieces,
           canvas: canvas.current!,
-          sky: sky.current!,
           onLost: () => {
             helmet?.dispose();
             helmet = null;
@@ -107,7 +105,6 @@ export const HelmetHero = () => {
 
   return (
     <section id="hero" className="hh" ref={root}>
-      <canvas className="hh-sky" ref={sky} aria-hidden="true" />
       <header className="hh-header" ref={header}>
         <a href="#/" onClick={goTo("hero")} aria-label="Dara Mustafa, home" className="hh-logo">
           <svg viewBox="0 0 1086 440" aria-hidden="true">
@@ -133,20 +130,19 @@ export const HelmetHero = () => {
         </span>
       </h1>
 
-      <div className="hh-shadow" />
       <svg className="hh-dial" viewBox="-115 -115 230 230" aria-hidden="true">
         <path d={CROSSHAIR} className="hh-crosshair" />
         <path d={SHORT_MARKS + LONG_MARKS} />
         <circle r="100" pathLength="360" transform="rotate(-86.5)" />
       </svg>
       {no3d ? (
-        <img className="hh-still" src={stillImage} alt="A bone-white and orange armoured robot head" />
+        <img className="hh-still" src={stillImage} alt="A bone-white armoured robot with orange wings" />
       ) : (
         <canvas
           ref={canvas}
           className="hh-canvas"
           role="img"
-          aria-label="A bone-white and orange armoured robot head. It comes apart, and its parts lead to the pages."
+          aria-label="A bone-white armoured robot with orange wings. Its head comes apart, and the parts lead to the pages."
         />
       )}
 

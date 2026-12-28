@@ -1,16 +1,19 @@
-// The pages below the hero: each one opens with a part of the helmet, floating in a dial of its own.
+// The pages below the hero: each one opens with a part of the robot, floating in a dial of its own.
 // One hidden 3D canvas draws the parts for all of them, so there is only one model to load and to keep in memory.
 import { prefersCalm } from "../hero/links";
 import { Glide, Spring, clamp, drift, ease, mix, times, turnXYZ, type Turn } from "../hero/helmet/motion";
-import { DISTANCE, MAX_LINES, TICKS, createPainter, type Frame, type Painter } from "../hero/helmet/painter";
+import { measure } from "../hero/helmet/look";
+import { DISTANCE, createFrame, createPainter, type Painter, type Place } from "../hero/helmet/painter";
 
 type Vec3 = [number, number, number];
 
-/** How a page shows one part of the helmet. */
+/** How a page shows one part of the robot. */
 export interface Piece {
-  /** Moved from its place in the helmet, and turned around its own middle. */
+  /** Moved from its place in the robot, and turned around its own middle. */
   at?: Vec3;
   turn?: Vec3;
+  /** 1: as large as on the robot. */
+  grow?: number;
   /** Where it comes from while the page scrolls in. */
   away?: Vec3;
   /** Turns around its own axis as the page scrolls: this many radians per window height, and a little by itself. */
@@ -45,6 +48,7 @@ export interface Player {
 }
 
 const FULL = Math.PI * 2;
+const NECK_END = -1.05;
 const REACH = 1.34; // the drawing of the part is this much larger than the dial
 
 interface View {
@@ -80,60 +84,56 @@ let request = 0;
 let last = 0;
 let cursor: { x: number; y: number } | null = null;
 
-const frame: Frame = {
-  scale: 1,
-  shift: [0, 0],
-  radius: 1e6, // its own dial is far outside: every page draws one that fits
-  matrices: new Float32Array(0),
-  states: new Float32Array(0),
-  look: [0, 0],
-  eyes: [0, 1],
-  spin: 0,
-  heights: new Float32Array(TICKS),
-  hand: [0, 0, 0, 0],
-  shadow: [0, 0],
-  lines: new Float32Array(MAX_LINES * 4),
-  lineStates: new Float32Array(MAX_LINES * 2),
-};
+const frame = createFrame();
+frame.light = 1;
+/** Where the robot stands on the hidden canvas: always in its middle. */
+const AWAY: [number, number] = [1e5, 2e5];
+const stand: Place = { w: 1, h: 1, x: 0, y: 0, r: 1, half: 1, shade: AWAY, sink: AWAY };
 
 /** Puts the parts of a page in their places; the others go far away. `apart`: 0 in place, 1 on their way in. */
 const pose = (show: Show, head: Turn, apart: number, roll: number, talk: number, float: boolean) => {
   const m = frame.matrices;
-  painter!.parts.forEach(({ name, pivot }, index) => {
-    const o = index * 16;
+  for (const { name, pivot, id } of painter!.parts) {
+    const o = id * 16;
     const piece = show.pieces[name];
     if (!piece) {
       m.fill(0, o, o + 16);
       m[o + 12] = m[o + 13] = m[o + 14] = 1e4;
       m[o + 15] = 1;
-      return;
+      if (name === "neck") frame.foot.set(m.subarray(o, o + 16));
+      continue;
     }
-    const { at = [0, 0, 0], away = [0, 0, 0], turn = [0, 0, 0] } = piece;
-    const hover = float ? drift(time * 1.1, index * 3.1) : 0;
-    const x = pivot[0] + at[0] + away[0] * apart;
-    const y = pivot[1] + at[1] + away[1] * apart - (piece.talk ?? 0) * talk + hover * 0.012;
+    const { wide, tall, size, lean } = measure(name);
+    const { at = [0, 0, 0], away = [0, 0, 0], turn = [0, 0, 0], grow = 1 } = piece;
+    const hover = float ? drift(time * 1.1, id * 3.1) : 0;
+    const x = pivot[0] * wide + at[0] + away[0] * apart;
+    const y = pivot[1] * tall + at[1] + away[1] * apart - (piece.talk ?? 0) * talk + hover * 0.012;
     const z = pivot[2] + at[2] + away[2] * apart;
-    let r = times(head, turnXYZ(turn[0] + (piece.talk ?? 0) * talk * 0.9, turn[1], turn[2]));
+    let r = times(head, turnXYZ(turn[0] + (piece.talk ?? 0) * talk * 0.9 - lean, turn[1], turn[2]));
     if (piece.roll) r = times(r, turnXYZ(piece.roll * roll, 0, 0));
     for (let row = 0; row < 3; row++) {
-      const [a, b, c] = [r[row * 3], r[row * 3 + 1], r[row * 3 + 2]];
+      const [a, b, c] = [r[row * 3] * size * grow * wide, r[row * 3 + 1] * size * grow * tall, r[row * 3 + 2] * size * grow];
       m[o + row] = a;
       m[o + 4 + row] = b;
       m[o + 8 + row] = c;
       m[o + 12 + row] = head[row * 3] * x + head[row * 3 + 1] * y + head[row * 3 + 2] * z - (a * pivot[0] + b * pivot[1] + c * pivot[2]);
     }
     m[o + 15] = 1;
-    frame.states[index * 4] = 1;
-  });
+    frame.states[id * 4] = 1;
+    if (name === "neck") frame.foot.set(m.subarray(o, o + 16)); // straight
+  }
 };
 const seen = [0, 0];
-const project = (index: number, x: number, y: number, z: number) => {
+const project = (id: number, x: number, y: number, z: number) => {
   const m = frame.matrices;
-  const o = index * 16;
+  const o = id * 16;
   const k = DISTANCE / (DISTANCE - (m[o + 2] * x + m[o + 6] * y + m[o + 10] * z + m[o + 14]));
   seen[0] = (m[o] * x + m[o + 4] * y + m[o + 8] * z + m[o + 12]) * k;
   seen[1] = -(m[o + 1] * x + m[o + 5] * y + m[o + 9] * z + m[o + 13]) * k;
 };
+
+/** Without a graphics card movement needs fewer pixels; a still picture does not. */
+const thrifty = () => !!painter?.slow && !prefersCalm();
 
 const layout = (view: View) => {
   const { box, canvas, show, size } = view;
@@ -143,7 +143,7 @@ const layout = (view: View) => {
   size.x = spot === box ? size.w / 2 : spot.offsetLeft + spot.offsetWidth / 2;
   size.y = spot === box ? size.h / 2 : spot.offsetTop + spot.offsetHeight / 2;
   size.r = (Math.min(spot.offsetWidth, spot.offsetHeight) / 2 / 1.12) * (show.size ?? 1);
-  size.pixels = Math.min(window.devicePixelRatio || 1, 2, 2400 / Math.max(size.w, size.h)) * (painter?.slow ? 0.6 : 1);
+  size.pixels = Math.min(window.devicePixelRatio || 1, 2, 2400 / Math.max(size.w, size.h)) * (thrifty() ? 0.8 : 1);
   canvas.width = Math.round(size.w * size.pixels);
   canvas.height = Math.round(size.h * size.pixels);
   box.style.setProperty("--r", `${size.r}px`);
@@ -162,26 +162,27 @@ const layout = (view: View) => {
   // the part in its place, measured so that it is exactly as large as wanted, and centred
   pose(show, turnXYZ(show.face[0], show.face[1], 0), 0, 0, 0, false);
   let [x0, x1, y0, y1] = [9, -9, 9, -9];
-  painter.parts.forEach(({ name, points }, index) => {
-    if (!show.pieces[name]) return;
+  for (const { name, points, id } of painter.parts) {
+    if (!show.pieces[name]) continue;
     for (let i = 0; i < points.length; i += 3) {
-      project(index, points[i], points[i + 1], points[i + 2]);
+      if (name === "neck" && points[i + 1] < NECK_END) continue; // it fades out from there
+      project(id, points[i], points[i + 1], points[i + 2]);
       x0 = Math.min(x0, seen[0]);
       x1 = Math.max(x1, seen[0]);
       y0 = Math.min(y0, seen[1]);
       y1 = Math.max(y1, seen[1]);
     }
-  });
+  }
   const scale = ((size.r * 2) / Math.max(x1 - x0, y1 - y0)) * show.fit;
   view.fit = { scale, x: (-(x0 + x1) / 2) * scale + (show.shift?.[0] ?? 0) * size.r, y: (-(y0 + y1) / 2) * scale + (show.shift?.[1] ?? 0) * size.r };
 
   let wanted = 1;
   for (const v of views) wanted = Math.max(wanted, Math.ceil(v.size.r * 2 * REACH * Math.max(1, v.show.fit)));
-  const pixels = Math.min(window.devicePixelRatio || 1, 2, 1700 / wanted) * quality * (painter.slow ? 0.6 : 1);
+  const pixels = Math.min(window.devicePixelRatio || 1, 2, 1700 / wanted) * quality * (thrifty() ? 0.6 : 1);
   if (wanted !== side || pixels !== density) {
     side = wanted;
     density = pixels;
-    painter.resize(side, density);
+    painter.resize(Object.assign(stand, { w: side, h: side, x: side / 2, y: side / 2, half: side / 2, sink: AWAY }), density);
   }
 };
 
@@ -252,7 +253,7 @@ const draw = (view: View, dt: number, calm: boolean) => {
     g.stroke();
   }
   // ---- the shadow on the ground
-  if (+colors.shade) {
+  if (+colors.shade && !show.pieces.neck) {
     g.save();
     g.translate(x, y + r * 0.9);
     g.scale(r * 0.66, r * 0.12);
@@ -278,6 +279,8 @@ const draw = (view: View, dt: number, calm: boolean) => {
   const blink = (time % 4.7) / 0.2;
   frame.eyes[0] = show.eyes ? 1 : 0;
   frame.eyes[1] = blink < 1 && !calm ? 1 - 0.92 * Math.sin(blink * Math.PI) ** 2 : 1;
+  frame.time = time;
+  stand.sink = show.pieces.neck ? [side / 2 + r * 0.56, side / 2 + r * 0.94] : AWAY;
   painter.draw(frame);
   const part = Math.min(side, r * 2 * REACH * Math.max(1, show.fit));
   const cut = ((side - part) / 2) * (gl.width / side);
@@ -287,9 +290,8 @@ const draw = (view: View, dt: number, calm: boolean) => {
   // ---- the lines to the labels
   if (!view.calls.length) return;
   for (const call of view.calls) {
-    const index = painter.parts.findIndex((q) => q.name === call.part);
-    const { pivot } = painter.parts[index];
-    project(index, pivot[0] + call.point[0], pivot[1] + call.point[1], pivot[2] + call.point[2]);
+    const { pivot, id } = painter.parts.find((q) => q.name === call.part)!;
+    project(id, pivot[0] + call.point[0], pivot[1] + call.point[1], pivot[2] + call.point[2]);
     const [ax, ay] = [x + seen[0] * fit.scale + frame.shift[0], y + seen[1] * fit.scale + frame.shift[1]];
     g.beginPath();
     g.moveTo(call.x, call.y);
@@ -339,9 +341,7 @@ const still = (view: View) => {
 const load = () =>
   (loading ??= (async () => {
     gl = document.createElement("canvas");
-    painter = await createPainter(gl, "#fcf8f5");
-    frame.matrices = new Float32Array(painter.parts.length * 16);
-    frame.states = new Float32Array(painter.parts.length * 4);
+    painter = await createPainter(gl);
     for (const view of views) {
       layout(view);
       // the first drawing is the slowest one: better now than when the page scrolls into view
@@ -355,7 +355,7 @@ const onMove = (e: PointerEvent) => {
 };
 const onLeave = () => (cursor = null);
 
-/** Shows parts of the helmet in a box that contains a canvas. */
+/** Shows parts of the robot in a box that contains a canvas. */
 export const play = (box: HTMLElement, canvas: HTMLCanvasElement, show: Show): Player => {
   const view: View = {
     box,

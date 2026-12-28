@@ -104,13 +104,10 @@ export const measureDial = ({ root, header, name, footer, links }: Pieces) => {
     dial.y = (first + bottom - last) / 2;
     if ((first <= bottom - last + 1 && (spots || plain)) || r < 45) break;
   }
-  let reach = dial.r * 1.15; // the drawing covers the dial and every line
   spots?.forEach((spot) => {
-    reach = Math.max(reach, Math.abs(spot.x) + 4, Math.abs(spot.y) + 4);
     spot.x += dial.x;
     spot.y += dial.y;
   });
-  root.style.setProperty("--drawing", `${Math.ceil(reach) * 2}px`);
   for (const name of ["x", "y", "r"] as const) root.style.setProperty(`--dial-${name}`, `${dial[name]}px`);
   for (const el of links) {
     const spot = spots?.get(el.dataset.id!);

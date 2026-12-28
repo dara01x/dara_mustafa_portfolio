@@ -1,6 +1,6 @@
 // The code that rains behind the helmet. The graphics card works out where every letter is from the time alone, so it
 // moves by fractions of a pixel and costs next to nothing. It parts around the helmet and keeps away from the text.
-import { build, parseColor } from "./painter";
+import { build } from "./build";
 
 /** Everything that changes from frame to frame. Lengths are in CSS pixels, from the top left of the hero. */
 export interface Weather {
@@ -130,37 +130,28 @@ const drawLetters = () => {
   return canvas;
 };
 
-export const createRain = async (canvas: HTMLCanvasElement, paperColor: string) => {
-  await document.fonts.load("500 42px 'JetBrains Mono'").catch(() => undefined);
-  const g = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, powerPreference: "high-performance" });
-  if (!g) throw new Error("WebGL 2 is not available");
+export const createRain = async (g: WebGL2RenderingContext) => {
   const { program, check, at } = build(g, VERTEX, FRAGMENT);
+  await document.fonts.load("500 42px 'JetBrains Mono'").catch(() => undefined);
   check();
-  g.useProgram(program);
-  g.bindVertexArray(g.createVertexArray());
+  g.activeTexture(g.TEXTURE6);
   g.bindTexture(g.TEXTURE_2D, g.createTexture());
   g.texImage2D(g.TEXTURE_2D, 0, g.R8, g.RED, g.UNSIGNED_BYTE, drawLetters());
   g.generateMipmap(g.TEXTURE_2D);
   g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAX_LEVEL, 3);
   g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
-  g.clearColor(...parseColor(paperColor), 1);
-  g.enable(g.BLEND);
-  g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+  g.useProgram(program);
+  g.uniform1i(at("letters"), 6);
 
   let count = 0;
   return {
     resize: (width: number, height: number, pixels: number, boxes: Box[], links: Box[]) => {
-      const [w, h] = [Math.max(1, Math.round(width * pixels)), Math.max(1, Math.round(height * pixels))];
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-        g.viewport(0, 0, w, h);
-      }
+      g.useProgram(program);
       const unit = Math.min(1.7, Math.max(0.86, width / 1440));
       const streams = Math.ceil(width / (22 * unit));
       count = streams * LENGTH;
       g.uniform2f(at("view"), width, height);
-      g.uniform1f(at("density"), w / width);
+      g.uniform1f(at("density"), pixels);
       g.uniform1f(at("unit"), unit);
       g.uniform1f(at("gap"), width / streams);
       for (const [name, list] of [["boxes", boxes], ["links", links]] as const) {
@@ -170,7 +161,7 @@ export const createRain = async (canvas: HTMLCanvasElement, paperColor: string) 
       }
     },
     draw: (w: Weather) => {
-      g.clear(g.COLOR_BUFFER_BIT);
+      g.useProgram(program);
       g.uniform1f(at("time"), w.time);
       g.uniform1f(at("fall"), w.fall);
       g.uniform1f(at("strength"), w.strength);
@@ -179,11 +170,6 @@ export const createRain = async (canvas: HTMLCanvasElement, paperColor: string) 
       g.uniform1f(at("open"), w.open);
       g.uniform2fv(at("sway"), w.sway);
       g.drawArrays(g.POINTS, 0, count);
-      canvas.style.visibility = "visible";
-    },
-    dispose: () => {
-      canvas.style.visibility = "";
-      g.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };
 };

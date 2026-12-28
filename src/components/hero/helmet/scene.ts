@@ -1,10 +1,11 @@
-// How the helmet moves: it follows the cursor, comes apart as soon as it is pointed at, and its parts are the links.
+// How the robot moves: its head follows the cursor, comes apart as soon as it is pointed at, and its parts are the links.
 import { prefersCalm } from "../links";
 import { createClock } from "./clock";
 import { measureDial, type Dial, type Spot } from "./dial";
 import { Glide, Spring, clamp, drift, ease, mix, times, turnUpTo, turnXYZ, type Turn } from "./motion";
-import { DISTANCE, MAX_LINES, createPainter, type Frame } from "./painter";
-import { createRain, type Box, type Rain, type Weather } from "./rain";
+import { DISTANCE, MAX_LINES, createFrame, createPainter, type Place } from "./painter";
+import { measure } from "./look";
+import type { Box, Weather } from "./rain";
 
 type Vec3 = [number, number, number];
 
@@ -37,21 +38,26 @@ const PARTS: Record<string, PartMove> = {
   earinR: { move: [-0.41, 0, -0.02], late: 0.25 },
   chip: { move: [0, 0.17, 0.17], late: 0.27 },
   eyes: { move: [0, 0, 0.2], late: 0.3 },
+  top: { move: [0, 0.6, -0.12], turn: [-0.05, 0], late: 0.02 },
+  sideL: { move: [0.62, 0.26, -0.26], turn: [0, -0.1], late: 0.04 },
+  sideR: { move: [-0.62, 0.26, -0.26], turn: [0, 0.1], late: 0.04 },
 };
+/** These stay on the shoulders, whatever the head does. */
+const STILL = ["neck", "body"];
 const STAGGER = 0.6; // how much they wait for each other: 0 = they all move together
 
 /** The part and the point on it where each link's line ends, and all the parts that belong to the link. */
 const LINKS: Record<string, { part: string; point: Vec3; owns: string[] }> = {
-  about: { part: "brow", point: [0.16, 0.12, 0.2], owns: ["brow", "crownL", "crownR", "chip", "core"] },
+  about: { part: "brow", point: [0.16, 0.12, 0.2], owns: ["brow", "crownL", "crownR", "chip", "core", "top"] },
   projects: { part: "visor", point: [0.3, 0, 0.22], owns: ["visor", "eyes"] },
   contact: { part: "jaw", point: [0.1, -0.1, 0.36], owns: ["jaw", "mask", "cheekL", "cheekR", "neck"] },
   experience: { part: "rearL", point: [0.1, 0.2, 0], owns: ["rearL", "rearR"] },
-  clients: { part: "earL", point: [0.05, -0.1, 0], owns: ["earL", "earR"] },
-  skills: { part: "earinL", point: [0.1, 0, 0], owns: ["earinL", "earinR"] },
+  clients: { part: "earL", point: [0.12, 0.1, -0.3], owns: ["earL", "earR", "sideL", "sideR"] },
+  skills: { part: "earinL", point: [0.02, -0.16, 0.1], owns: ["earinL", "earinR"] },
 };
 
 const SPREAD = 0.8; // how far the parts travel
-const TURN = { shut: -0.42, open: -0.86 }; // which way the helmet faces
+const TURN = { shut: -0.56, open: -0.86 }; // which way the helmet faces
 const PITCH = 0.1;
 const APART = 0.88; // how far apart it comes by itself
 /** Follows the cursor less and less the further away it is. */
@@ -63,9 +69,8 @@ interface HelmetOptions {
   header: HTMLElement;
   name: HTMLElement;
   footer: HTMLElement;
+  /** As large as the hero. */
   canvas: HTMLCanvasElement;
-  /** The background, as large as the hero. */
-  sky: HTMLCanvasElement;
   links: HTMLAnchorElement[];
   /** The graphics card gave up. */
   onLost: () => void;
@@ -76,7 +81,7 @@ export interface Helmet {
 }
 
 export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
-  const { root, canvas, sky } = options;
+  const { root, canvas } = options;
   const calm = prefersCalm();
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const listeners = new AbortController();
@@ -85,7 +90,7 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
   const painter = await createPainter(canvas, paper);
 
   // ---------------------------------------------------------------- parts
-  const parts = painter.parts.map(({ name, pivot, points }, index) => {
+  const parts = painter.parts.map(({ name, pivot, points, id: index }) => {
     const part = PARTS[name] ?? { move: [0, 0, 0] as Vec3, late: 0 };
     const reach = Math.hypot(...part.move);
     return {
@@ -95,6 +100,8 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
       pivot,
       points,
       home: part.screw?.at ?? pivot,
+      ...measure(name),
+      still: STILL.includes(name),
       base: part.screw && turnUpTo(part.screw.head),
       loose: clamp(reach / 0.8) * (part.screw ? 1.4 : 1), // the further out, the later it follows the head
       apart: new Spring(1, 3.4),
@@ -116,38 +123,25 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
   type Tag = (typeof tags)[number];
 
   const clock = createClock();
-  const frame: Frame = {
-    scale: 1,
-    shift: [0, 0],
-    radius: 1,
-    matrices: new Float32Array(parts.length * 16),
-    states: new Float32Array(parts.length * 4),
-    look: [0, 0],
-    eyes: [0, 1],
-    spin: 0,
-    heights: clock.heights,
-    hand: clock.hand,
-    shadow: [0.75, 0.4],
-    lines: new Float32Array(MAX_LINES * 4),
-    lineStates: new Float32Array(MAX_LINES * 2),
-  };
+  const frame = createFrame();
+  Object.assign(frame, { heights: clock.heights, hand: clock.hand });
 
   /** Puts a part in its place: `amount` out of the helmet, on a head that faces `head`. */
   const place = (part: HelmetPart, amount: number, head: Turn, float = 0) => {
-    const { move, turn, screw, pivot, home, index } = part;
+    const { move, turn, screw, pivot, home, index, size, lean, wide, tall } = part;
     const m = frame.matrices;
     const swirl = move[0] < 0 ? -SWIRL * (1 - amount) : SWIRL * (1 - amount);
     const [cos, sin, k] = [Math.cos(swirl), Math.sin(swirl), amount * SPREAD];
-    const x = home[0] + (move[0] * cos + move[2] * sin) * k;
-    const y = home[1] + move[1] * k + float * 0.018;
+    const x = home[0] * wide + (move[0] * cos + move[2] * sin) * k;
+    const y = home[1] * tall + move[1] * k + float * 0.018;
     const z = home[2] + (move[2] * cos - move[0] * sin) * k;
     let r = head;
     if (screw) r = times(times(head, part.base!), turnXYZ(0, amount * screw.turns * Math.PI * 2, 0));
-    else if (turn || float) r = times(head, turnXYZ((turn?.[0] ?? 0) * amount + float * 0.02, (turn?.[1] ?? 0) * amount, float * 0.02));
+    else if (turn || float || lean) r = times(head, turnXYZ((turn?.[0] ?? 0) * amount + float * 0.02 - lean, (turn?.[1] ?? 0) * amount, float * 0.02));
     const o = index * 16;
     const hidden = screw && amount < 0.05 ? 1e4 : 0; // inside the shut helmet
     for (let row = 0; row < 3; row++) {
-      const [a, b, c] = [r[row * 3], r[row * 3 + 1], r[row * 3 + 2]];
+      const [a, b, c] = [r[row * 3] * size * wide, r[row * 3 + 1] * size * tall, r[row * 3 + 2] * size];
       m[o + row] = a;
       m[o + 4 + row] = b;
       m[o + 8 + row] = c;
@@ -182,7 +176,7 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     let [x0, x1, y0, y1] = [9, -9, 9, -9];
     for (const part of parts) {
       place(part, partAt(part, k), head);
-      if (part.screw) continue;
+      if (part.screw || part.still) continue;
       for (let i = 0; i < part.points.length; i += 3) {
         project(part.index, part.points[i], part.points[i + 1], part.points[i + 2]);
         x0 = Math.min(x0, seen[0]);
@@ -203,7 +197,6 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
 
   // The rain leaves this much space around the helmet: to the sides and up, when shut and when open
   const space = { shut: [1, 1], open: [1, 1] };
-  let rain: Rain | null = null;
   let raining = true; // false on computers that cannot keep up
   const weather: Weather = { time: 0, fall: 60, strength: 0, helmet: [0, 0, 1, 1], ring: [0, 0], open: 0, sway: [0, 0] };
   /** The text that the rain keeps away from. */
@@ -225,23 +218,37 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
       const left = spot.side < 0 ? spot.x - el.offsetWidth : spot.x;
       return [[left, spot.y - el.offsetHeight, left + el.offsetWidth, spot.y]];
     });
+  const spot: Place = { w: 1, h: 1, x: 0, y: 0, r: 1, half: 1, shade: [0, 1], sink: [0, 1] };
+  /** How far the shoulders reach to the sides, in units of the model. */
+  const broad = Math.max(...parts.filter((p) => p.name === "body").map((p) => p.points.reduce((most, x, i) => (i % 3 ? most : Math.max(most, Math.abs(x))), 0) * p.size), 1);
+  /** ...and the shoulders, which are half in the haze. */
+  const shoulders = (): Box => {
+    const wide = broad * scale.shut;
+    return [dial.x - wide, spot.shade[0], dial.x + wide, spot.sink[1]];
+  };
   const sharpen = () => {
-    const side = canvas.clientWidth;
-    const pixels = Math.min(window.devicePixelRatio || 1, 2, 1500 / side);
-    painter.resize(side, Math.max(0.5, (painter.slow ? Math.min(pixels, 1) : pixels) * quality));
     const { w, h } = view;
-    const skyPixels = Math.min(window.devicePixelRatio || 1, painter.slow ? 0.75 : 2, 2600 / Math.max(w, h));
-    rain?.resize(w, h, Math.max(0.42, skyPixels * quality), textBoxes(), linkBoxes());
+    const pixels = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((painter.slow ? 4.4e5 : 3.6e6) / (w * h))) * quality;
+    painter.resize(spot, pixels);
+    painter.rain?.resize(w, h, pixels, [...textBoxes(), shoulders()], linkBoxes());
   };
   const layout = () => {
     const found = measureDial(options);
     dial = found.dial;
     [view.w, view.h] = [root.clientWidth, root.clientHeight];
     for (const g of tags) g.spot = found.spots.get(g.el.dataset.id!);
+    scale.open = Math.min((dial.r * 1.8) / OPEN.w, (dial.r * 1.72) / OPEN.h);
+    scale.shut = Math.min((dial.r * 1.7) / SHUT.h, (dial.r * 1.8) / SHUT.w, scale.open * 1.8);
+    const { offsetTop: from, offsetHeight: tall } = options.name;
+    // where the window is narrow, the lower links stand in front of the shoulders
+    const low = Math.min(...tags.flatMap(({ spot, el }) => (spot && spot.y > dial.y + dial.r && Math.abs(spot.x - dial.x) < dial.r * 0.6 ? [spot.y - el.offsetHeight] : [])), from);
+    const reach = view.h * 0.044;
+    Object.assign(spot, view, dial, {
+      half: Math.max(broad * scale.shut, dial.r * 1.35) + dial.r * 0.3,
+      shade: low < from ? [low - reach * 0.6, low + reach * 0.2] : [from - reach, from + reach * 0.5],
+      sink: low < from ? [mix(low, from, 0.35), from] : [from - dial.r * 0.02, from + tall + dial.r * 0.06],
+    });
     sharpen();
-    scale.open = Math.min((dial.r * 1.72) / OPEN.w, (dial.r * 1.62) / OPEN.h);
-    scale.shut = Math.min((dial.r * 1.4) / SHUT.h, scale.open * 1.7);
-    frame.radius = dial.r;
     space.shut = [dial.r * 1.16, dial.r * 1.16];
     space.open = [...space.shut];
     for (const { spot, el } of tags) {
@@ -272,6 +279,8 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
   let onCanvas = false;
   const yaw = new Spring(-1.5, 1.7, 0.92);
   const pitch = new Spring(PITCH, 1.7, 0.92);
+  const trunk = new Spring(-0.6, 0.9); // the shoulders turn less than the head, and later
+  const dawn = new Glide(0, 0.75); // the lamps come up
   const lateYaw = new Spring(-2.1, 1.15, 0.85); // the loose parts follow the head a moment later
   const latePitch = new Spring(PITCH, 1.15, 0.85);
   const power = new Glide(0, 2.4); // of the eyes
@@ -324,7 +333,7 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     let best = "";
     let depth = -9;
     for (const part of parts) {
-      if (part.screw) continue;
+      if (part.screw || part.name === "body") continue;
       const bonus = hot?.owns.includes(part.name) ? 0.12 : 0;
       for (let i = 0; i < part.points.length; i += 3) {
         project(part.index, part.points[i], part.points[i + 1], part.points[i + 2]);
@@ -383,6 +392,8 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     pitch.step(dt);
     lateYaw.step(dt);
     latePitch.step(dt);
+    trunk.target = yaw.target - Math.sin(yaw.target) * 0.42;
+    trunk.step(dt);
 
     // it breathes: it rises and sinks, and while it is shut its plates lift a little, from the visor to the back
     const breath = time * 1.3;
@@ -395,6 +406,12 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
       part.fade.target = hot && !chosen && isOpen() ? 0.28 : 0;
       part.glow.target = chosen ? 1 : 0;
 
+      if (part.still) {
+        place(part, 0, part.name === "body" ? turnXYZ(0, trunk.x, 0) : turnXYZ(pitch.x, yaw.x, roll));
+        frame.states[part.index * 4 + 1] = clamp(part.glow.step(dt));
+        frame.states[part.index * 4 + 2] = clamp(part.fade.step(dt));
+        continue;
+      }
       const still = !(part.move[0] || part.move[1] || part.move[2]);
       part.apart.target = partAt(part, k) + (still ? 0 : part.near.step(dt));
       const amount = part.apart.step(dt);
@@ -406,6 +423,9 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
       frame.states[o + 1] = clamp(part.glow.step(dt));
       frame.states[o + 2] = clamp(part.fade.step(dt));
     }
+
+    const [ct, st] = [Math.cos(trunk.x), Math.sin(trunk.x)];
+    frame.foot.set([ct, 0, -st, 0, 0, 1, 0, 0, st, 0, ct, 0, 0.15 * st, 0, -0.15 + 0.15 * ct, 1]);
 
     // when it has closed, a ripple runs around the dial and the eyes light up
     if (k > 0.3) wasOpen = true;
@@ -422,12 +442,14 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     frame.look[0] = lookX;
     frame.look[1] = lookY;
 
-    // always centred in the dial, on its way from the shut size to the open size; the shadow shrinks as it rises
+    // always centred in the dial, on its way from the shut size to the open size
     frame.scale = mix(scale.shut, scale.open, open);
     frame.shift[0] = -mix(SHUT.cx * scale.shut, OPEN.cx * scale.open, open);
     frame.shift[1] = -mix(SHUT.cy * scale.shut, OPEN.cy * scale.open, open) - lift * dial.r;
-    frame.shadow[0] = mix(0.56, 0.78, open) * (1 - lift * 3.5);
-    frame.shadow[1] = mix(0.5, 0.42, open) * (1 - lift * 8);
+    frame.time = time;
+    dawn.target = 1;
+    frame.light = clamp(dawn.step(dt));
+    frame.dial = clamp(frame.light * 1.6 - 0.6);
 
     const far = Math.hypot(x, y) / dial.r;
     // while the cursor leaves, the hand stays where it points, so that it goes on from there
@@ -459,20 +481,12 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
       frame.lines[o * 4 + 3] = y;
     }
 
-    painter.draw(frame);
-
-    if (!rain) return;
     // The rain belongs to the helmet: it makes room when the helmet opens, hurries for a moment, and a ring of orange
     // runs through it. The near letters drift against the turn of the head.
     const since = time - waveAt;
     weather.time = time;
     weather.fall += dt * (1 + 6 * since * Math.exp(-since * 3.2));
     weather.strength = calm ? 1 : clamp(weather.strength + (raining ? dt / 1.4 : -dt));
-    if (!raining && !weather.strength) {
-      rain.dispose();
-      rain = null;
-      return;
-    }
     weather.helmet[0] = dial.x;
     weather.helmet[1] = dial.y;
     weather.helmet[2] = mix(space.shut[0], space.open[0], open);
@@ -482,7 +496,7 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     weather.ring[1] = calm ? 0 : (1 - Math.exp(-since * 9)) * Math.exp(-since * 1.7);
     weather.sway[0] = (TURN.shut - lateYaw.x) * 34;
     weather.sway[1] = (PITCH - latePitch.x) * 34;
-    rain.draw(weather);
+    painter.draw(frame, weather.strength > 0.002 ? weather : null);
   };
 
   /** Reduced motion: jumps straight to the finished pose and draws it once. */
@@ -491,7 +505,7 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     for (let i = 0; i < 3; i++) {
       // the first rounds set the targets
       clock.jump();
-      for (const s of [body, power, yaw, pitch, lateYaw, latePitch]) s.jump();
+      for (const s of [body, power, yaw, pitch, lateYaw, latePitch, trunk, dawn]) s.jump();
       for (const p of parts) for (const s of [p.apart, p.near, p.fade, p.glow]) s.jump();
       for (const g of tags) for (const s of [g.shown, g.hot]) s.jump();
       tick(0);
@@ -531,7 +545,8 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     "click",
     (e) => {
       const box = canvas.getBoundingClientRect();
-      const tag = tagUnder(e.clientX - box.left - box.width / 2, e.clientY - box.top - box.height / 2);
+      const [x, y] = [e.clientX - box.left - dial.x, e.clientY - box.top - dial.y];
+      const tag = Math.hypot(x, y) < dial.r * 1.25 ? tagUnder(x, y) : null;
       if (!tag) return;
       if (isOpen()) return tag.el.click();
       rest = APART; // a tap on the shut helmet, where there is no cursor to point with
@@ -564,18 +579,6 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
 
   // ---------------------------------------------------------------- go
   layout();
-  createRain(sky, paper)
-    .then((made) => {
-      if (signal.aborted) return made.dispose();
-      rain = made;
-      sharpen();
-      if (calm) settle();
-    })
-    .catch((error) => console.warn("No rain here.", error));
-  sky.addEventListener("webglcontextlost", () => {
-    sky.style.visibility = "";
-    rain = null;
-  }, { signal });
   const resize = new ResizeObserver(() => {
     layout();
     if (calm) settle();
@@ -600,12 +603,12 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     const average = gaps.slice(0, 41).reduce((a, b) => a + b) / 41; // without the few that something else held up
     gaps.length = 0;
     // still slower than 22 pictures a second: the helmet matters more than the rain
-    if (average > 45 && (settled || quality < 0.6)) raining = false;
+    if (average > 45 && (settled || quality < 0.65)) raining = false;
     if (settled) return;
-    if (before && average > 17.6 && average > before * 0.9) {
+    if (before && average > (painter.slow ? 34 : 17.6) && average > before * 0.9) {
       quality /= 0.8;
       settled = true;
-    } else if (average > 18.6 && quality > 0.5) {
+    } else if (average > (painter.slow ? 36 : 18.6) && quality > 0.65) {
       if (!before && ++slowRounds < 2 && average < 30) return; // maybe the page is still loading
       before = average;
       quality *= 0.8;
@@ -658,7 +661,6 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
       watcher.disconnect();
       cancelAnimationFrame(request);
       painter.dispose();
-      rain?.dispose();
     },
   };
 };

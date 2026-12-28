@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { goToSection, helmetLinks, prefersCalm } from "./links";
 import "./helmet-hero.css";
 
-const LAST_FRAME = 14; // helmet-button.webp holds frames 0 (closed) to 14 (open)
+const LAST_FRAME = 14; // robot-button.webp holds frames 0 (closed) to 14 (open)
 
 /** A small helmet button that appears once the big helmet has scrolled away, and opens the same menu. */
 export const HelmetMenu = () => {
