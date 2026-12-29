@@ -5,7 +5,7 @@ interface PartViewProps {
   show: Show;
   className?: string;
   /** Gets the controls. */
-  player?: MutableRefObject<Pick<Player, "point" | "talk"> | null>;
+  player?: MutableRefObject<Pick<Player, "talk"> | null>;
   children?: ReactNode;
 }
 
@@ -19,20 +19,11 @@ export const PartView = ({ show, className = "", player, children }: PartViewPro
   useEffect(() => {
     let made: Player | null = null;
     let gone = false;
-    let point: Parameters<Player["point"]> | null = null;
-    if (player)
-      player.current = {
-        point: (...to) => {
-          point = to;
-          made?.point(...to);
-        },
-        talk: () => made?.talk(),
-      };
+    if (player) player.current = { talk: () => made?.talk() };
     import("./stage")
       .then(({ play }) => {
         if (gone) return;
         made = play(box.current!, canvas.current!, show);
-        if (point) made.point(...point);
       })
       .catch((error) => console.warn("The drawing did not load.", error));
     return () => {

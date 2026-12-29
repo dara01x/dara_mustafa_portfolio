@@ -41,8 +41,6 @@ export interface Show {
 }
 
 export interface Player {
-  /** Moves the orange arc: where it starts and how long it is, in turns. Without this it follows the scrolling. */
-  point: (from: number, length: number) => void;
   talk: () => void;
   dispose: () => void;
 }
@@ -63,8 +61,6 @@ interface View {
   lookX: Spring;
   lookY: Spring;
   start: Glide;
-  length: Glide;
-  pointed: boolean;
   talk: Spring;
   talkUntil: number;
   arrived: boolean;
@@ -186,14 +182,12 @@ const draw = (view: View, dt: number, calm: boolean) => {
 
   // ---- the dial
   if (show.ticks) {
-    if (!view.pointed) {
-      view.start.target = 0.02 - p * 0.42;
-      view.length.target = 0.2;
-    }
+    // the orange arc follows the scrolling
+    view.start.target = 0.02 - p * 0.42;
     const start = view.start.step(dt) * FULL;
-    const length = view.length.step(dt) * FULL;
+    const length = 0.2 * FULL;
     const middle = start + length / 2;
-    const spin = view.pointed ? 0 : -p * 0.6 + (calm ? 0 : time * 0.02);
+    const spin = -p * 0.6 + (calm ? 0 : time * 0.02);
     g.beginPath();
     for (let i = 0; i < show.ticks; i++) {
       const a = (i / show.ticks) * FULL + spin;
@@ -262,7 +256,7 @@ const draw = (view: View, dt: number, calm: boolean) => {
 
 const still = (view: View) => {
   if (!prefersCalm()) return;
-  for (const s of [view.pass, view.lookX, view.lookY, view.start, view.length]) s.jump();
+  for (const s of [view.pass, view.lookX, view.lookY, view.start]) s.jump();
   draw(view, 0, true);
 };
 
@@ -280,8 +274,6 @@ export const play = (box: HTMLElement, canvas: HTMLCanvasElement, show: Show): P
     lookX: new Spring(0, 1.5),
     lookY: new Spring(0, 1.5),
     start: new Glide(0, 1.7),
-    length: new Glide(0.05, 1.7),
-    pointed: false,
     talk: new Spring(0, 5),
     talkUntil: 0,
     arrived: false,
@@ -289,12 +281,6 @@ export const play = (box: HTMLElement, canvas: HTMLCanvasElement, show: Show): P
   views.add(view);
   const leave = join({ box, layout: () => layout(view), draw: (dt) => draw(view, dt, false), still: () => still(view) });
   return {
-    point: (from, length) => {
-      view.pointed = true;
-      view.start.target = from;
-      view.length.target = length;
-      still(view);
-    },
     talk: () => {
       view.talkUntil = studio.time + 0.4;
     },

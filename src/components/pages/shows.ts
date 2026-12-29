@@ -12,27 +12,6 @@ export const faces: Face[] = [
   { middle: ["mask", [0, 0.05, 0.1]], size: 1.5, face: [-0.04, 0.55], pointed: { face: [-0.04, 0.3], talks: true } },
   { middle: ["earL", [0, 0.02, 0]], size: 1.4, face: [0.08, -1.22], gears: 0.03, pointed: { face: [0.08, -1.05], gears: 0.4, open: 0.5 } },
 ];
-/** The dial of the experience page shows years: one long tick for each January, one short tick for every other month. */
-export const time = { first: 2020, years: new Date().getFullYear() - 2019 };
-/** The memory: the plates at the back of the head. */
-export const memory: Show = {
-  ticks: time.years * 12,
-  long: (i) => (i % 12 === 0 ? 1 : 0),
-  face: [0.14, -1.12],
-  fit: 0.86,
-  size: 0.86,
-  swing: 0.25,
-  pieces: {
-    core: {},
-    neck: {},
-    earinL: {},
-    top: { at: [0, 0.3, -0.06], away: [0, 0.5, 0] },
-    rearL: { at: [0.14, 0.06, -0.2], away: [0.3, 0.1, -0.4] },
-    rearR: { at: [-0.14, 0.06, -0.2], away: [-0.3, 0.1, -0.4] },
-    crownL: { at: [0.06, 0.14, -0.04], away: [0.1, 0.4, 0] },
-    crownR: { at: [-0.06, 0.14, -0.04], away: [-0.1, 0.4, 0] },
-  },
-};
 /** The eyes: the visor looks at the visitor. */
 export const eyes: Show = {
   ...watch,

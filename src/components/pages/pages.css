@@ -589,128 +589,209 @@ html body {
 }
 
 /* ------------------------------------------------------------------ experience */
-.pp-clock {
-  margin-bottom: 40px;
+/* On phones and tablets the road runs along the left side; on wide windows from job to job, which stand left and right
+   in turns. road.ts finds its way by where the jobs stand. */
+.pp-experience {
+  padding-top: 88px; /* below the helmet button, which would cover the end of the title */
+  padding-bottom: 150px;
 }
-.pp-clock .pp-part {
-  --hair: transparent;
-}
-.pp-clock .pp-dial {
-  height: clamp(340px, 60vh, 560px);
-}
-.pp-year {
-  --turn: calc(var(--at) * 1turn);
-  position: absolute;
-  left: 50%;
-  top: calc(clamp(340px, 60vh, 560px) / 2);
-  color: var(--quiet);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1;
-  transform: translate(-50%, -50%) translate(calc(sin(var(--turn)) * var(--r) * 1.17), calc(cos(var(--turn)) * var(--r) * -1.13));
-}
-.pp-clock p {
-  color: var(--quiet);
-  text-align: center;
-}
-.pp-clock p b {
-  display: block;
-  color: var(--text);
-  font-weight: 650;
+.pp-experience > :not(.pp-road) {
+  position: relative;
 }
 .pp-experience .pp-title {
-  font-size: clamp(38px, 4.8vw, 80px);
+  max-width: none;
+  font-size: min(8.4vw, 42px);
 }
-.pp-jobs > ol > li {
-  padding: clamp(28px, 3vw, 44px) 0;
-  border-top: 1px solid var(--rule);
+.pp-experience .pp-title h2 {
+  white-space: nowrap;
 }
-.pp-jobs > ol {
-  margin-top: clamp(36px, 4vw, 64px);
+.pp-experience .pp-title p {
+  max-width: 21em;
 }
-.pp-jobs h3 {
-  font-size: clamp(24px, 2.2vw, 36px);
-  font-weight: 650;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+.pp-experience > ol {
+  margin-top: 88px;
+  padding-left: 82px;
+}
+.pp-experience > ol > li {
+  max-width: 38em;
+  padding-bottom: 64px;
+}
+.pp-experience h3 {
+  font-size: clamp(23px, 1.9vw, 30px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
 }
 .pp-where {
-  margin-top: 10px;
+  display: grid;
+  gap: 0 1.1em;
+  margin-top: 8px;
 }
 .pp-where b {
-  margin-right: 0.5em;
   font-weight: 650;
 }
-.pp-when {
+.pp-where span {
   color: var(--quiet);
 }
-.is-now .pp-when {
-  color: #ff8a42;
+.pp-where .is-now {
+  color: #c74600;
+  font-weight: 650;
 }
-.pp-jobs li ul:not(.pp-words) {
+.pp-experience li ul:not(.pp-words) {
   display: grid;
-  gap: 0.7em;
-  margin: 1.1em 0;
-  color: #cfc8c1;
+  gap: 0.6em;
+  margin: 1em 0;
 }
-@media (min-width: 900px) {
+.pp-experience ul:not(.pp-words) li {
+  text-wrap: pretty;
+}
+.pp-road {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pp-road > canvas {
+  position: absolute;
+}
+.pp-road > .pp-ahead {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pp-ahead path {
+  fill: none;
+  stroke: #ded5ca;
+  stroke-width: 4;
+  stroke-dasharray: 14 11;
+}
+.pp-ahead circle {
+  fill: #ff6a10;
+  transform: scale(0);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform 0.25s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.pp-ahead circle.is-on {
+  transform: none;
+}
+/* the point of the cursor is its top left corner */
+.pp-road > .pp-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 73px;
+  height: auto;
+  overflow: visible;
+  opacity: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.is-ready > .pp-cursor {
+  opacity: 1;
+}
+.pp-cursor path {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.pp-cursor .is-shade {
+  fill: rgb(40 28 20 / 0.17);
+  stroke: none;
+  transform: translate(3px, 4px);
+}
+.pp-cursor circle {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 2;
+  transform-origin: 0 0;
+  animation: pp-click 1.8s ease-out infinite;
+}
+@keyframes pp-click {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  70%,
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+/* the name would touch the texts on phones */
+.pp-cursor g {
+  display: none;
+}
+.pp-cursor rect {
+  fill: var(--orange);
+}
+.pp-cursor text {
+  fill: var(--ink);
+  font-size: 15.5px;
+  font-weight: 750;
+  text-anchor: middle;
+}
+.pp-finish {
+  --square: 32px;
+  position: absolute;
+  inset: auto 0 72px;
+  height: var(--square);
+  background: conic-gradient(var(--ink) 25%, transparent 0 50%, var(--ink) 0 75%, transparent 0) 0 0 / var(--square) var(--square) repeat-x;
+  transform: skewX(-9deg) scaleX(1.05);
+}
+@media (min-width: 1000px) {
   .pp-experience {
-    display: grid;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
-    gap: clamp(32px, 5vw, 96px);
-  }
-  .pp-clock {
-    position: sticky;
-    top: 0;
-    align-self: start;
-    display: grid;
-    align-content: center;
-    height: 100vh;
-    margin: 0;
-  }
-  .pp-clock .pp-dial {
-    height: min(66vh, 42vw, 640px);
-  }
-  .pp-year {
-    top: calc(min(66vh, 42vw, 640px) / 2);
-  }
-  .pp-jobs {
-    padding-top: clamp(24px, 8vh, 96px);
+    padding-block: clamp(48px, 7vw, 110px) 210px;
   }
   .pp-experience .pp-title {
-    margin: 0;
-    text-align: left;
+    font-size: clamp(38px, 4.8vw, 80px);
   }
   .pp-experience .pp-title p {
-    margin-inline: 0;
+    max-width: 28em;
+  }
+  .pp-experience > ol {
+    margin-top: 24vh;
+    padding: 0;
+  }
+  .pp-experience > ol > li {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 12vw;
+    max-width: none;
+    min-height: max(62vh, 550px); /* lower, and the cursor would touch the next title */
+    padding: 44px 0;
+  }
+  .pp-experience > ol > li:nth-child(even) > div {
+    grid-column: 2;
+  }
+  .pp-where {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .pp-ahead path {
+    stroke-width: 5;
+    stroke-dasharray: 22 16;
+  }
+  .pp-road > .pp-cursor {
+    width: clamp(85px, 7.8vw, 115px);
+  }
+  .pp-cursor g {
+    display: inline;
+  }
+  .pp-finish {
+    --square: 44px;
+    bottom: 96px;
   }
 }
-
-@media (max-width: 620px) {
-  .pp-clock {
-    --high: min(clamp(340px, 60vh, 560px), 92vw);
+@media (prefers-reduced-motion: reduce) {
+  .pp-cursor circle {
+    display: none;
   }
-  .pp-clock .pp-dial {
-    height: var(--high);
-  }
-  .pp-year {
-    top: calc(var(--high) / 2);
-  }
-  .pp-experience .pp-title {
-    max-width: none;
-    font-size: min(8.4vw, 42px);
-  }
-  .pp-experience .pp-title h2 {
-    white-space: nowrap;
-  }
-  .pp-experience .pp-title p {
-    max-width: 21em;
-  }
-  .pp-where :is(b, span) {
-    display: block;
-  }
-  .pp-jobs li ul:not(.pp-words) li {
-    text-wrap: pretty;
+  .pp-ahead circle {
+    transition: none;
   }
 }
 

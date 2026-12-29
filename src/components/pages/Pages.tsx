@@ -14,7 +14,8 @@ import { createLettering } from "../hero/helmet/lettering";
 import { goToSection } from "../hero/links";
 import { Panels } from "./Panels";
 import { PartView } from "./PartView";
-import { about, clients, contact, roles, type Role } from "./content";
+import { RaceLine } from "./RaceLine";
+import { about, clients, contact, roles } from "./content";
 import { pic } from "./pic";
 import * as shows from "./shows";
 import type { Player } from "./stage";
@@ -90,70 +91,36 @@ export const AboutPage = () => (
   </section>
 );
 
-/** Where a month stands on the dial, in turns: the first January is at the top. */
-const { first, years } = shows.time;
-const onDial = ([year, month]: [number, number]) => (year - first + (month - 1) / 12) / years;
-const today = (): [number, number] => [new Date().getFullYear(), new Date().getMonth() + 1 + new Date().getDate() / 31];
-
-export const ExperiencePage = () => {
-  const [now, setNow] = useState<Role>(roles[0]);
-  const player = useRef<Pick<Player, "point" | "talk"> | null>(null);
-  const list = useRef<HTMLOListElement>(null);
-  // the clock shows the job that is being read
-  useEffect(() => {
-    const reading = new IntersectionObserver(
-      (entries) => {
-        for (const { target, isIntersecting } of entries) if (isIntersecting) setNow(roles[+(target as HTMLElement).dataset.at!]);
-      },
-      { rootMargin: "-42% 0px -56% 0px" },
-    );
-    for (const el of list.current!.children) reading.observe(el);
-    return () => reading.disconnect();
-  }, []);
-  useEffect(() => {
-    const [from, to] = [onDial(now.from), onDial(now.to ?? today())];
-    player.current?.point(from, Math.max(0.012, to - from));
-  }, [now]);
-  return (
-    <section id="experience" className="pp pp-experience is-dark">
-      <div className="pp-clock">
-        <PartView show={shows.memory} player={player}>
-          <div className="pp-dial" data-dial />
-          {Array.from({ length: years }, (_, i) => (
-            <span key={i} className="pp-year" style={{ "--at": i / years } as React.CSSProperties}>
-              {first + i}
-            </span>
-          ))}
-          <p>
-            <b>{now.company}</b> {now.period}
-          </p>
-        </PartView>
-      </div>
-      <div className="pp-jobs">
-        <Title strong="Professional" light="experience">
-          Developer and instructor roles across software engineering and AI, from internship to leadership
-        </Title>
-        <ol ref={list}>
-          {roles.map((role, i) => (
-            <li key={role.title} data-at={i} className={role === now ? "is-now" : ""}>
-              <h3>{role.title}</h3>
-              <p className="pp-where">
-                <b>{role.company}</b> <span>{role.type}, {role.place}</span>
-              </p>
-              <p className="pp-when">{role.period}</p>
-              <ul>
-                {role.did.map((text) => (
-                  <li key={text}>{whole(text)}</li>
-                ))}
-              </ul>
-              <Words list={role.with} />
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-};
+export const ExperiencePage = () => (
+  <section id="experience" className="pp pp-experience">
+    <RaceLine name="Dara" />
+    <Title strong="Professional" light="experience">
+      Developer and instructor roles across software engineering and AI, from internship to leadership
+    </Title>
+    <ol>
+      {roles.map((role) => (
+        <li key={role.title}>
+          <div>
+            <h3>{role.title}</h3>
+            <p className="pp-where">
+              <b>{role.company}</b>{" "}
+              <span>
+                {role.type}, {role.place}
+              </span>{" "}
+              <span className={role.now ? "is-now" : ""}>{role.period}</span>
+            </p>
+            <ul>
+              {role.did.map((text) => (
+                <li key={text}>{whole(text)}</li>
+              ))}
+            </ul>
+            <Words list={role.with} />
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+);
 
 const Words = ({ list }: { list: string[] }) => (
   <ul className="pp-words">
@@ -380,7 +347,7 @@ export const SkillsPage = () => (
 );
 
 export const ContactPage = ({ onSend }: { onSend: (form: FormData) => Promise<void> }) => {
-  const player = useRef<Pick<Player, "point" | "talk"> | null>(null);
+  const player = useRef<Pick<Player, "talk"> | null>(null);
   const [state, setState] = useState<"" | "sending" | "sent" | "failed">("");
   const send = async (e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();

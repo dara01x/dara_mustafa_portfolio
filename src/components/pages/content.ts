@@ -23,9 +23,8 @@ export interface Role {
   type: string;
   place: string;
   period: string;
-  /** Year and month, 1 = January. No end: until today. */
-  from: [number, number];
-  to?: [number, number];
+  /** The job of today. */
+  now?: boolean;
   did: string[];
   with: string[];
 }
@@ -36,7 +35,7 @@ export const roles: Role[] = [
     type: "Full-time",
     place: "Duhok, Iraq",
     period: "May 2026 – Present",
-    from: [2026, 5],
+    now: true,
     did: [
       "Lead an engineering organization of 7+ developers, owning technology strategy and end-to-end software delivery across the group's product portfolio.",
       "Set technical architecture, development standards, and the long-term technology roadmap governing all engineering work.",
@@ -50,8 +49,6 @@ export const roles: Role[] = [
     type: "Full-time",
     place: "Duhok, Iraq",
     period: "February 2026 – May 2026",
-    from: [2026, 2],
-    to: [2026, 5],
     did: [
       "Led development of the company's internal business platforms and enterprise applications.",
       "Designed and implemented scalable full-stack solutions using Next.js, Node.js, and PostgreSQL.",
@@ -65,8 +62,6 @@ export const roles: Role[] = [
     type: "Contract",
     place: "Duhok, Iraq",
     period: "September 2025 – July 2026",
-    from: [2025, 9],
-    to: [2026, 7],
     did: [
       "Taught AI, visual programming, and Python through hands-on, project-based curriculum.",
       "Designed lesson plans and coding projects that developed students' problem-solving, logic, and creativity.",
@@ -79,8 +74,6 @@ export const roles: Role[] = [
     type: "Part-time",
     place: "Duhok, Iraq",
     period: "January 2026 – June 2026",
-    from: [2026, 1],
-    to: [2026, 6],
     did: [
       "Taught students aged 15–18 AI concepts, including how models learn from data and how to evaluate model outputs.",
       "Delivered practical lessons on responsible and safe AI use, output verification, and real-world applications.",
@@ -93,8 +86,6 @@ export const roles: Role[] = [
     type: "Full-time",
     place: "Duhok, Iraq",
     period: "July 2021 – January 2026",
-    from: [2021, 7],
-    to: [2026, 1],
     did: [
       "Built and shipped full-stack web applications across multiple client products, owning features from database schema through frontend delivery.",
       "Designed and integrated RESTful APIs connecting frontends to databases and third-party services.",
@@ -108,8 +99,6 @@ export const roles: Role[] = [
     type: "Internship",
     place: "Duhok, Iraq",
     period: "February 2021 – June 2021",
-    from: [2021, 2],
-    to: [2021, 6],
     did: [
       "Delivered new features and seamless API integrations that improved application usability.",
       "Diagnosed and fixed bugs across the stack under the guidance of senior developers.",
@@ -123,8 +112,6 @@ export const roles: Role[] = [
     type: "Internship",
     place: "University of Duhok",
     period: "April 2020 – November 2020",
-    from: [2020, 4],
-    to: [2020, 11],
     did: [
       "Built custom control software that boosted robotics task-execution efficiency by 25%.",
       "Debugged and optimized machine-learning algorithms in real-time collaborative projects.",
