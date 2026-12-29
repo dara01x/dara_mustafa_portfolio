@@ -1,6 +1,7 @@
 // The words and facts on the pages below the hero.
 export const about = {
-  bio: "Software developer with 6+ years of experience building production-grade web applications and AI-powered systems. I combine deep full-stack expertise, from React frontends to deep learning pipelines, with hands-on team leadership and a passion for teaching AI to the next generation.",
+  bio: "Software developer with 6+ years of experience building production-grade web applications and AI-powered systems.",
+  more: "I combine deep full-stack expertise, from React frontends to deep learning pipelines, with hands-on team leadership and a passion for teaching AI to the next generation.",
   now: ["CTO at Gulsher Group", "Duhok, Kurdistan, Iraq", "Available worldwide"],
   facts: [
     { value: "45+", name: "Projects shipped" },
@@ -12,7 +13,7 @@ export const about = {
     { name: "Full-stack development", text: "React, Next.js, Node.js, TypeScript, PostgreSQL" },
     { name: "AI & machine learning", text: "PyTorch, OpenCV, Scikit-learn, computer vision" },
     { name: "Leadership & teaching", text: "CTO at Gulsher Group, taught AI at two schools" },
-    { name: "Reliable delivery", text: "6+ years shipping impactful production software" },
+    { name: "Reliable delivery", text: "6+ years shipping\u00a0impactful production software" },
   ],
 };
 

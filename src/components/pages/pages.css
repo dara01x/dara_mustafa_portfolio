@@ -341,14 +341,19 @@ html body {
   text-wrap: pretty;
 }
 .pp-now {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 0;
   margin-top: 2em;
   font-style: italic;
   font-weight: 650;
   text-align: center;
+}
+.pp-now ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 0;
+}
+.pp-now ul[aria-hidden] {
+  display: none;
 }
 .pp-now li + li::before {
   content: "";
@@ -361,7 +366,7 @@ html body {
   vertical-align: -0.1em;
 }
 @media (max-width: 760px) {
-  .pp-now {
+  .pp-now ul {
     flex-direction: column;
   }
   .pp-now li + li::before {
@@ -407,15 +412,139 @@ html body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 520px) {
-  .pp-four {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 26px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .pp-four > div::before {
     transition: none;
+  }
+}
+
+/* phones: a strong first sentence, a band that glides past, and four slanted fields */
+@media (max-width: 620px) {
+  .pp-about {
+    padding-bottom: 64px;
+  }
+  .pp-bio {
+    margin-top: 48px;
+    color: var(--quiet);
+    font-size: 16px;
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+  .pp-bio span {
+    display: block;
+    margin-bottom: 0.75em;
+    color: var(--ink);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.28;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .pp-now {
+    position: relative;
+    margin: 58px calc(var(--edge) * -1 - 12px) 0;
+    background: var(--orange);
+    transform: rotate(2.4deg);
+  }
+  .pp-now > div {
+    padding: 13px 0;
+    background: var(--ink);
+    color: var(--paper);
+    transform: rotate(-5deg);
+  }
+  .pp-four {
+    gap: 10px;
+    margin: 58px calc(var(--edge) * -1 - 40px) 0;
+  }
+  .pp-four > div {
+    padding: 0;
+    background: #e9e1d7;
+    transform: skewX(-9deg);
+  }
+  /* like a chequered flag */
+  .pp-four > div:is(:first-child, :last-child) {
+    --quiet: #b5aea7;
+    background: #131110;
+    color: var(--paper);
+  }
+  .pp-four > div::before {
+    display: none;
+  }
+  .pp-four > div > div {
+    padding: 26px 14px 28px 52px;
+    text-align: center;
+    transform: skewX(9deg);
+  }
+  .pp-four > div:nth-child(even) > div {
+    padding: 26px 52px 28px 14px;
+  }
+  /* two and three lines in each of them, on narrow and on wide phones */
+  .pp-four h3 {
+    max-width: 8.4em;
+    margin: 0 auto;
+  }
+  .pp-four p {
+    max-width: 10.8em;
+    margin: 0.5em auto 0;
+    font-size: 15px;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 380px) {
+  .pp-four > div > div {
+    padding: 26px 6px 28px 47px;
+  }
+  .pp-four > div:nth-child(even) > div {
+    padding: 26px 47px 28px 6px;
+  }
+}
+@media (max-width: 620px) and (prefers-reduced-motion: no-preference) {
+  .pp-now > div {
+    display: flex;
+    overflow: hidden;
+  }
+  .pp-now ul,
+  .pp-now ul[aria-hidden] {
+    display: flex;
+    flex: none;
+    flex-flow: row nowrap;
+    white-space: nowrap;
+    animation: pp-glide 18s linear infinite;
+  }
+  .pp-now ul li::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 0.95em;
+    margin: 0 1em;
+    background: var(--orange);
+    transform: skewX(-14deg);
+    vertical-align: -0.1em;
+  }
+}
+@keyframes pp-glide {
+  to {
+    transform: translateX(-100%);
+  }
+}
+/* the fields come in from their sides while the page scrolls */
+@supports (animation-timeline: view()) {
+  @media (max-width: 620px) and (prefers-reduced-motion: no-preference) {
+    .pp-four > div {
+      --from: -22%;
+      animation: pp-enter cubic-bezier(0.2, 0.7, 0.3, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 34%;
+    }
+    .pp-four > div:nth-child(even) {
+      --from: 22%;
+    }
+  }
+}
+@keyframes pp-enter {
+  from {
+    transform: translateX(var(--from)) skewX(-9deg);
   }
 }
 

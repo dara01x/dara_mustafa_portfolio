@@ -62,17 +62,28 @@ export const AboutPage = () => (
         </dl>
       ))}
     </Panels>
-    <p className="pp-bio">{about.bio}</p>
-    <ul className="pp-now">
-      {about.now.map((text) => (
-        <li key={text}>{text}</li>
-      ))}
-    </ul>
+    <p className="pp-bio">
+      <span>{whole(about.bio)}</span> {whole(about.more)}
+    </p>
+    {/* one list; on phones it runs along a band, which needs the same words again to have no end */}
+    <div className="pp-now">
+      <div>
+        {[0, 1, 2].map((copy) => (
+          <ul key={copy} aria-hidden={copy > 0 || undefined}>
+            {about.now.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
     <div className="pp-four">
       {about.strengths.map(({ name, text }) => (
         <div key={name}>
-          <h3>{name}</h3>
-          <p>{text}</p>
+          <div>
+            <h3>{name}</h3>
+            <p>{whole(text)}</p>
+          </div>
         </div>
       ))}
     </div>
