@@ -149,6 +149,46 @@ html body {
   font-size: 16px;
 }
 
+@media (max-width: 620px), (max-height: 500px) {
+  /* no word alone on the last line */
+  .pp-words {
+    display: block;
+    line-height: 1.75;
+    text-wrap: balance;
+  }
+  .pp-words li {
+    display: inline;
+    margin-right: 0.8em;
+    white-space: nowrap;
+  }
+  .pp-words li:last-child {
+    margin-right: 0;
+  }
+  .pp-works article > div > p {
+    text-wrap: pretty;
+  }
+}
+@media (max-width: 620px) {
+  /* three of them side by side */
+  .pp-works .pp-links {
+    justify-content: space-between;
+    max-width: 352px;
+    gap: 14px 8px;
+  }
+  .pp-works .pp-links .pp-link {
+    gap: 0.25em;
+  }
+  .pp-works .pp-links:not(:has(> :nth-child(3))) {
+    justify-content: start;
+    column-gap: 26px;
+  }
+}
+@media (max-width: 380px) {
+  .pp-works .pp-links .pp-link {
+    font-size: 15px;
+  }
+}
+
 /* ------------------------------------------------------------------ about */
 .pp-about {
   --edge: max(var(--margin), calc((100vw - 1240px) / 2));
@@ -646,6 +686,34 @@ html body {
   }
 }
 
+@media (max-width: 620px) {
+  .pp-clock {
+    --high: min(clamp(340px, 60vh, 560px), 92vw);
+  }
+  .pp-clock .pp-dial {
+    height: var(--high);
+  }
+  .pp-year {
+    top: calc(var(--high) / 2);
+  }
+  .pp-experience .pp-title {
+    max-width: none;
+    font-size: min(8.4vw, 42px);
+  }
+  .pp-experience .pp-title h2 {
+    white-space: nowrap;
+  }
+  .pp-experience .pp-title p {
+    max-width: 21em;
+  }
+  .pp-where :is(b, span) {
+    display: block;
+  }
+  .pp-jobs li ul:not(.pp-words) li {
+    text-wrap: pretty;
+  }
+}
+
 /* ------------------------------------------------------------------ projects */
 /* the visor is wider than its dial, so its drawing reaches to the edges of the window */
 .pp-projects .pp-part {
@@ -695,7 +763,7 @@ html body {
 .pp-works .pp-shot img {
   aspect-ratio: 1200 / 630;
   object-fit: cover;
-  object-position: 50% 0;
+  object-position: 0 0;
 }
 .pp-works article > div {
   display: grid;
@@ -845,6 +913,36 @@ html body {
   }
   .pp-shots {
     columns: 1;
+  }
+}
+@media (max-width: 620px) {
+  .pp-story .pp-words {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pp-story .pp-words li {
+    margin: 0;
+  }
+  .pp-features li,
+  .pp-story p {
+    text-wrap: pretty;
+  }
+  .pp-others {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 0;
+  }
+  .pp-others span {
+    display: none;
+  }
+  .pp-others a,
+  .pp-others a:last-child {
+    padding: 20px 0;
+    font-size: 20px;
+    text-align: left;
+    text-wrap: balance;
+  }
+  .pp-others a + a {
+    border-top: 1px solid var(--rule);
   }
 }
 
@@ -1014,6 +1112,11 @@ html body {
   line-height: 1.25;
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
+}
+.pp-talk dd a {
+  display: inline-block;
+  margin: -10px 0;
+  padding: 10px 0;
 }
 .pp-talk form {
   display: grid;

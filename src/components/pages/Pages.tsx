@@ -1,5 +1,5 @@
 // The pages below the hero, in the same look: one part of the helmet for each of them.
-import { useEffect, useRef, useState, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type AnchorHTMLAttributes, type MouseEvent } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Boxes, Brain, Download, Eye, Webhook, Workflow } from "lucide-react";
 import type { IconType } from "react-icons";
 import {
@@ -23,13 +23,13 @@ import "./pages.css";
 /** Keeps words like "X-ray" on one line. */
 const whole = (text: string) => text.replace(/-(?=\w)/g, "-\u2060");
 
-const Title = ({ strong, light, children }: { strong: string; light: string; children?: ReactNode }) => (
+const Title = ({ strong, light, children }: { strong: string; light: string; children?: string }) => (
   <div className="pp-title">
     <h2>
       <b>{strong}</b> {light}
       <i>.</i>
     </h2>
-    {children && <p>{children}</p>}
+    {children && <p>{whole(children)}</p>}
   </div>
 );
 
@@ -138,12 +138,12 @@ export const ExperiencePage = () => {
             <li key={role.title} data-at={i} className={role === now ? "is-now" : ""}>
               <h3>{role.title}</h3>
               <p className="pp-where">
-                <b>{role.company}</b> {role.type}, {role.place}
+                <b>{role.company}</b> <span>{role.type}, {role.place}</span>
               </p>
               <p className="pp-when">{role.period}</p>
               <ul>
                 {role.did.map((text) => (
-                  <li key={text}>{text}</li>
+                  <li key={text}>{whole(text)}</li>
                 ))}
               </ul>
               <Words list={role.with} />
@@ -158,7 +158,9 @@ export const ExperiencePage = () => {
 const Words = ({ list }: { list: string[] }) => (
   <ul className="pp-words">
     {list.map((word) => (
-      <li key={word}>{word}</li>
+      <Fragment key={word}>
+        <li>{word}</li>{" "}
+      </Fragment>
     ))}
   </ul>
 );
@@ -221,7 +223,7 @@ export const ProjectsPage = ({ onOpen }: Open) => (
               {project.type} <span>{project.status}</span>
             </p>
             <h3>{whole(project.title)}</h3>
-            <p>{project.description}</p>
+            <p>{whole(project.description)}</p>
             <Words list={project.technologies.slice(0, 5)} />
             <p className="pp-links">
               <ProjectLink slug={project.slug} onOpen={onOpen} className="pp-link">
@@ -256,7 +258,7 @@ export const ProjectPage = ({ slug, onOpen, onClose }: Open & { slug: string; on
           {project.type} <span>{project.status}</span>
         </p>
         <h1>{whole(project.title)}</h1>
-        <p>{project.description}</p>
+        <p>{whole(project.description)}</p>
         <p className="pp-links">
           <ProjectLinks project={project} />
         </p>
@@ -265,7 +267,7 @@ export const ProjectPage = ({ slug, onOpen, onClose }: Open & { slug: string; on
       <div className="pp-story">
         <div>
           <h2>About this project</h2>
-          <p>{project.longDescription}</p>
+          <p>{whole(project.longDescription)}</p>
         </div>
         <div>
           <h2>Technologies used</h2>
@@ -275,7 +277,7 @@ export const ProjectPage = ({ slug, onOpen, onClose }: Open & { slug: string; on
       <h2>Key features</h2>
       <ul className="pp-features">
         {project.features.map((text) => (
-          <li key={text}>{text}</li>
+          <li key={text}>{whole(text)}</li>
         ))}
       </ul>
       {!!project.screenshots && project.screenshots.length > 1 && (
