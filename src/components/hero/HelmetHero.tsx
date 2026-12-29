@@ -4,6 +4,7 @@ import resumePdf from "@/assets/Dara_Mustafa_Resume.pdf";
 import stillImage from "@/assets/helmet/robot-still.webp";
 import { goToSection, helmetLinks } from "./links";
 import { measureDial } from "./helmet/dial";
+import { createLettering } from "./helmet/lettering";
 import type { Helmet } from "./helmet/scene";
 import "./helmet-hero.css";
 
@@ -12,19 +13,14 @@ const goTo = (id: string) => (e: MouseEvent) => {
   goToSection(id);
 };
 
-/** The 144 marks of the dial, on a circle with radius 100. The long ones stand every 30 degrees. */
-const marks = (from: number, to: number, wanted: (i: number) => boolean) =>
-  Array.from({ length: 144 }, (_, i) => i)
-    .filter(wanted)
-    .map((i) => {
-      const a = (i / 144) * Math.PI * 2;
-      const at = (r: number) => `${(Math.sin(a) * r).toFixed(2)} ${(-Math.cos(a) * r).toFixed(2)}`;
-      return `M${at(from)}L${at(to)}`;
-    })
-    .join("");
-const SHORT_MARKS = marks(98.5, 95.4, (i) => i % 12 !== 0);
-const LONG_MARKS = marks(98.5, 90, (i) => i % 12 === 0 && i % 36 !== 0) + marks(98.5, 87.5, (i) => i % 36 === 0);
-const CROSSHAIR = marks(98.5, 110, (i) => i % 36 === 0);
+/** "I build ..." */
+const WORDS = ["interfaces", "backend systems", "AI tools"];
+const letters = (text: string) =>
+  [...text].map((char, i) => (
+    <span key={i} data-letter={char}>
+      {char}
+    </span>
+  ));
 
 export const HelmetHero = () => {
   const root = useRef<HTMLElement>(null);
@@ -33,7 +29,10 @@ export const HelmetHero = () => {
   const footer = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const nav = useRef<HTMLElement>(null);
+  const word = useRef<HTMLSpanElement>(null);
   const [no3d, setNo3d] = useState(false);
+
+  useEffect(() => createLettering({ root: root.current!, name: name.current!, word: word.current!, words: WORDS }).dispose, []);
 
   // Loads the 3D helmet once the hero is on screen. Until then, or without 3D, the menu is a plain row of links.
   useEffect(() => {
@@ -49,7 +48,7 @@ export const HelmetHero = () => {
     let helmet: Helmet | null = null;
     const showPlainMenu = window.setTimeout(() => el.classList.add("is-plain"), 4500);
 
-    // the dial is there from the start, before the helmet has loaded
+    // the links have their places from the start, before the helmet has loaded
     const place = () => measureDial(pieces);
     const resize = new ResizeObserver(place);
     [el, pieces.header, pieces.name, pieces.footer].forEach((piece) => resize.observe(piece));
@@ -119,24 +118,13 @@ export const HelmetHero = () => {
         </a>
       </header>
 
-      <h1 ref={name}>
-        <span className="hh-row">
-          <span>Dara</span>
-        </span>{" "}
-        <span className="hh-row is-light">
-          <span>
-            Mustafa<i>.</i>
-          </span>
-        </span>
+      <h1 ref={name} aria-label="Dara Mustafa">
+        <b aria-hidden="true">{letters("Dara")}</b> <span aria-hidden="true">{letters("Mustafa")}</span>
+        <i aria-hidden="true">.</i>
       </h1>
 
-      <svg className="hh-dial" viewBox="-115 -115 230 230" aria-hidden="true">
-        <path d={CROSSHAIR} className="hh-crosshair" />
-        <path d={SHORT_MARKS + LONG_MARKS} />
-        <circle r="100" pathLength="360" transform="rotate(-86.5)" />
-      </svg>
       {no3d ? (
-        <img className="hh-still" src={stillImage} alt="A bone-white armoured robot with orange wings" />
+        <img className="hh-still" src={stillImage} alt="A bone-white armoured robot with orange wings, in front of an orange brush stroke" />
       ) : (
         <canvas
           ref={canvas}
@@ -148,7 +136,11 @@ export const HelmetHero = () => {
 
       <footer className="hh-footer" ref={footer}>
         <p className="hh-intro">
-          I build interfaces, backend systems and AI tools. <span>Currently CTO at Gulsher Group.</span>
+          <span className="hh-read">I build interfaces, backend systems and AI tools.</span>
+          <span className="hh-build" aria-hidden="true">
+            I build <span ref={word}>interfaces</span>
+          </span>
+          <span className="hh-now">Currently CTO at Gulsher Group.</span>
         </p>
         <div className="hh-buttons">
           <a href="#/" onClick={goTo("projects")} className="hh-pill">

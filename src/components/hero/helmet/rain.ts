@@ -11,6 +11,7 @@ export interface Weather {
   ring: [number, number]; // a ring of orange that runs outwards: its radius and strength
   open: number; // 0 to 1: how much the links can be seen, which it then keeps away from too
   sway: [number, number]; // the near letters move this far with the head
+  cursor: [number, number, number]; // the letters near it light up: where, and how much
 }
 
 /** A rectangle to keep clear: left, top, right, bottom. */
@@ -25,7 +26,7 @@ precision highp float;precision highp int;
 uniform vec2 view;
 uniform float unit;uniform float gap;uniform float density;
 uniform float time;uniform float fall;uniform float strength;
-uniform vec4 helmet;uniform vec2 ring;uniform vec2 sway;
+uniform vec4 helmet;uniform vec2 ring;uniform vec2 sway;uniform vec3 cursor;
 uniform vec4 boxes[${MAX_BOXES}];uniform vec4 links[${MAX_BOXES}];uniform float open;
 flat out vec4 vLetters;flat out vec4 vColor;flat out float vTurn;
 float random(uint a,uint b){
@@ -75,6 +76,12 @@ void main(){
   float lit=(far-ring.x)/(105.*unit);
   lit=exp(-lit*lit)*ring.y;
   p+=out_/max(far,1.)*lit*16.*unit;
+  // and so does the cursor
+  vec2 to=p-cursor.xy;
+  float close=length(to)/(120.*unit);
+  close=exp(-close*close)*cursor.z;
+  p+=to/max(length(to),1.)*close*14.*unit;
+  lit=max(lit,close);
   // it fades out near the text and at the edges
   for(int i=0;i<${MAX_BOXES};i++){
     vec2 d=max(max(boxes[i].xy-p,p-boxes[i].zw),0.);
@@ -89,7 +96,8 @@ void main(){
   warm=max(warm,min(lit*2.4,1.));
   float a=mix(.2,.42,near)*tail*(k==0u?1.4:1.);
   a=(a*(1.+1.3*warm)+lit*.55*sqrt(tail))*clear*strength;
-  vColor=vec4(mix(vec3(.12,.1,.09),vec3(1.,.392,.02),warm),clamp(a,0.,1.));
+  vec3 ink=mix(vec3(.12,.1,.09),vec3(1.,.392,.02),warm);
+  vColor=vec4(ink,clamp(a,0.,1.));
 
   if(a<.004) return;
 
@@ -169,6 +177,7 @@ export const createRain = async (g: WebGL2RenderingContext) => {
       g.uniform2fv(at("ring"), w.ring);
       g.uniform1f(at("open"), w.open);
       g.uniform2fv(at("sway"), w.sway);
+      g.uniform3fv(at("cursor"), w.cursor);
       g.drawArrays(g.POINTS, 0, count);
     },
   };

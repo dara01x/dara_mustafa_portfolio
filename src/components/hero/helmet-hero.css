@@ -24,6 +24,8 @@
   padding: 0 var(--margin);
   overflow: hidden;
   background: var(--paper);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-stretch: 112%;
 }
 .hh svg.lucide {
   display: inline-block;
@@ -84,66 +86,130 @@
   border-color: var(--orange);
 }
 
-/* the name: one line under the helmet */
+/* the name: one line under the helmet, wide and slanted like the logo. helmet/lettering.ts gives each letter --p: how
+   strongly the cursor pulls at it */
 .hh h1 {
   position: relative;
   z-index: 3;
-  display: flex;
-  justify-content: center;
-  gap: 0.2em;
   margin-top: auto;
-  font-size: min(14.8vw, 8.6vh);
-  font-weight: 760;
-  line-height: 0.8;
-  letter-spacing: -0.04em;
+  padding: 0.08em 0 0.1em;
+  font-size: min(8.6vw, 8vh);
+  font-stretch: 125%;
+  font-style: italic;
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+  text-align: center;
+  text-transform: uppercase;
   white-space: nowrap;
+}
+.hh h1 b {
+  font-weight: 850;
+}
+.hh h1 > span {
+  font-weight: 250;
 }
 .hh h1 i {
   color: var(--orange);
   font-style: normal;
+  font-weight: 760;
 }
-.hh-row {
-  flex: none;
-  padding: 0.06em 0.06em 0.12em;
-  margin: 0 -0.06em;
-  overflow: hidden;
+.hh h1 [data-letter] {
+  display: inline-block;
+  transform: translate(calc(var(--p, 0) * 0.05em), calc(var(--p, 0) * -0.16em)) skewX(calc(var(--p, 0) * -9deg));
+  will-change: transform;
 }
-.hh-row.is-light {
-  font-weight: 400;
+.hh h1 > span [data-letter] {
+  font-weight: calc(250 + 420 * var(--p, 0));
 }
-.hh-row > span {
-  display: block;
-  transform: translateY(112%);
-  transition: transform 1.2s cubic-bezier(0.16, 0.9, 0.2, 1) 0.1s;
+.hh h1 .is-code {
+  color: var(--orange);
 }
-.hh-row + .hh-row > span {
-  transition-delay: 0.2s;
+.hh :is(.hh-build, .hh-pill, .hh-quiet, .hh-link, .hh-underlined) {
+  font-style: italic;
 }
+
 .hh-intro {
-  max-width: 24em;
   font-size: var(--text);
   font-weight: 400;
-  line-height: 1.28;
-  text-wrap: balance;
+  line-height: 1.35;
+}
+.hh-build,
+.hh-now {
+  display: block;
+}
+/* the whole sentence, for screen readers */
+.hh-read {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.hh-build {
+  font-size: 1.3em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+/* the word that keeps changing, with an orange cursor behind it */
+.hh-build > span {
+  position: relative;
+  display: inline-block;
+  margin-right: 0.42em;
+  font-weight: 750;
+  text-align: left;
+  transition: width 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.hh-build > span::after {
+  content: "";
+  display: inline-block;
+  width: 0.42em;
+  height: 0.94em;
+  margin: 0 -0.62em 0 0.2em;
+  vertical-align: -0.12em;
+  background: var(--orange);
+  animation: hh-caret 1.1s steps(1) infinite;
+}
+@keyframes hh-caret {
+  60% {
+    opacity: 0;
+  }
 }
 .hh-buttons {
   display: flex;
   align-items: center;
   gap: clamp(18px, 2vw, 40px);
 }
+/* a slanted plate with an orange stripe before it; orange runs through it when pointed at */
 .hh-pill {
+  position: relative;
+  z-index: 0;
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
   min-height: max(44px, 2.35em);
-  padding: 0 1.3em;
-  border-radius: 99px;
-  background: var(--ink);
+  padding: 0 1.7em;
   color: var(--paper);
   font-size: var(--text);
   font-weight: 650;
   white-space: nowrap;
-  transition: background 0.25s, color 0.25s;
+  transition: color 0.25s;
+}
+.hh-pill::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0.35em;
+  background: linear-gradient(90deg, var(--orange) 50%, var(--ink) 50%) 100% 0 / 205% 100%;
+  box-shadow: -0.42em 0 0 var(--paper), -0.72em 0 0 var(--orange);
+  transform: skewX(-14deg);
+  transition: background-position 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.hh-pill:hover {
+  color: var(--ink);
+}
+.hh-pill:hover::before {
+  background-position: 0 0;
 }
 .hh-quiet {
   position: relative;
@@ -159,10 +225,6 @@
   color: var(--orange);
   transform: translateY(2px);
 }
-.hh-pill:hover {
-  background: var(--orange);
-  color: var(--ink);
-}
 :is(.hh-intro, .hh-buttons) {
   opacity: 0;
   transition: opacity 0.9s 0.35s;
@@ -170,38 +232,17 @@
 .hh.is-in :is(.hh-intro, .hh-buttons) {
   opacity: 1;
 }
-.hh.is-in .hh-row > span {
-  transform: none;
-}
-
-/* the dial, drawn on a circle with radius 100 */
-.hh-dial,
+/* without 3D: a still picture of the robot in front of the brush stroke, on the same paper */
 .hh-still {
   position: absolute;
   left: var(--dial-x);
   top: var(--dial-y);
+  width: calc(var(--dial-r) * 3);
+  max-width: none;
   transform: translate(-50%, -50%);
+  mask-image: linear-gradient(#000 76%, transparent 95%);
 }
-.hh-dial {
-  width: calc(var(--dial-r) * 2.3);
-  height: calc(var(--dial-r) * 2.3);
-  pointer-events: none;
-}
-.hh-dial path {
-  stroke: #f4561d;
-  stroke-width: 1.4;
-  vector-effect: non-scaling-stroke;
-}
-.hh-dial .hh-crosshair {
-  stroke: #8f8d8b;
-}
-.hh-dial circle {
-  fill: none;
-  stroke: var(--orange);
-  stroke-width: 3;
-  stroke-dasharray: 75.5 360;
-}
-/* everything behind the text in one drawing: the falling code, the dial and the robot */
+/* everything behind the text in one drawing: the falling code, the brush stroke, the dial and the robot */
 .hh-canvas {
   position: absolute;
   inset: 0;
@@ -209,18 +250,9 @@
   height: 100%;
   visibility: hidden;
 }
-.hh.is-ready .hh-dial {
-  visibility: hidden;
-}
 .hh.is-ready .hh-canvas {
   visibility: visible;
 }
-.hh-still {
-  width: calc(var(--dial-r) * 3.6);
-  max-width: none;
-  mask-image: linear-gradient(#000 70%, transparent 97%);
-}
-
 /* the menu: every link belongs to a part of the helmet; helmet/dial.ts places it in a corner of the dial */
 .hh-link {
   position: absolute;
@@ -384,26 +416,15 @@
   .hh-header {
     padding: min(20px, 2.4vh) 0 min(8px, 1vh);
   }
-  .hh h1 {
-    font-size: min(9.6vh, 10vw);
-  }
   .hh-footer {
     gap: min(18px, 1.9vh);
     padding-top: min(14px, 1.5vh);
-  }
-  .hh-intro {
-    max-width: none;
   }
   .hh-pill {
     min-height: clamp(44px, 6vh, 2.35em);
   }
   .hh-scroll {
     --line: clamp(18px, 3.6vh, 44px);
-  }
-}
-@media (min-width: 600px) and (min-height: 800px) and (min-aspect-ratio: 6/5) {
-  .hh-intro {
-    max-width: 24em;
   }
 }
 /* phones on their side: one row, the text left and the buttons right of the name */
@@ -552,8 +573,11 @@
   .hm * {
     transition: none !important;
   }
-  .hh-scroll i::before {
+  .hh-scroll i::before,
+  .hh-build > span::after {
     animation: none;
+  }
+  .hh-scroll i::before {
     transform: none;
   }
 }

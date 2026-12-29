@@ -56,6 +56,7 @@ const LINKS: Record<string, { part: string; point: Vec3; owns: string[] }> = {
   skills: { part: "earinL", point: [0.02, -0.16, 0.1], owns: ["earinL", "earinR"] },
 };
 
+const RISE = { tall: 1.84, up: 0.08 }; // shut, the head is almost as tall as the dial, and stands a little above its middle
 const SPREAD = 0.8; // how far the parts travel
 const TURN = { shut: -0.56, open: -0.86 }; // which way the helmet faces
 const PITCH = 0.1;
@@ -79,6 +80,9 @@ interface HelmetOptions {
 export interface Helmet {
   dispose: () => void;
 }
+
+/** Behind the robot: how strong the code is, and the space it leaves around the head, in radii. */
+const RAIN = { strength: 0.7, clear: 1.5 / 1.16 };
 
 export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
   const { root, canvas } = options;
@@ -104,7 +108,7 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
       still: STILL.includes(name),
       base: part.screw && turnUpTo(part.screw.head),
       loose: clamp(reach / 0.8) * (part.screw ? 1.4 : 1), // the further out, the later it follows the head
-      apart: new Spring(1, 3.4),
+      apart: new Spring(calm ? 1 : 3.6 + (index % 5) * 0.5, 1.5), // it flies in from far away
       near: new Spring(0, 4),
       fade: new Spring(0, 4),
       glow: new Spring(0, 5),
@@ -198,13 +202,13 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
   // The rain leaves this much space around the helmet: to the sides and up, when shut and when open
   const space = { shut: [1, 1], open: [1, 1] };
   let raining = true; // false on computers that cannot keep up
-  const weather: Weather = { time: 0, fall: 60, strength: 0, helmet: [0, 0, 1, 1], ring: [0, 0], open: 0, sway: [0, 0] };
+  const weather: Weather = { time: 0, fall: 60, strength: 0, helmet: [0, 0, 1, 1], ring: [0, 0], open: 0, sway: [0, 0], cursor: [0, 0, 0] };
   /** The text that the rain keeps away from. */
   const textBoxes = () => {
     const words = document.createRange();
     const from = root.getBoundingClientRect();
     const { header, name, footer } = options;
-    return [...header.children, ...name.children, ...footer.querySelectorAll(":scope > :not(nav)")].flatMap((el): Box[] => {
+    return [...header.children, name, ...footer.querySelectorAll(":scope > :not(nav)")].flatMap((el): Box[] => {
       const { top, bottom, height } = el.getBoundingClientRect();
       if (!height) return [];
       words.selectNodeContents(el);
@@ -231,6 +235,9 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     const pixels = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((painter.slow ? 4.4e5 : 3.6e6) / (w * h))) * quality;
     painter.resize(spot, pixels);
     painter.rain?.resize(w, h, pixels, [...textBoxes(), shoulders()], linkBoxes());
+    const words = textBoxes().slice(options.header.children.length); // all but the corners at the top
+    const edge = (k: number, pick: (...x: number[]) => number) => pick(...words.map((b) => b[k]));
+    painter.brush?.resize(w, h, pixels, [dial.x, dial.y, dial.r], [edge(0, Math.min), edge(1, Math.min), edge(2, Math.max), edge(3, Math.max)], linkBoxes());
   };
   const layout = () => {
     const found = measureDial(options);
@@ -238,7 +245,7 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     [view.w, view.h] = [root.clientWidth, root.clientHeight];
     for (const g of tags) g.spot = found.spots.get(g.el.dataset.id!);
     scale.open = Math.min((dial.r * 1.8) / OPEN.w, (dial.r * 1.72) / OPEN.h);
-    scale.shut = Math.min((dial.r * 1.7) / SHUT.h, (dial.r * 1.8) / SHUT.w, scale.open * 1.8);
+    scale.shut = Math.min((dial.r * RISE.tall) / SHUT.h, (dial.r * 1.8) / SHUT.w, scale.open * 2);
     const { offsetTop: from, offsetHeight: tall } = options.name;
     // where the window is narrow, the lower links stand in front of the shoulders
     const low = Math.min(...tags.flatMap(({ spot, el }) => (spot && spot.y > dial.y + dial.r && Math.abs(spot.x - dial.x) < dial.r * 0.6 ? [spot.y - el.offsetHeight] : [])), from);
@@ -260,6 +267,10 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
 
   // ---------------------------------------------------------------- state
   let time = 0;
+  const kick = new Spring(0, 3.2, 0.5); // when the head closes, everything feels it
+  const lampX = new Spring(0, 1.6);
+  const lampY = new Spring(0, 1.6);
+  let painted = 0; // how far the brush stroke has come
   let rest = canHover && !calm ? 0 : APART; // how it stands when nobody points at it
   let arrived = false; // it flew in and closed
   let ready = false; // ...and may now open by itself, where there is no cursor to point with
@@ -293,6 +304,7 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
   const ripple = () => {
     if (time - waveAt < 1.2) return;
     waveAt = time;
+    root.dispatchEvent(new Event("wave"));
     waveFrom = mouse ? Math.atan2(cursorX.x, -cursorY.x) : 0;
   };
 
@@ -424,6 +436,24 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
       frame.states[o + 2] = clamp(part.fade.step(dt));
     }
 
+    // the lamps move against the cursor, so that their light slides over the paint
+    lampX.target = calm ? 0 : -lookX * 0.75;
+    lampY.target = calm ? 0 : lookY * 0.4;
+    const [ca, sa] = [Math.cos(lampX.step(dt)), Math.sin(lampX.x)];
+    const [cb, sb] = [Math.cos(lampY.step(dt)), Math.sin(lampY.x)];
+    frame.turn.set([ca, sa * sb, -sa * cb, 0, cb, sb, sa, -ca * sb, ca * cb]);
+
+    // the brush stroke behind it, and the warm light it throws on the edges
+    const warm = 0.3 * (1 - open * 0.72);
+    frame.back = [warm, warm * 0.3, warm * 0.02];
+    painted = calm ? 1 : Math.min(1, painted + dt / 2.4);
+    const { stroke } = frame;
+    stroke.time = time;
+    stroke.grow = 1 - (1 - painted) ** 2.4;
+    stroke.open = clamp(open);
+    stroke.kick = kick.x;
+    stroke.drift = [-lookX * 0.042, -lookY * 0.0315];
+
     const [ct, st] = [Math.cos(trunk.x), Math.sin(trunk.x)];
     frame.foot.set([ct, 0, -st, 0, 0, 1, 0, 0, st, 0, ct, 0, 0.15 * st, 0, -0.15 + 0.15 * ct, 1]);
 
@@ -433,7 +463,10 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
       wasOpen = false;
       ripple();
       flashAt = time;
+      kick.v += 1.1;
     }
+    kick.step(dt);
+    for (const part of parts) if (time > 1.1) part.apart.hz = 3.4;
     power.target = !isOpen() && k < 0.3 ? 1 : 0;
     const flash = Math.max(0, time - flashAt) / 0.2;
     if (time > blinkAt + 0.2) blinkAt = time + 2.4 + Math.random() * 4;
@@ -443,13 +476,13 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     frame.look[1] = lookY;
 
     // always centred in the dial, on its way from the shut size to the open size
-    frame.scale = mix(scale.shut, scale.open, open);
+    frame.scale = mix(scale.shut, scale.open, open) * (1 + kick.x * 0.05);
     frame.shift[0] = -mix(SHUT.cx * scale.shut, OPEN.cx * scale.open, open);
-    frame.shift[1] = -mix(SHUT.cy * scale.shut, OPEN.cy * scale.open, open) - lift * dial.r;
+    frame.shift[1] = -mix(SHUT.cy * scale.shut + dial.r * RISE.up, OPEN.cy * scale.open, open) - lift * dial.r;
     frame.time = time;
     dawn.target = 1;
     frame.light = clamp(dawn.step(dt));
-    frame.dial = clamp(frame.light * 1.6 - 0.6);
+    frame.dial = clamp(frame.light * 1.6 - 0.6) * ease(open);
 
     const far = Math.hypot(x, y) / dial.r;
     // while the cursor leaves, the hand stays where it points, so that it goes on from there
@@ -463,7 +496,7 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     frame.spin = clock.spin;
 
     for (const g of tags) {
-      g.shown.target = isOpen() && g.spot && openness > 0.45 + g.order * 0.04 ? 1 : 0;
+      g.shown.target = isOpen() && (over || ready || calm) && g.spot && openness > 0.45 + g.order * 0.04 ? 1 : 0;
       g.shown.hz = isOpen() ? 3.4 : 7;
       g.hot.target = g === hot ? 1 : 0;
       const shown = clamp(g.shown.step(dt));
@@ -489,14 +522,18 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     weather.strength = calm ? 1 : clamp(weather.strength + (raining ? dt / 1.4 : -dt));
     weather.helmet[0] = dial.x;
     weather.helmet[1] = dial.y;
-    weather.helmet[2] = mix(space.shut[0], space.open[0], open);
-    weather.helmet[3] = mix(space.shut[1], space.open[1], open);
+    weather.helmet[2] = mix(space.shut[0] * RAIN.clear, space.open[0], open);
+    weather.helmet[3] = mix(space.shut[1] * RAIN.clear, space.open[1], open);
+    weather.cursor = [dial.x + x, dial.y + y, attention.x * 0.8];
     weather.open = clamp(open * 1.4);
     weather.ring[0] = dial.r + since * 720;
     weather.ring[1] = calm ? 0 : (1 - Math.exp(-since * 9)) * Math.exp(-since * 1.7);
     weather.sway[0] = (TURN.shut - lateYaw.x) * 34;
     weather.sway[1] = (PITCH - latePitch.x) * 34;
-    painter.draw(frame, weather.strength > 0.002 ? weather : null);
+    const strength = weather.strength;
+    weather.strength *= RAIN.strength;
+    painter.draw(frame, strength > 0.002 ? weather : null);
+    weather.strength = strength;
   };
 
   /** Reduced motion: jumps straight to the finished pose and draws it once. */
@@ -505,7 +542,7 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     for (let i = 0; i < 3; i++) {
       // the first rounds set the targets
       clock.jump();
-      for (const s of [body, power, yaw, pitch, lateYaw, latePitch, trunk, dawn]) s.jump();
+      for (const s of [body, power, yaw, pitch, lateYaw, latePitch, trunk, dawn, kick, lampX, lampY]) s.jump();
       for (const p of parts) for (const s of [p.apart, p.near, p.fade, p.glow]) s.jump();
       for (const g of tags) for (const s of [g.shown, g.hot]) s.jump();
       tick(0);

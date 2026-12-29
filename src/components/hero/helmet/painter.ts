@@ -1,9 +1,10 @@
-// Draws the whole picture behind the hero in one go: the falling code, the dial, and the robot in front of it. For the
-// other pages it draws the robot alone, on nothing.
+// Draws the whole picture behind the hero in one go: the falling code, the brush stroke, the dial, and the robot in
+// front of it. For the other pages it draws the robot alone, on nothing.
 // The robot is lit by lamps that mirror in its paint; what a mirror would show is worked out once, for every direction
 // and for paint from smooth to rough, and only looked up from then on. Its lights spill a little over the robot.
 import { MeshoptDecoder } from "meshoptimizer/decoder";
 import shapeUrl from "@/assets/helmet/robot.bin?url";
+import { createBrush, type Box, type Stroke } from "./brush";
 import { build } from "./build";
 import { COAT, EYES, LAMP_COUNT, PAINT, SHINE, SKY, drawMarks, lamps } from "./look";
 import { createRain, type Weather } from "./rain";
@@ -40,6 +41,9 @@ export interface Frame {
   heights: Float32Array; // how far each tick has grown
   hand: [number, number, number, number]; // the bright arc: start and length in radians, thickness, how much it fades to its start
   dial: number; // how much of the dial can be seen, 0 to 1
+  turn: Float32Array; // 3 x 3: how the lamps have moved around it
+  back: [number, number, number]; // light that falls on its edges from behind
+  stroke: Stroke;
   lines: Float32Array; // for each line: x, y at the link, x, y at the part
   lineStates: Float32Array; // for each line: opacity, highlight
 }
@@ -58,6 +62,9 @@ export const createFrame = (): Frame => ({
   heights: new Float32Array(TICKS),
   hand: [0, 0, 1, 0],
   dial: 0,
+  turn: new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]),
+  back: [0, 0, 0],
+  stroke: { time: 0, grow: 0, open: 0, kick: 0, drift: [0, 0] },
   lines: new Float32Array(MAX_LINES * 4),
   lineStates: new Float32Array(MAX_LINES * 2),
 });
@@ -150,6 +157,7 @@ uniform float eye[5];
 uniform sampler2D marks;
 uniform vec3 shine;
 uniform vec2 look;uniform vec2 eyes;uniform float time;
+uniform mat3 turn;uniform vec3 back;
 centroid in vec3 vNormal;centroid in vec3 vWorld;centroid in vec3 vHead;centroid in float vLight;centroid in vec3 vLocal;
 flat in ivec2 vMaterial;flat in vec2 vState;
 out vec4 color;
@@ -166,7 +174,7 @@ vec2 lit(float px){
   return vec2(smoothstep(px,-px,d),exp(-max(d,0.)*18.));
 }
 vec3 mirror(vec3 d,vec3 p,float rough){
-  return release(textureLod(mirrors,d*4.2+p,${ROUGHEST}.*pow(max(rough-.018,0.)/.982,.625)).rgb)*light;
+  return release(textureLod(mirrors,turn*d*4.2+p,${ROUGHEST}.*pow(max(rough-.018,0.)/.982,.625)).rgb)*light;
 }
 void main(){
   vec3 n=normalize(vNormal),v=normalize(vec3(0.,0.,${DISTANCE.toFixed(4)})-vWorld);
@@ -186,6 +194,20 @@ void main(){
   else{
     int i=m==0?slot:m==1?8:m==4?9:10;
     base=paint[i];rough=coat[i].x;film=coat[i].y;
+  }
+  float cut=0.; // the slots in the forehead and the mask: clean edges, and dark inside
+  if(slot==0&&m!=5&&vHead.z>0.){
+    vec2 q=vec2(abs(vHead.x),vHead.y),a;
+    if(q.y>.4){
+      const vec2 way=vec2(.8885,.4588);
+      float d=9.;
+      for(int i=0;i<2;i++){a=q-(i==0?vec2(.217,.604):vec2(.241,.517));float k=clamp(dot(a,way),-.102,.102);d=min(d,length(a-way*k)-.0295);}
+      cut=smoothstep(px,-px,d);
+    }else if(q.x<.2&&q.y>-.62&&q.y<-.2){
+      float y=q.y-q.x*.33+.3005,k=clamp(floor(-y/.0838+.5),0.,3.);
+      vec2 e=vec2(q.x-.113,(abs(y+k*.0838)-.0235)*.95);
+      cut=smoothstep(px,-px,length(max(e,0.))+min(max(e.x,e.y),0.));
+    }
   }
   vec3 c=vec3(0.);
   if(m!=2&&m!=3&&m!=5) for(int i=0;i<3;i++){ // painted on
@@ -207,7 +229,7 @@ void main(){
   vec3 f0=mix(vec3(.04),base,metal);
   float br=clamp(rough+bend,.03,1.);
   c+=mirror(r,vWorld,br)*(f0+(max(vec3(1.-br),f0)-f0)*graze*(film>0.?.35:1.))*hide;
-  c+=base*(1.-metal)*release(texture(daylight,n).rgb)*light*vLight*vLight;
+  c+=base*(1.-metal)*release(texture(daylight,turn*n).rgb)*light*vLight*vLight;
   if(film>0.){ // the lacquer on top
     float f=(.055+.945*graze)*film;
     c=c*(1.-f)+${simple ? "mirror(r,vWorld,.05)" : "mirror(r,vWorld,clamp(.018+bend*.8,0.,1.))"}*f*hide;
@@ -218,6 +240,8 @@ void main(){
     vec2 e=lit(px);
     c+=shine*(e.x*2.6+.03*e.y)*eyes.x;
   }
+  c=mix(c,vec3(.004),cut);
+  c+=back*pow(1.-nv,3.)*vLight*vLight;
   color=vec4(mix(squeeze(min(c,vec3(40.))),PALE,seen),1.);
 }`;
 const FULL = `${VERSION}
@@ -255,8 +279,9 @@ void main(){
   vec2 at=(uv-crop.xy)/crop.zw;
   if(at.x>0.&&at.x<1.&&at.y>0.&&at.y<1.){
     vec4 model=texture(robot,at);
+    float y=uv.y*whole.y;
+    ${alone ? "" : "c*=1.-.45*dawn*texture(glow,at+vec2(-.014,.026)).a*k.a*(1.-smoothstep(shade.x,mix(shade.x,sink.x,.45),y));"}
     if(model.a>.002){
-      float y=uv.y*whole.y;
       vec3 m=film(release(model.rgb/model.a)+texture(glow,at).rgb*${alone ? ".14" : ".45"}),r1=sqrt(m),r2=sqrt(r1);
       m=.662*r1+.6841*r2-.3236*sqrt(r2)-.0225*m; // to the colours of a screen
       float solid=model.a*(1.-smoothstep(sink.x,sink.y,y))*dawn;
@@ -406,7 +431,8 @@ export const createPainter = async (canvas: HTMLCanvasElement, paper?: string) =
   const flat = build(g, FLAT_VERTEX, FLAT_FRAGMENT);
   const [shape] = await Promise.all([loadShape(), document.fonts.load("italic 800 44px 'Albert Sans'").catch(() => undefined)]);
   const rain = paper ? await createRain(g) : null;
-  for (const p of [robot, lightOnce, down, up, final, flat]) p.check();
+  const brush = paper ? createBrush(g) : null;
+  for (const p of [robot, lightOnce, down, up, final, flat, ...(brush ? [brush] : [])]) p.check();
 
   const nothing = g.createVertexArray();
   const body = g.createVertexArray();
@@ -556,6 +582,7 @@ export const createPainter = async (canvas: HTMLCanvasElement, paper?: string) =
     parts: shape.parts,
     slow,
     rain,
+    brush,
     /** pixels: how many real pixels each CSS pixel gets. */
     resize: (place: Place, pixels: number) => {
       spot = place;
@@ -592,6 +619,8 @@ export const createPainter = async (canvas: HTMLCanvasElement, paper?: string) =
       g.uniform1f(robot.at("time"), f.time % 1000);
       g.uniform2fv(robot.at("look"), f.look);
       g.uniform2fv(robot.at("eyes"), f.eyes);
+      g.uniformMatrix3fv(robot.at("turn"), false, f.turn);
+      g.uniform3fv(robot.at("back"), f.back);
       g.drawElements(g.TRIANGLES, shape.head.triangles, shape.head.wide > 2 ? g.UNSIGNED_INT : g.UNSIGNED_SHORT, 0);
       g.bindFramebuffer(g.READ_FRAMEBUFFER, s.frame);
       g.bindFramebuffer(g.DRAW_FRAMEBUFFER, s.scene.frame);
@@ -625,6 +654,7 @@ export const createPainter = async (canvas: HTMLCanvasElement, paper?: string) =
         g.enable(g.BLEND);
         g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
         if (weather) rain!.draw(weather);
+        brush!.draw(f.stroke);
         g.useProgram(flat.program);
         g.uniform2f(flat.at("whole"), spot.w, spot.h);
         g.uniform2f(flat.at("middle"), spot.x, spot.y);
