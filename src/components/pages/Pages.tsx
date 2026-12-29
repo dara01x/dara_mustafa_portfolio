@@ -9,7 +9,10 @@ import {
 } from "react-icons/si";
 import resumePdf from "@/assets/Dara_Mustafa_Resume.pdf";
 import { projectsData, type Project } from "@/data/projects";
+import { Letters } from "../hero/Letters";
+import { createLettering } from "../hero/helmet/lettering";
 import { goToSection } from "../hero/links";
+import { Panels } from "./Panels";
 import { PartView } from "./PartView";
 import { about, clients, contact, roles, type Role } from "./content";
 import { pic } from "./pic";
@@ -30,21 +33,35 @@ const Title = ({ strong, light, children }: { strong: string; light: string; chi
   </div>
 );
 
+/** Wide and slanted, like the name in the hero, and its letters react to the cursor in the same way. */
+const RacingTitle = ({ strong, light }: { strong: string; light: string }) => {
+  const name = useRef<HTMLHeadingElement>(null);
+  useEffect(() => createLettering({ root: name.current!.closest("section")!, name: name.current! }).dispose, []);
+  return (
+    <h2 className="pp-racing" ref={name} aria-label={`${strong} ${light}`}>
+      <b aria-hidden="true">
+        <Letters of={strong} />
+      </b>{" "}
+      <span aria-hidden="true">
+        <Letters of={light} />
+      </span>
+      <i aria-hidden="true">.</i>
+    </h2>
+  );
+};
+
 export const AboutPage = () => (
   <section id="about" className="pp pp-about">
-    <PartView show={shows.mind}>
-      <div className="pp-dial" data-dial />
-      <dl>
-        {about.facts.map(({ value, name, more, point }) => (
-          <div key={name} data-point={point}>
-            <dt>{name}</dt>
-            <dd>{value}</dd>
-            {more && <dd className="is-more">{more}</dd>}
-          </div>
-        ))}
-      </dl>
-    </PartView>
-    <Title strong="About" light="me" />
+    <RacingTitle strong="About" light="me" />
+    <Panels faces={shows.faces}>
+      {about.facts.map(({ value, name, more }) => (
+        <dl key={name}>
+          <dt>{name}</dt>
+          <dd>{value}</dd>
+          {more && <dd className="is-more">{more}</dd>}
+        </dl>
+      ))}
+    </Panels>
     <p className="pp-bio">{about.bio}</p>
     <ul className="pp-now">
       {about.now.map((text) => (

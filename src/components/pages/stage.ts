@@ -1,9 +1,9 @@
-// The pages below the hero: each one opens with a part of the robot, floating in a dial of its own.
-// One hidden 3D canvas draws the parts for all of them, so there is only one model to load and to keep in memory.
+// Most pages below the hero open with a part of the robot, floating in a dial of its own.
 import { prefersCalm } from "../hero/links";
 import { Glide, Spring, clamp, drift, ease, mix, times, turnXYZ, type Turn } from "../hero/helmet/motion";
 import { measure } from "../hero/helmet/look";
-import { DISTANCE, createFrame, createPainter, type Painter, type Place } from "../hero/helmet/painter";
+import { DISTANCE, createFrame } from "../hero/helmet/painter";
+import { join, shoot, studio, thrifty } from "./studio";
 
 type Vec3 = [number, number, number];
 
@@ -56,11 +56,9 @@ interface View {
   canvas: HTMLCanvasElement;
   g: CanvasRenderingContext2D;
   show: Show;
-  calls: { el: HTMLElement; part: string; point: Vec3; x: number; y: number }[];
-  seen: boolean;
   size: { w: number; h: number; pixels: number; x: number; y: number; r: number };
   fit: { scale: number; x: number; y: number };
-  colors: Record<"tick" | "hand" | "hair" | "line" | "shade", string>;
+  colors: Record<"tick" | "hand" | "hair" | "shade", string>;
   pass: Glide;
   lookX: Spring;
   lookY: Spring;
@@ -73,27 +71,15 @@ interface View {
 }
 
 const views = new Set<View>();
-let painter: Painter | null = null;
-let loading: Promise<void> | null = null;
-let gl: HTMLCanvasElement;
-let side = 0; // of the 3D canvas, in CSS pixels
+let side = 0; // of the picture of a part, in CSS pixels: the same for all dials
 let density = 1;
-let quality = 1;
-let time = 0;
-let request = 0;
-let last = 0;
-let cursor: { x: number; y: number } | null = null;
 
 const frame = createFrame();
 frame.light = 1;
-/** Where the robot stands on the hidden canvas: always in its middle. */
-const AWAY: [number, number] = [1e5, 2e5];
-const stand: Place = { w: 1, h: 1, x: 0, y: 0, r: 1, half: 1, shade: AWAY, sink: AWAY };
-
 /** Puts the parts of a page in their places; the others go far away. `apart`: 0 in place, 1 on their way in. */
 const pose = (show: Show, head: Turn, apart: number, roll: number, talk: number, float: boolean) => {
   const m = frame.matrices;
-  for (const { name, pivot, id } of painter!.parts) {
+  for (const { name, pivot, id } of studio.painter!.parts) {
     const o = id * 16;
     const piece = show.pieces[name];
     if (!piece) {
@@ -105,7 +91,7 @@ const pose = (show: Show, head: Turn, apart: number, roll: number, talk: number,
     }
     const { wide, tall, size, lean } = measure(name);
     const { at = [0, 0, 0], away = [0, 0, 0], turn = [0, 0, 0], grow = 1 } = piece;
-    const hover = float ? drift(time * 1.1, id * 3.1) : 0;
+    const hover = float ? drift(studio.time * 1.1, id * 3.1) : 0;
     const x = pivot[0] * wide + at[0] + away[0] * apart;
     const y = pivot[1] * tall + at[1] + away[1] * apart - (piece.talk ?? 0) * talk + hover * 0.012;
     const z = pivot[2] + at[2] + away[2] * apart;
@@ -132,9 +118,6 @@ const project = (id: number, x: number, y: number, z: number) => {
   seen[1] = -(m[o + 1] * x + m[o + 5] * y + m[o + 9] * z + m[o + 13]) * k;
 };
 
-/** Without a graphics card movement needs fewer pixels; a still picture does not. */
-const thrifty = () => !!painter?.slow && !prefersCalm();
-
 const layout = (view: View) => {
   const { box, canvas, show, size } = view;
   size.w = box.clientWidth;
@@ -149,14 +132,7 @@ const layout = (view: View) => {
   box.style.setProperty("--r", `${size.r}px`);
   const style = getComputedStyle(box);
   for (const name of Object.keys(view.colors) as (keyof View["colors"])[]) view.colors[name] = style.getPropertyValue(`--${name}`).trim();
-  const from = box.getBoundingClientRect();
-  view.calls = [...box.querySelectorAll<HTMLElement>("[data-point]")].flatMap((el) => {
-    if (getComputedStyle(el).position !== "absolute") return [];
-    const [part, ...point] = el.dataset.point!.split(" ");
-    const at = el.getBoundingClientRect();
-    const left = at.left + at.width / 2 < from.left + size.x;
-    return [{ el, part, point: point.map(Number) as Vec3, x: (left ? at.right : at.left) - from.left, y: at.bottom - from.top - 0.8 }];
-  });
+  const { painter, quality } = studio;
   if (!painter) return;
 
   // the part in its place, measured so that it is exactly as large as wanted, and centred
@@ -179,15 +155,12 @@ const layout = (view: View) => {
   let wanted = 1;
   for (const v of views) wanted = Math.max(wanted, Math.ceil(v.size.r * 2 * REACH * Math.max(1, v.show.fit)));
   const pixels = Math.min(window.devicePixelRatio || 1, 2, 1700 / wanted) * quality * (thrifty() ? 0.6 : 1);
-  if (wanted !== side || pixels !== density) {
-    side = wanted;
-    density = pixels;
-    painter.resize(Object.assign(stand, { w: side, h: side, x: side / 2, y: side / 2, half: side / 2, sink: AWAY }), density);
-  }
+  [side, density] = [wanted, pixels];
 };
 
 const draw = (view: View, dt: number, calm: boolean) => {
   const { g, size, show, colors, fit } = view;
+  const { time, cursor } = studio;
   const { x, y, r } = size;
   const box = view.box.getBoundingClientRect();
   const tall = window.innerHeight;
@@ -264,7 +237,7 @@ const draw = (view: View, dt: number, calm: boolean) => {
     g.fillRect(-1, -1, 2, 2);
     g.restore();
   }
-  if (!painter) return;
+  if (!studio.painter) return;
 
   // ---- the part
   const swing = show.swing ?? 0.7;
@@ -280,80 +253,18 @@ const draw = (view: View, dt: number, calm: boolean) => {
   frame.eyes[0] = show.eyes ? 1 : 0;
   frame.eyes[1] = blink < 1 && !calm ? 1 - 0.92 * Math.sin(blink * Math.PI) ** 2 : 1;
   frame.time = time;
-  stand.sink = show.pieces.neck ? [side / 2 + r * 0.56, side / 2 + r * 0.94] : AWAY;
-  painter.draw(frame);
+  const [picture, sharp] = shoot(frame, side, density, show.pieces.neck ? [side / 2 + r * 0.56, side / 2 + r * 0.94] : undefined);
   const part = Math.min(side, r * 2 * REACH * Math.max(1, show.fit));
-  const cut = ((side - part) / 2) * (gl.width / side);
-  const real = part * (gl.width / side);
-  g.drawImage(gl, cut, cut, real, real, x - part / 2, y - part / 2, part, part);
-
-  // ---- the lines to the labels
-  if (!view.calls.length) return;
-  for (const call of view.calls) {
-    const { pivot, id } = painter.parts.find((q) => q.name === call.part)!;
-    project(id, pivot[0] + call.point[0], pivot[1] + call.point[1], pivot[2] + call.point[2]);
-    const [ax, ay] = [x + seen[0] * fit.scale + frame.shift[0], y + seen[1] * fit.scale + frame.shift[1]];
-    g.beginPath();
-    g.moveTo(call.x, call.y);
-    g.lineTo(ax, ay);
-    g.lineWidth = 1.6;
-    g.strokeStyle = colors.line;
-    g.stroke();
-    g.beginPath();
-    g.arc(ax, ay, Math.max(4, r * 0.018), 0, FULL);
-    g.fillStyle = "#fff";
-    g.fill();
-    g.stroke();
-  }
+  const cut = ((side - part) / 2) * sharp;
+  const real = part * sharp;
+  g.drawImage(picture, cut, cut, real, real, x - part / 2, y - part / 2, part, part);
 };
 
-let late = 0;
-const loop = (now: number) => {
-  request = requestAnimationFrame(loop);
-  const gap = Math.min(now - (last || now), 100);
-  last = now;
-  time += gap / 1000;
-  // too slow for smooth movement: fewer pixels
-  late = mix(late, gap > 22 ? 1 : 0, 0.03);
-  if (late > 0.5 && quality > 0.5) {
-    quality *= 0.8;
-    late = 0;
-    views.forEach(layout);
-  }
-  for (const view of views) if (view.seen) draw(view, gap / 1000, false);
-};
-const wake = () => {
-  const busy = [...views].some((v) => v.seen);
-  if (busy && !request && !prefersCalm()) {
-    last = 0;
-    request = requestAnimationFrame(loop);
-  } else if (!busy) {
-    cancelAnimationFrame(request);
-    request = 0;
-  }
-};
 const still = (view: View) => {
   if (!prefersCalm()) return;
   for (const s of [view.pass, view.lookX, view.lookY, view.start, view.length]) s.jump();
   draw(view, 0, true);
 };
-
-const load = () =>
-  (loading ??= (async () => {
-    gl = document.createElement("canvas");
-    painter = await createPainter(gl);
-    for (const view of views) {
-      layout(view);
-      // the first drawing is the slowest one: better now than when the page scrolls into view
-      if (prefersCalm()) still(view);
-      else draw(view, 0, false);
-    }
-  })().catch((error) => console.warn("No 3D here.", error)));
-
-const onMove = (e: PointerEvent) => {
-  if (e.pointerType !== "touch") cursor = { x: e.clientX, y: e.clientY };
-};
-const onLeave = () => (cursor = null);
 
 /** Shows parts of the robot in a box that contains a canvas. */
 export const play = (box: HTMLElement, canvas: HTMLCanvasElement, show: Show): Player => {
@@ -362,11 +273,9 @@ export const play = (box: HTMLElement, canvas: HTMLCanvasElement, show: Show): P
     canvas,
     show,
     g: canvas.getContext("2d")!,
-    calls: [],
-    seen: false,
     size: { w: 1, h: 1, pixels: 1, x: 0, y: 0, r: 1 },
     fit: { scale: 1, x: 0, y: 0 },
-    colors: { tick: "", hand: "", hair: "", line: "", shade: "" },
+    colors: { tick: "", hand: "", hair: "", shade: "" },
     pass: new Glide(1, 2.2),
     lookX: new Spring(0, 1.5),
     lookY: new Spring(0, 1.5),
@@ -377,29 +286,8 @@ export const play = (box: HTMLElement, canvas: HTMLCanvasElement, show: Show): P
     talkUntil: 0,
     arrived: false,
   };
-  if (!views.size) {
-    window.addEventListener("pointermove", onMove, { passive: true });
-    document.documentElement.addEventListener("pointerleave", onLeave);
-  }
   views.add(view);
-  const resize = new ResizeObserver(() => {
-    layout(view);
-    if (prefersCalm()) still(view);
-    else if (view.seen) draw(view, 0, false);
-  });
-  resize.observe(box);
-  const near = new IntersectionObserver(
-    (entries) => {
-      if (entries[entries.length - 1].isIntersecting) load();
-    },
-    { rootMargin: "150% 0px" },
-  );
-  near.observe(box);
-  const watch = new IntersectionObserver((entries) => {
-    view.seen = entries[entries.length - 1].isIntersecting;
-    wake();
-  }, { rootMargin: "-2px" });
-  watch.observe(box);
+  const leave = join({ box, layout: () => layout(view), draw: (dt) => draw(view, dt, false), still: () => still(view) });
   return {
     point: (from, length) => {
       view.pointed = true;
@@ -408,18 +296,11 @@ export const play = (box: HTMLElement, canvas: HTMLCanvasElement, show: Show): P
       still(view);
     },
     talk: () => {
-      view.talkUntil = time + 0.4;
+      view.talkUntil = studio.time + 0.4;
     },
     dispose: () => {
       views.delete(view);
-      resize.disconnect();
-      near.disconnect();
-      watch.disconnect();
-      if (!views.size) {
-        window.removeEventListener("pointermove", onMove);
-        document.documentElement.removeEventListener("pointerleave", onLeave);
-      }
-      wake();
+      leave();
     },
   };
 };

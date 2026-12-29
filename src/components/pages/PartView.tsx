@@ -10,7 +10,7 @@ interface PartViewProps {
 }
 
 /**
- * A part of the helmet in its dial. The labels inside with data-point get a line to that point of the part.
+ * A part of the helmet in its dial.
  * The drawing code loads after the page itself, so it never holds up the text.
  */
 export const PartView = ({ show, className = "", player, children }: PartViewProps) => {

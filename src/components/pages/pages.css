@@ -19,7 +19,6 @@ html body {
   --tick: #f4561d;
   --hand: var(--orange);
   --hair: #8f8d8b;
-  --line: var(--ink);
   --shade: 0.42;
   position: relative;
   padding: clamp(48px, 7vw, 110px) var(--edge) clamp(72px, 10vw, 160px);
@@ -39,7 +38,6 @@ html body {
   --quiet: #aaa39c;
   --rule: rgb(252 248 245 / 0.17);
   --hair: #6d6864;
-  --line: #fcf8f5;
   --shade: 0;
 }
 .pp svg {
@@ -152,45 +150,193 @@ html body {
 }
 
 /* ------------------------------------------------------------------ about */
-.pp-about .pp-title {
-  margin-top: 0.4em;
+.pp-about {
+  --edge: max(var(--margin), calc((100vw - 1240px) / 2));
+  /* whole pixels down to the panels, so that their edges are sharp */
+  padding-top: round(clamp(44px, 6.4vh, 80px), 1px);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-stretch: 112%;
 }
-@media (max-width: 999px) {
-  .pp-about .pp-title {
-    margin-top: 1.2em;
+@media (max-width: 500px) {
+  .pp-about {
+    padding-top: 96px; /* below the button of the menu */
   }
 }
-.pp-about dl {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 26px 24px;
-  margin-top: 28px;
+/* like the name in the hero; --p of each letter comes from hero/helmet/lettering.ts */
+.pp-racing {
+  height: round(0.95em, 1px);
+  font-size: clamp(42px, min(6.6vw, 10vh), 96px);
+  font-stretch: 125%;
+  font-style: italic;
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-.pp-about dl > div {
+.pp-racing b {
+  font-weight: 850;
+}
+.pp-racing [data-letter] {
+  display: inline-block;
+  transform: translate(calc(var(--p, 0) * 0.05em), calc(var(--p, 0) * -0.16em)) skewX(calc(var(--p, 0) * -9deg));
+}
+.pp-racing > span,
+.pp-racing > span [data-letter] {
+  font-weight: calc(250 + 420 * var(--p, 0));
+}
+.pp-racing i {
+  color: var(--orange);
+  font-style: normal;
+  font-weight: 650;
+}
+.pp-racing .is-code {
+  color: var(--orange);
+}
+
+/* four slanted panels, wider than the window, so that their outer edges are not seen */
+.pp-panels {
+  --slant: 9deg;
+  --gap: 14px;
+  --over: 60px; /* this much on each side */
+  container-type: inline-size;
+  display: flex;
+  gap: var(--gap);
+  height: round(clamp(380px, 65vh, 720px), 1px);
+  margin: round(clamp(24px, 3.6vh, 48px), 1px) calc(var(--edge) * -1 - var(--over)) 0;
+}
+.pp-panel {
+  position: relative;
+  flex: 1 1 0;
+  overflow: hidden;
+  background: var(--orange);
+  transform: skewX(calc(var(--slant) * -1));
+  transition: flex-grow 0.6s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.pp-panel:nth-child(2) {
+  background: #131110;
+  color: var(--paper);
+}
+.pp-panel:nth-child(3) {
+  background: #e9e1d7;
+}
+.pp-panel > div {
+  position: absolute;
+  inset: 0;
+  transform: skewX(var(--slant));
+}
+.pp-panel canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
+  transform: translate(-50%, -50%);
+}
+/* As wide as its panel when another one is pointed at: so the lines never break anew while the panels move. */
+.pp-panel dl {
+  --inset: 40px;
+  --value: clamp(46px, 4.4vw, 78px);
+  position: absolute;
+  z-index: 1;
+  left: var(--inset);
+  bottom: 26px;
   display: flex;
   flex-direction: column;
+  width: calc((100cqw - 3 * var(--gap)) / 4.42 - var(--inset) - var(--end, 58px));
+  height: calc(var(--value) + 5.4em); /* with room for four lines, so that all numbers stand on one line */
 }
-.pp-about dl dd:not(.is-more) {
-  order: -1;
-  font-size: clamp(38px, 4vw, 66px);
-  font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
-}
-.pp-about dt {
+.pp-panel dt {
   font-weight: 650;
   line-height: 1.25;
 }
-.pp-about .is-more {
-  color: var(--quiet);
+.pp-panel dd:not(.is-more) {
+  order: -1;
+  font-size: var(--value);
+  font-stretch: 125%;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.pp-panel .is-more {
+  margin-top: 0.2em;
   font-size: 16px;
   line-height: 1.35;
 }
+@media (min-width: 1000px) {
+  .pp-panel:first-child dl {
+    --inset: calc(var(--over) + var(--margin));
+    --end: 30px;
+  }
+  .pp-panel:last-child dl {
+    --end: calc(var(--over) + 22px);
+  }
+}
+@media (min-width: 1000px) and (max-width: 1279px) {
+  .pp-panel dl {
+    height: calc(var(--value) + 7.6em);
+  }
+}
+@media (min-width: 1000px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pp-panel:hover {
+    flex-grow: 1.42;
+  }
+}
+/* two and two, in the colours of a chessboard */
+@media (max-width: 999px) {
+  .pp-panels {
+    --slant: 6deg;
+    --over: 40px;
+    flex-wrap: wrap;
+    height: auto;
+  }
+  .pp-panel {
+    flex-basis: calc(50% - var(--gap) / 2);
+    height: round(clamp(330px, 46vw, 440px), 1px);
+  }
+  .pp-panel:nth-child(2) {
+    background: #e9e1d7;
+    color: var(--ink);
+  }
+  .pp-panel:nth-child(3) {
+    background: var(--orange);
+    order: 1;
+  }
+  .pp-panel:nth-child(4) {
+    background: #131110;
+    color: var(--paper);
+  }
+  .pp-panel dl {
+    --inset: calc(var(--over) + var(--margin));
+    right: 52px;
+    width: auto;
+    height: calc(var(--value) + 3.9em);
+  }
+}
+/* one below the other */
+@media (max-width: 620px) {
+  .pp-panels {
+    --gap: 10px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .pp-panel {
+    flex: none;
+    height: 330px;
+  }
+  .pp-panel dl {
+    right: 66px;
+    bottom: 20px;
+    height: auto;
+  }
+}
+
 .pp-bio {
-  max-width: 31em;
-  margin: 1.4em auto 0;
-  font-size: clamp(20px, 2.05vw, 34px);
-  line-height: 1.36;
+  max-width: 34em;
+  margin: clamp(40px, 4.6vw, 72px) auto 0;
+  font-size: clamp(18px, 1.65vw, 26px);
+  line-height: 1.42;
   text-align: center;
   text-wrap: pretty;
 }
@@ -198,19 +344,59 @@ html body {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px 2.2em;
-  margin-top: 1.8em;
+  gap: 4px 0;
+  margin-top: 2em;
+  font-style: italic;
   font-weight: 650;
+  text-align: center;
+}
+.pp-now li + li::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 0.95em;
+  margin: 0 1.1em;
+  background: var(--orange);
+  transform: skewX(-14deg);
+  vertical-align: -0.1em;
+}
+@media (max-width: 760px) {
+  .pp-now {
+    flex-direction: column;
+  }
+  .pp-now li + li::before {
+    display: none;
+  }
 }
 .pp-four {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 32px clamp(20px, 2.6vw, 44px);
-  margin-top: clamp(56px, 7vw, 110px);
+  margin-top: clamp(56px, 6.5vw, 100px);
 }
 .pp-four > div {
-  padding-top: 18px;
-  border-top: 2px solid var(--ink);
+  position: relative;
+  padding-top: 20px;
+}
+/* a slanted bar, which orange runs through when it is pointed at */
+.pp-four > div::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--orange) 50%, var(--ink) 50%) 100% 0 / 201% 100%;
+  transform: skewX(-40deg);
+  transition: background-position 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.pp-four > div:hover::before {
+  background-position: 0 0;
+}
+.pp-four h3 {
+  font-style: italic;
+  font-weight: 750;
+  line-height: 1.15;
 }
 .pp-four p {
   margin-top: 0.5em;
@@ -218,38 +404,18 @@ html body {
 }
 @media (max-width: 1000px) {
   .pp-four {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 480px) {
+@media (max-width: 520px) {
   .pp-four {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
   }
 }
-/* wide: the facts stand around the dial, each with a line to the part it belongs to */
-@media (min-width: 1000px) {
-  .pp-about .pp-dial {
-    height: clamp(420px, 62vh, 700px);
-  }
-  .pp-about dl {
-    margin: 0;
-  }
-  .pp-about dl > div {
-    position: absolute;
-    left: 0;
-    width: 23%;
-    padding-bottom: 12px;
-    border-bottom: 1.6px solid var(--ink);
-  }
-  .pp-about dl > div:nth-child(n + 3) {
-    left: auto;
-    right: 0;
-  }
-  .pp-about dl > div:nth-child(odd) {
-    bottom: 58%;
-  }
-  .pp-about dl > div:nth-child(even) {
-    bottom: 10%;
+@media (prefers-reduced-motion: reduce) {
+  .pp-four > div::before {
+    transition: none;
   }
 }
 

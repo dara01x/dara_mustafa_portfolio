@@ -1,22 +1,17 @@
 // What each page shows of the helmet.
+import type { Face } from "./faces";
 import type { Show } from "./stage";
 
 const watch = { ticks: 144, long: (i: number) => (i % 36 === 0 ? 1 : i % 12 === 0 ? 0.72 : 0) };
 
-/** The mind: what is inside, with the shell lifted off. */
-export const mind: Show = {
-  ...watch,
-  face: [0.16, -0.62],
-  fit: 0.86,
-  pieces: {
-    core: {},
-    neck: {},
-    chip: { at: [0, 0.1, 0.1], away: [0, 0.5, 0.4] },
-    eyes: { at: [0, 0, 0.1], away: [0, 0, 0.6] },
-    earinL: { at: [0.1, 0, 0], away: [0.6, 0, 0], roll: 0.4 },
-    earinR: { at: [-0.1, 0, 0], away: [-0.6, 0, 0], roll: 0.4 },
-  },
-};
+/** About: one close-up for each fact. Pointed at, the first turns to the visitor, the second shows its mind, the third
+ * talks, and the gears of the fourth turn. */
+export const faces: Face[] = [
+  { middle: ["visor", [0.05, 0.02, 0.2]], size: 1.45, face: [0.05, -0.32], pointed: { face: [0.02, -0.1] } },
+  { middle: ["core", [0, 0.12, 0]], size: 0.92, face: [0.1, -0.95], pointed: { face: [0.1, -0.8], open: 1, dark: true } },
+  { middle: ["mask", [0, 0.05, 0.1]], size: 1.5, face: [-0.04, 0.55], pointed: { face: [-0.04, 0.3], talks: true } },
+  { middle: ["earL", [0, 0.02, 0]], size: 1.4, face: [0.08, -1.22], gears: 0.03, pointed: { face: [0.08, -1.05], gears: 0.4, open: 0.5 } },
+];
 /** The dial of the experience page shows years: one long tick for each January, one short tick for every other month. */
 export const time = { first: 2020, years: new Date().getFullYear() - 2019 };
 /** The memory: the plates at the back of the head. */

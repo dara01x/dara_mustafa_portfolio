@@ -1,6 +1,6 @@
 // The text in the middle is alive too: the name comes out of the falling code, its letters react to the cursor and to
 // the waves of the dial, and the end of "I build ..." keeps changing. What a pulled letter looks like is up to the CSS:
-// each one gets --p, which is 0 at rest and 1 under the cursor.
+// each one gets --p, which is 0 at rest and 1 under the cursor. Titles without such a sentence can have the letters alone.
 import { prefersCalm } from "../links";
 import { Spring, clamp } from "./motion";
 
@@ -18,7 +18,7 @@ interface Letter {
   kick: number; // when a wave reaches it
 }
 
-export const createLettering = ({ root, name, word, words }: { root: HTMLElement; name: HTMLElement; word: HTMLElement; words: string[] }) => {
+export const createLettering = ({ root, name, word, words }: { root: HTMLElement; name: HTMLElement; word?: HTMLElement; words?: string[] }) => {
   if (prefersCalm()) return { dispose: () => undefined };
   const control = new AbortController();
   const { signal } = control;
@@ -118,6 +118,13 @@ export const createLettering = ({ root, name, word, words }: { root: HTMLElement
   resize.observe(root);
   document.fonts.ready.then(() => !signal.aborted && measure());
 
+  const stop = () => {
+    control.abort();
+    resize.disconnect();
+    cancelAnimationFrame(request);
+  };
+  if (!word || !words) return { dispose: stop };
+
   // ---- "I build ..."
   let turn = 0;
   let timer = 0;
@@ -151,9 +158,7 @@ export const createLettering = ({ root, name, word, words }: { root: HTMLElement
 
   return {
     dispose: () => {
-      control.abort();
-      resize.disconnect();
-      cancelAnimationFrame(request);
+      stop();
       window.clearTimeout(timer);
       ruler.remove();
     },

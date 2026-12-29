@@ -15,7 +15,7 @@ export const MAX_LINES = 6;
 
 /** Every part the workshop knows, in its order, and which paint each one wears. */
 const PAINT_OF: Record<string, number> = { visor: 0, brow: 0, mask: 0, cheekL: 2, cheekR: 2, jaw: 2, earL: 3, earR: 3, top: 4, sideL: 5, sideR: 5, neck: 6, body: 7 };
-const IDS = 26;
+export const IDS = 26;
 
 export interface Part {
   name: string;
@@ -531,13 +531,27 @@ export const createPainter = async (canvas: HTMLCanvasElement, paper?: string) =
     g.deleteFramebuffer(s.frame);
   };
   let behind: Sheet | undefined;
-  let stage: { frame: WebGLFramebuffer; buffers: WebGLRenderbuffer[]; scene: Sheet; small: Sheet[]; large: Sheet[] } | undefined;
+  interface Stage {
+    frame: WebGLFramebuffer;
+    buffers: WebGLRenderbuffer[];
+    scene: Sheet;
+    small: Sheet[];
+    large: Sheet[];
+  }
+  let stage: Stage | undefined;
+  const stages: Stage[] = []; // the latest sizes. Alone, two of them take turns without being made again
   const makeStage = (w: number, h: number) => {
-    if (stage?.scene.w === w && stage.scene.h === h) return;
-    if (stage) {
-      [stage.scene, ...stage.small, ...stage.large].forEach(drop);
-      g.deleteFramebuffer(stage.frame);
-      stage.buffers.forEach((b) => g.deleteRenderbuffer(b));
+    const known = stages.findIndex(({ scene }) => scene.w === w && scene.h === h);
+    if (known >= 0) {
+      stages.push(...stages.splice(known, 1));
+      stage = stages[stages.length - 1];
+      return;
+    }
+    while (stages.length >= (paper ? 1 : 2)) {
+      const old = stages.shift()!;
+      [old.scene, ...old.small, ...old.large].forEach(drop);
+      g.deleteFramebuffer(old.frame);
+      old.buffers.forEach((b) => g.deleteRenderbuffer(b));
     }
     const frame = g.createFramebuffer()!;
     g.bindFramebuffer(g.FRAMEBUFFER, frame);
@@ -554,6 +568,7 @@ export const createPainter = async (canvas: HTMLCanvasElement, paper?: string) =
       return b;
     });
     stage = { frame, buffers, scene: sheet(w, h, g.RGBA8), small: [], large: [] };
+    stages.push(stage);
     let [a, b] = [w >> 1, h >> 1]; // starts at a quarter
     for (let i = 0; i < 5 && Math.min(a, b) > 12; i++) {
       [a, b] = [Math.max(2, a >> 1), Math.max(2, b >> 1)];
@@ -576,6 +591,7 @@ export const createPainter = async (canvas: HTMLCanvasElement, paper?: string) =
 
   let spot: Place = { w: 1, h: 1, x: 0, y: 0, r: 1, half: 1, shade: [0, 1], sink: [0, 1] };
   let density = 1;
+  let size = [1, 1]; // of the picture, in real pixels
   let crop = { x: 0, w: 1, h: 1 }; // the part of the window with the robot in it, from the top
 
   return {
@@ -583,12 +599,11 @@ export const createPainter = async (canvas: HTMLCanvasElement, paper?: string) =
     slow,
     rain,
     brush,
-    /** pixels: how many real pixels each CSS pixel gets. */
+    /** pixels: how many real pixels each CSS pixel gets. Alone, the picture is in the top left corner of the canvas. */
     resize: (place: Place, pixels: number) => {
       spot = place;
-      const [w, h] = [Math.max(2, Math.round(place.w * pixels)), Math.max(2, Math.round(place.h * pixels))];
+      const [w, h] = (size = [place.w, place.h].map((x) => Math.max(2, Math.round(x * pixels))));
       density = w / place.w;
-      if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h];
       if (paper && (behind?.w !== w || behind?.h !== h)) {
         drop(behind);
         behind = sheet(w, h, g.RGBA8);
@@ -596,6 +611,9 @@ export const createPainter = async (canvas: HTMLCanvasElement, paper?: string) =
       const half = Math.min(place.w / 2, place.half);
       crop = { x: place.x - half, w: half * 2, h: Math.min(place.h, place.sink[1] + 2) };
       makeStage(Math.max(2, Math.round(crop.w * density)), Math.max(2, Math.round(crop.h * density)));
+      const all = paper ? [] : stages;
+      const [wide, tall] = [Math.max(w, ...all.map(({ scene }) => scene.w)), Math.max(h, ...all.map(({ scene }) => scene.h))];
+      if (canvas.width !== wide || canvas.height !== tall) [canvas.width, canvas.height] = [wide, tall];
     },
     draw: (f: Frame, weather?: Weather | null) => {
       const s = stage!;
@@ -673,7 +691,7 @@ export const createPainter = async (canvas: HTMLCanvasElement, paper?: string) =
       }
 
       // everything together
-      g.viewport(0, 0, canvas.width, canvas.height);
+      g.viewport(0, canvas.height - size[1], size[0], size[1]);
       const cut = [crop.x / spot.w, 1 - crop.h / spot.h, crop.w / spot.w, crop.h / spot.h];
       pass(final, null, { robot: s.scene, glow: last, ...(behind && { behind }) }, (at) => {
         g.uniform2f(at("whole"), spot.w, spot.h);

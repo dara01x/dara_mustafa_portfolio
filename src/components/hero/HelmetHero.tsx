@@ -3,6 +3,7 @@ import { ArrowDownRight, ArrowUpRight, Download } from "lucide-react";
 import resumePdf from "@/assets/Dara_Mustafa_Resume.pdf";
 import stillImage from "@/assets/helmet/robot-still.webp";
 import { goToSection, helmetLinks } from "./links";
+import { Letters } from "./Letters";
 import { measureDial } from "./helmet/dial";
 import { createLettering } from "./helmet/lettering";
 import type { Helmet } from "./helmet/scene";
@@ -15,12 +16,6 @@ const goTo = (id: string) => (e: MouseEvent) => {
 
 /** "I build ..." */
 const WORDS = ["interfaces", "backend systems", "AI tools"];
-const letters = (text: string) =>
-  [...text].map((char, i) => (
-    <span key={i} data-letter={char}>
-      {char}
-    </span>
-  ));
 
 export const HelmetHero = () => {
   const root = useRef<HTMLElement>(null);
@@ -119,7 +114,7 @@ export const HelmetHero = () => {
       </header>
 
       <h1 ref={name} aria-label="Dara Mustafa">
-        <b aria-hidden="true">{letters("Dara")}</b> <span aria-hidden="true">{letters("Mustafa")}</span>
+        <b aria-hidden="true"><Letters of="Dara" /></b> <span aria-hidden="true"><Letters of="Mustafa" /></span>
         <i aria-hidden="true">.</i>
       </h1>
 

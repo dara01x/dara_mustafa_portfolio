@@ -3,10 +3,10 @@ export const about = {
   bio: "Software developer with 6+ years of experience building production-grade web applications and AI-powered systems. I combine deep full-stack expertise, from React frontends to deep learning pipelines, with hands-on team leadership and a passion for teaching AI to the next generation.",
   now: ["CTO at Gulsher Group", "Duhok, Kurdistan, Iraq", "Available worldwide"],
   facts: [
-    { value: "6+", name: "Years of experience", point: "chip 0 0 0.02" },
-    { value: "45+", name: "Projects shipped", point: "eyes -0.28 0 0.2" },
-    { value: "3", name: "Languages", more: "Kurdish (native), English and Arabic (professional)", point: "core 0.36 0.34 -0.1" },
-    { value: "B.Sc.", name: "Electrical & Computer Engineering", more: "University of Duhok, 2020 – 2025", point: "earinL 0.1 0 0" },
+    { value: "45+", name: "Projects shipped" },
+    { value: "6+", name: "Years of experience" },
+    { value: "3", name: "Languages", more: "Kurdish (native), English and Arabic (professional)" },
+    { value: "B.Sc.", name: "Electrical & Computer Engineering", more: "University of Duhok, 2020\u00a0–\u2060\u00a02025" },
   ],
   strengths: [
     { name: "Full-stack development", text: "React, Next.js, Node.js, TypeScript, PostgreSQL" },
