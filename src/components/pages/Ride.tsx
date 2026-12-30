@@ -13,7 +13,7 @@ export const Ride = ({ name, onOpen }: Open & { name: string }) => {
   useEffect(() => {
     let leave: (() => void) | null = null;
     let gone = false;
-    import("./ride")
+    import("./drive")
       .then(({ drive }) => {
         if (!gone) leave = drive(box.current!);
       })
