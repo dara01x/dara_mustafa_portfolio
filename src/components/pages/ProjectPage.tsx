@@ -91,8 +91,12 @@ export const ProjectPage = ({ work, onOpen, onClose }: Open & { work: Work; onCl
           <dd>{work.type}</dd>
           <dt>Status</dt>
           <dd>{work.status}</dd>
-          <dt>Built with</dt>
-          <dd>{whole(work.technologies.join(", "))}</dd>
+          {!!work.technologies.length && (
+            <>
+              <dt>Built with</dt>
+              <dd>{whole(work.technologies.join(", "))}</dd>
+            </>
+          )}
         </dl>
       </div>
       {!!parts.length && (
@@ -116,7 +120,7 @@ export const ProjectPage = ({ work, onOpen, onClose }: Open & { work: Work; onCl
       <ProjectLink slug={next.slug} onOpen={onOpen} className="pp-next">
         <span>
           <small>Next project</small>
-          <b>
+          <b style={{ "--n": next.name.length } as CSSProperties}>
             {whole(next.name)} <ArrowRight aria-hidden="true" />
           </b>
           <span>{whole(next.what)}</span>

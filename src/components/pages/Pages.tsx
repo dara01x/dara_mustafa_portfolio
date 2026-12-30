@@ -7,6 +7,7 @@ import resumePdf from "@/assets/Dara_Mustafa_Resume.pdf";
 import { Letters } from "../hero/Letters";
 import { createLettering } from "../hero/helmet/lettering";
 import { goToSection } from "../hero/links";
+import { AllProjects } from "./AllProjects";
 import { Keyboard } from "./Keyboard";
 import { Panels } from "./Panels";
 import { Postcard } from "./Postcard";
@@ -134,6 +135,8 @@ export const ProjectsPage = ({ onOpen }: Open) => (
       A showcase of my latest work in full-stack development, AI integration, and modern web applications
     </Title>
     <Ride name="Dara" onOpen={onOpen} />
+    <Title strong="All" light="projects" />
+    <AllProjects onOpen={onOpen} />
   </section>
 );
 

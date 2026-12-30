@@ -14,7 +14,28 @@ export interface Frame {
 const [ROWS, STAGGER, SWEEP, LEAD] = [5, 0.085, 0.62, 0.3];
 const END = SWEEP + STAGGER * ROWS + 0.12;
 const REST = 1.5; // seconds that a picture stays while the mouse is on it
-const smooth = (t: number) => ((t = clamp(t)), t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
+/** Starts and ends gently. */
+export const smooth = (t: number) => ((t = clamp(t)), t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
+
+/** The strokes that paint a picture of this size, and the orange ones below it. */
+export const field = (paint: Paint, w: number, h: number, light = false) => {
+  const m = w * 0.022;
+  const [top, high] = light ? [0.06, 0.88] : [0.03, 0.94];
+  const [below, highBelow] = light ? [0.025, 0.95] : [0.062, 0.876];
+  return {
+    strokes: rows(paint, [m, h * top, w - 2 * m, h * high], ROWS, { slant: 0.028, over: 0.7, out: m * 0.7, unit: w * 0.5 }),
+    under: rows(paint, [m, h * below, w - 2 * m, h * highBelow], 3, { slant: light ? 0.028 : 0.054, over: 0.52, out: m, unit: w * 0.62 }),
+  };
+};
+/** Where the picture itself goes: a little smaller than what is painted, so that the rough edges take the colours of
+ * its border and nothing is cut off. */
+const inner = ({ w, h, bleed, light }: { w: number; h: number; bleed?: boolean; light?: boolean }): Box =>
+  bleed ? [0, 0, w, h] : light ? [w * 0.068, h * 0.1, w * 0.864, h * 0.8] : [w * 0.046, h * 0.075, w * 0.908, h * 0.86];
+/** The ragged ends of the strokes, each a little different. */
+export const ends = (s: Stroke, i: number) => ({
+  from: s.unit * (0.05 + 0.035 * ((i * 0.618) % 1)),
+  end: s.length - s.unit * (0.05 + 0.035 * ((i * 0.618 + 0.5) % 1)),
+});
 
 /** One brush paints all of them, each into its own canvas. Gives what ends it. */
 export const paintPictures = (frames: Frame[]) => {
@@ -50,26 +71,9 @@ export const paintPictures = (frames: Frame[]) => {
   };
   const lines = ({ w, h, light }: One) => {
     const key = `${w} ${h} ${light}`;
-    if (!sets.has(key)) {
-      const m = w * 0.022;
-      const [top, high] = light ? [0.06, 0.88] : [0.03, 0.94];
-      const [below, highBelow] = light ? [0.025, 0.95] : [0.062, 0.876];
-      sets.set(key, {
-        strokes: rows(paint!, [m, h * top, w - 2 * m, h * high], ROWS, { slant: 0.028, over: 0.7, out: m * 0.7, unit: w * 0.5 }),
-        under: rows(paint!, [m, h * below, w - 2 * m, h * highBelow], 3, { slant: light ? 0.028 : 0.054, over: 0.52, out: m, unit: w * 0.62 }),
-      });
-    }
+    if (!sets.has(key)) sets.set(key, field(paint!, w, h, light));
     return sets.get(key)!;
   };
-  /** Where the picture itself goes: a little smaller than what is painted, so that the rough edges take the colours of
-   * its border and nothing is cut off. */
-  const inner = ({ w, h, bleed, light }: One): Box =>
-    bleed ? [0, 0, w, h] : light ? [w * 0.068, h * 0.1, w * 0.864, h * 0.8] : [w * 0.046, h * 0.075, w * 0.908, h * 0.86];
-  /** The ragged ends of the strokes, each a little different. */
-  const ends = (s: Stroke, i: number) => ({
-    from: s.unit * (0.05 + 0.035 * ((i * 0.618) % 1)),
-    end: s.length - s.unit * (0.05 + 0.035 * ((i * 0.618 + 0.5) % 1)),
-  });
 
   /** Everything that is seen at this moment of the painting. */
   const draw = (o: One, t: number) => {

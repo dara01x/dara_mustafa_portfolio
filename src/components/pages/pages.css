@@ -928,6 +928,129 @@ html body {
   padding-block: 60px;
 }
 
+/* every project by its name: with a mouse in two columns, with the picture of one of them beside it; without a mouse
+   each has a small picture */
+.pp-ride + .pp-title {
+  padding-top: clamp(56px, 10svh, 110px);
+}
+.pp-all {
+  padding: clamp(34px, 6svh, 64px) var(--edge) 0;
+}
+.pp-groups section {
+  break-inside: avoid;
+  padding-bottom: 40px;
+}
+.pp-groups h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.pp-groups h3::before {
+  content: "";
+  width: 26px;
+  height: 8px;
+  background: var(--orange);
+  transform: skewX(-28deg);
+}
+.pp-groups a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 76px;
+}
+.pp-groups img {
+  flex: none;
+  width: 104px;
+  height: 62px;
+  border: 3px solid var(--ink);
+  border-radius: 9px;
+  background: var(--ink);
+  object-fit: cover;
+  object-position: left top;
+}
+.pp-groups a b {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.pp-groups a span span {
+  display: block;
+  color: var(--quiet);
+  font-size: 16px;
+  line-height: 1.35;
+}
+@media (min-width: 621px) {
+  .pp-groups {
+    columns: 2;
+    column-gap: clamp(28px, 4vw, 60px);
+  }
+}
+.is-mouse {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: clamp(28px, 3.4vw, 64px);
+  padding-right: calc(var(--edge) * 0.5); /* the paint may leave the column */
+}
+.is-mouse .pp-groups {
+  column-gap: 8px;
+}
+.is-mouse .pp-groups h3 {
+  padding-left: 16px;
+  font-size: clamp(18px, 1.8vw, 22px);
+  white-space: nowrap;
+}
+.is-mouse .pp-groups a {
+  position: relative;
+  isolation: isolate;
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.is-mouse .pp-groups a::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px 6px;
+  background: var(--orange);
+  opacity: 0;
+  transform: skewX(-14deg);
+}
+.is-mouse .pp-groups .is-on::before {
+  opacity: 1;
+}
+.is-mouse .pp-groups a span span {
+  display: none;
+}
+.pp-peek {
+  position: sticky;
+  top: max(92px, calc(50vh - 16vw)); /* the helmet button is above */
+  align-self: start;
+}
+.pp-peek p {
+  max-width: 30em;
+  min-height: 3em;
+  padding: 10px 5% 0 6.8%;
+  text-wrap: balance;
+}
+@media (min-width: 1360px) {
+  .is-mouse {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+  .is-mouse .pp-groups a span span {
+    display: inline;
+    margin-left: 0.35em;
+  }
+  .is-mouse .pp-groups .is-on span span {
+    color: var(--ink);
+  }
+}
+
 /* the paint that covers the window on the way into a project and back; above everything else */
 .pp-wipe {
   position: fixed;
@@ -1184,7 +1307,8 @@ html body {
   align-items: center;
   gap: 0.25em;
   margin: 4px 0 6px;
-  font-size: clamp(34px, 4.6vw, 76px);
+  /* on one line beside the picture, however long the name is */
+  font-size: min(clamp(34px, 4.6vw, 76px), (100vw - 2 * var(--edge) - 40px) * 0.52 / (var(--n) * 0.54 + 1));
   font-weight: 760;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -1290,7 +1414,7 @@ html body {
     padding-bottom: 28px;
   }
   .pp-next b {
-    font-size: 36px;
+    font-size: min(36px, (100vw - 2 * var(--edge)) / (var(--n) * 0.54 + 1));
   }
   .pp-next img {
     width: 88%;

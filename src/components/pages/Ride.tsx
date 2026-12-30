@@ -2,10 +2,10 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { Cursor } from "./Cursor";
 import { ProjectLink, ProjectLinks, type Open } from "./ProjectLink";
 import { whole } from "./content";
-import { works } from "./works";
+import { featured } from "./works";
 
 /**
- * The projects on a road of paint: they drive past while the page scrolls, and a cursor paints the road.
+ * The featured projects on a road of paint: they drive past while the page scrolls, and a cursor paints the road.
  * The code that moves them loads after the page itself; if it cannot, they stand below each other.
  */
 export const Ride = ({ name, onOpen }: Open & { name: string }) => {
@@ -27,10 +27,10 @@ export const Ride = ({ name, onOpen }: Open & { name: string }) => {
     };
   }, []);
   return (
-    <div className="pp-ride" ref={box} style={{ "--n": works.length } as CSSProperties}>
+    <div className="pp-ride" ref={box} style={{ "--n": featured.length } as CSSProperties}>
       <div className="pp-stage">
         <ol>
-          {works.map((work) => (
+          {featured.map((work) => (
             <li key={work.slug}>
               <ProjectLink slug={work.slug} onOpen={onOpen} className="pp-board" tabIndex={-1} aria-hidden="true">
                 <img src={work.shots[0]} alt="" loading="lazy" decoding="async" draggable={false} className={work.left ? "is-left" : ""} />
