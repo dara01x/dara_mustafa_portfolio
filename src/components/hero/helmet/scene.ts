@@ -508,6 +508,7 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
   // ---------------------------------------------------------------- go
   layout();
   const resize = new ResizeObserver(() => {
+    if (!root.clientWidth) return; // already taken off the page
     layout();
     if (calm) settle();
     else tick(0);

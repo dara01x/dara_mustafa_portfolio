@@ -37,7 +37,6 @@ export interface Show {
   long: (i: number) => number;
   /** The dial compared with the space it gets. */
   size?: number;
-  eyes?: boolean;
 }
 
 export interface Player {
@@ -243,9 +242,7 @@ const draw = (view: View, dt: number, calm: boolean) => {
   frame.shift[1] = fit.y - lift;
   frame.look[0] = lookX * 1.6;
   frame.look[1] = lookY * 1.4;
-  const blink = (time % 4.7) / 0.2;
-  frame.eyes[0] = show.eyes ? 1 : 0;
-  frame.eyes[1] = blink < 1 && !calm ? 1 - 0.92 * Math.sin(blink * Math.PI) ** 2 : 1;
+  frame.eyes[0] = 0;
   frame.time = time;
   const [picture, sharp] = shoot(frame, side, density, show.pieces.neck ? [side / 2 + r * 0.56, side / 2 + r * 0.94] : undefined);
   const part = Math.min(side, r * 2 * REACH * Math.max(1, show.fit));

@@ -1,15 +1,16 @@
 import { useLayoutEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { ProjectPage } from "@/components/pages/Pages";
+import { ProjectPage } from "@/components/pages/ProjectPage";
+import { paintOver } from "@/components/pages/wipe";
+import { works } from "@/components/pages/works";
 import { SEO } from "@/components/SEO";
-import { projectsData } from "@/data/projects";
 
 export const ProjectDetail = () => {
   const { slug = "" } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const project = projectsData.find((p) => p.slug === slug);
-  const goHome = (to: string) => navigate("/", { state: { to } });
+  const project = works.find((work) => work.slug === slug);
+  const goHome = (to: string) => paintOver(() => navigate("/", { state: { to } }));
 
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -19,7 +20,7 @@ export const ProjectDetail = () => {
     return (
       <main className="pp pp-project">
         <header>
-          <button type="button" onClick={() => goHome("projects")} className="pp-link">
+          <button type="button" onClick={() => goHome("projects")}>
             <ArrowLeft aria-hidden="true" /> All projects
           </button>
         </header>
@@ -35,7 +36,7 @@ export const ProjectDetail = () => {
         description={project.description}
         keywords={`${project.technologies.join(", ")}, portfolio project`}
       />
-      <ProjectPage slug={slug} onOpen={(next) => navigate(`/project/${next}`)} onClose={goHome} />
+      <ProjectPage key={slug} work={project} onOpen={(next) => paintOver(() => navigate(`/project/${next}`))} onClose={goHome} />
     </>
   );
 };

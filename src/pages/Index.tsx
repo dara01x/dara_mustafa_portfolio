@@ -4,6 +4,7 @@ import { HelmetHero } from "@/components/hero/HelmetHero";
 import { HelmetMenu } from "@/components/hero/HelmetMenu";
 import { AboutPage, ClientsPage, ContactPage, ExperiencePage, ProjectsPage, SkillsPage } from "@/components/pages/Pages";
 import { sendMessage } from "@/components/pages/send";
+import { paintOver } from "@/components/pages/wipe";
 import { SEO } from "@/components/SEO";
 import { StructuredData } from "@/components/StructuredData";
 import { PerformanceMonitor } from "@/components/PerformanceMonitor";
@@ -26,8 +27,10 @@ const Index = () => {
   }, []);
 
   const open = (slug: string) => {
-    place = window.scrollY;
-    navigate(`/project/${slug}`);
+    paintOver(() => {
+      place = window.scrollY;
+      navigate(`/project/${slug}`);
+    });
   };
   return (
     <>

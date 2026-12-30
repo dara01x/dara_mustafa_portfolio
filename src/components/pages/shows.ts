@@ -12,15 +12,6 @@ export const faces: Face[] = [
   { middle: ["mask", [0, 0.05, 0.1]], size: 1.5, face: [-0.04, 0.55], pointed: { face: [-0.04, 0.3], talks: true } },
   { middle: ["earL", [0, 0.02, 0]], size: 1.4, face: [0.08, -1.22], gears: 0.03, pointed: { face: [0.08, -1.05], gears: 0.4, open: 0.5 } },
 ];
-/** The eyes: the visor looks at the visitor. */
-export const eyes: Show = {
-  ...watch,
-  face: [0.06, -0.2],
-  fit: 1.24,
-  swing: 0.6,
-  eyes: true,
-  pieces: { visor: { away: [0, 0, 0.5] }, eyes: { away: [0, 0, -0.5] } },
-};
 /** The ears, with their wings. */
 export const ears: Show = {
   ...watch,

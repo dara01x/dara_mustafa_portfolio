@@ -1,6 +1,6 @@
 // The pages below the hero, in the same look: one part of the helmet for each of them.
-import { Fragment, useEffect, useRef, useState, type AnchorHTMLAttributes, type MouseEvent } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Boxes, Brain, Download, Eye, Webhook, Workflow } from "lucide-react";
+import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react";
+import { ArrowUpRight, Boxes, Brain, Download, Eye, Webhook, Workflow } from "lucide-react";
 import type { IconType } from "react-icons";
 import {
   SiAdobeillustrator, SiAdobephotoshop, SiCanva, SiCplusplus, SiCss3, SiDocker, SiExpress, SiFigma, SiFirebase, SiGit,
@@ -8,21 +8,19 @@ import {
   SiPostman, SiPython, SiPytorch, SiReact, SiScikitlearn, SiSupabase, SiTailwindcss, SiTypescript, SiVite,
 } from "react-icons/si";
 import resumePdf from "@/assets/Dara_Mustafa_Resume.pdf";
-import { projectsData, type Project } from "@/data/projects";
 import { Letters } from "../hero/Letters";
 import { createLettering } from "../hero/helmet/lettering";
 import { goToSection } from "../hero/links";
 import { Panels } from "./Panels";
 import { PartView } from "./PartView";
+import type { Open } from "./ProjectLink";
 import { RaceLine } from "./RaceLine";
-import { about, clients, contact, roles } from "./content";
+import { Ride } from "./Ride";
+import { about, clients, contact, roles, whole } from "./content";
 import { pic } from "./pic";
 import * as shows from "./shows";
 import type { Player } from "./stage";
 import "./pages.css";
-
-/** Keeps words like "X-ray" on one line. */
-const whole = (text: string) => text.replace(/-(?=\w)/g, "-\u2060");
 
 const Title = ({ strong, light, children }: { strong: string; light: string; children?: string }) => (
   <div className="pp-title">
@@ -132,146 +130,14 @@ const Words = ({ list }: { list: string[] }) => (
   </ul>
 );
 
-/** A picture behind glass, like the visor: a reflection runs over it when it is pointed at. */
-const Shot = ({ src, alt }: { src: string; alt: string }) => (
-  <span className="pp-shot">
-    <img {...pic(src)} alt={alt} loading="lazy" decoding="async" />
-  </span>
-);
-
-interface Open {
-  /** Shows the page of a project. */
-  onOpen: (slug: string) => void;
-}
-/** Has a real address, so it also opens in a new tab. */
-const ProjectLink = ({ slug, onOpen, ...rest }: Open & { slug: string } & AnchorHTMLAttributes<HTMLAnchorElement>) => (
-  <a
-    {...rest}
-    href={`#/project/${slug}`}
-    onClick={(e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
-      onOpen(slug);
-    }}
-  />
-);
-
-const ProjectLinks = ({ project }: { project: Project }) => (
-  <>
-    {project.demo && (
-      <a href={project.demo} target="_blank" rel="noopener noreferrer" className="pp-link">
-        Live demo <ArrowUpRight aria-hidden="true" />
-      </a>
-    )}
-    {project.github && (
-      <a href={project.github} target="_blank" rel="noopener noreferrer" className="pp-link">
-        View code <ArrowUpRight aria-hidden="true" />
-      </a>
-    )}
-  </>
-);
-
 export const ProjectsPage = ({ onOpen }: Open) => (
   <section id="projects" className="pp pp-projects">
-    <PartView show={shows.eyes}>
-      <div className="pp-dial" data-dial />
-    </PartView>
     <Title strong="Featured" light="projects">
       A showcase of my latest work in full-stack development, AI integration, and modern web applications
     </Title>
-    <div className="pp-works">
-      {projectsData.map((project) => (
-        <article key={project.slug}>
-          <ProjectLink slug={project.slug} onOpen={onOpen} aria-label={`${project.title}, view details`}>
-            <Shot src={project.image} alt="" />
-          </ProjectLink>
-          <div>
-            <p className="pp-kind">
-              {project.type} <span>{project.status}</span>
-            </p>
-            <h3>{whole(project.title)}</h3>
-            <p>{whole(project.description)}</p>
-            <Words list={project.technologies.slice(0, 5)} />
-            <p className="pp-links">
-              <ProjectLink slug={project.slug} onOpen={onOpen} className="pp-link">
-                View details <ArrowRight aria-hidden="true" />
-              </ProjectLink>
-              <ProjectLinks project={project} />
-            </p>
-          </div>
-        </article>
-      ))}
-    </div>
+    <Ride name="Dara" onOpen={onOpen} />
   </section>
 );
-
-/** The page of one project. */
-export const ProjectPage = ({ slug, onOpen, onClose }: Open & { slug: string; onClose: (to: string) => void }) => {
-  const at = projectsData.findIndex((p) => p.slug === slug);
-  const project = projectsData[at];
-  const others = [projectsData[at - 1], projectsData[at + 1]];
-  return (
-    <main className="pp pp-project">
-      <header>
-        <button type="button" onClick={() => onClose("projects")} className="pp-link">
-          <ArrowLeft aria-hidden="true" /> All projects
-        </button>
-        <button type="button" onClick={() => onClose("contact")} className="pp-link">
-          Let’s talk <ArrowUpRight aria-hidden="true" />
-        </button>
-      </header>
-      <div className="pp-title">
-        <p className="pp-kind">
-          {project.type} <span>{project.status}</span>
-        </p>
-        <h1>{whole(project.title)}</h1>
-        <p>{whole(project.description)}</p>
-        <p className="pp-links">
-          <ProjectLinks project={project} />
-        </p>
-      </div>
-      <Shot src={project.image} alt={project.title} />
-      <div className="pp-story">
-        <div>
-          <h2>About this project</h2>
-          <p>{whole(project.longDescription)}</p>
-        </div>
-        <div>
-          <h2>Technologies used</h2>
-          <Words list={project.technologies} />
-        </div>
-      </div>
-      <h2>Key features</h2>
-      <ul className="pp-features">
-        {project.features.map((text) => (
-          <li key={text}>{whole(text)}</li>
-        ))}
-      </ul>
-      {!!project.screenshots && project.screenshots.length > 1 && (
-        <>
-          <h2>Screenshots</h2>
-          <div className="pp-shots">
-            {project.screenshots.map((src, i) => (
-              <Shot key={src} src={src} alt={`${project.title}, screenshot ${i + 1}`} />
-            ))}
-          </div>
-        </>
-      )}
-      <nav className="pp-others" aria-label="Other projects">
-        {others.map((other, i) =>
-          other ? (
-            <ProjectLink key={other.slug} slug={other.slug} onOpen={onOpen}>
-              <small>{i ? "Next project" : "Previous project"}</small>
-              {whole(other.title)}
-            </ProjectLink>
-          ) : (
-            <span key={i} />
-          ),
-        )}
-      </nav>
-    </main>
-  );
-};
 
 export const ClientsPage = () => (
   <section id="clients" className="pp pp-clients is-dark">

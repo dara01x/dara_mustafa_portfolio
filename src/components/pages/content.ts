@@ -1,4 +1,7 @@
 // The words and facts on the pages below the hero.
+/** Keeps words like "X-ray" on one line. */
+export const whole = (text: string) => text.replace(/-(?=\w)/g, "-\u2060");
+
 export const about = {
   bio: "Software developer with 6+ years of experience building production-grade web applications and AI-powered systems.",
   more: "I combine deep full-stack expertise, from React frontends to deep learning pipelines, with hands-on team leadership and a passion for teaching AI to the next generation.",
