@@ -32,10 +32,19 @@ jobs:
     - name: Install dependencies
       run: npm install
 
+    # The contact form sends with EmailJS. Its keys are repository secrets:
+    # Settings > Secrets and variables > Actions.
     - name: Build
-      run: npm run build
+      run: |
+        for key in VITE_EMAILJS_SERVICE_ID VITE_EMAILJS_TEMPLATE_ID VITE_EMAILJS_PUBLIC_KEY; do
+          [ -n "${!key}" ] || echo "::warning title=The contact form cannot send::The secret $key is missing."
+        done
+        npm run build
       env:
         NODE_ENV: production
+        VITE_EMAILJS_SERVICE_ID: ${{ secrets.VITE_EMAILJS_SERVICE_ID }}
+        VITE_EMAILJS_TEMPLATE_ID: ${{ secrets.VITE_EMAILJS_TEMPLATE_ID }}
+        VITE_EMAILJS_PUBLIC_KEY: ${{ secrets.VITE_EMAILJS_PUBLIC_KEY }}
 
     - name: Setup Pages
       uses: actions/configure-pages@v4
