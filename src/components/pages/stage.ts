@@ -168,7 +168,6 @@ const draw = (view: View, dt: number, calm: boolean) => {
   const p = view.pass.step(dt);
   const reach = Math.max(window.innerWidth, 900) * 0.55;
   view.lookX.target = cursor ? Math.sin(clamp((cursor.x - box.left - x) / reach, -1, 1) * 1.57) : drift(time * 0.9, x) * 0.5;
-  if (view.box.classList.contains("is-mirrored")) view.lookX.target *= -1;
   view.lookY.target = cursor ? Math.sin(clamp((cursor.y - box.top - y) / reach, -1, 1) * 1.57) : drift(time * 0.8, y) * 0.35;
   const lookX = view.lookX.step(dt);
   const lookY = view.lookY.step(dt);

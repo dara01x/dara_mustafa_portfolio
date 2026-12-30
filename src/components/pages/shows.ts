@@ -12,17 +12,6 @@ export const faces: Face[] = [
   { middle: ["mask", [0, 0.05, 0.1]], size: 1.5, face: [-0.04, 0.55], pointed: { face: [-0.04, 0.3], talks: true } },
   { middle: ["earL", [0, 0.02, 0]], size: 1.4, face: [0.08, -1.22], gears: 0.03, pointed: { face: [0.08, -1.05], gears: 0.4, open: 0.5 } },
 ];
-/** The ears, with their wings. */
-export const ears: Show = {
-  ...watch,
-  face: [0.1, -1.1],
-  fit: 0.84,
-  pieces: {
-    earL: { at: [0.34, 0, 0], away: [0.5, 0, 0], roll: 0.5 },
-    earinL: { away: [-0.3, 0, 0], roll: -0.5 },
-    sideL: { at: [0.16, -0.02, -0.02], away: [0.2, 0.5, -0.2] },
-  },
-};
 /** The gears. */
 export const gears: Show = {
   ...watch,

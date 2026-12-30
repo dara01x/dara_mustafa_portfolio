@@ -3,7 +3,6 @@ import type { Player, Show } from "./stage";
 
 interface PartViewProps {
   show: Show;
-  className?: string;
   /** Gets the controls. */
   player?: MutableRefObject<Pick<Player, "talk"> | null>;
   children?: ReactNode;
@@ -13,7 +12,7 @@ interface PartViewProps {
  * A part of the helmet in its dial.
  * The drawing code loads after the page itself, so it never holds up the text.
  */
-export const PartView = ({ show, className = "", player, children }: PartViewProps) => {
+export const PartView = ({ show, player, children }: PartViewProps) => {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -32,7 +31,7 @@ export const PartView = ({ show, className = "", player, children }: PartViewPro
     };
   }, [show, player]);
   return (
-    <div className={`pp-part ${className}`} ref={box}>
+    <div className="pp-part" ref={box}>
       <canvas ref={canvas} aria-hidden="true" />
       {children}
     </div>

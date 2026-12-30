@@ -16,8 +16,8 @@ import { PartView } from "./PartView";
 import type { Open } from "./ProjectLink";
 import { RaceLine } from "./RaceLine";
 import { Ride } from "./Ride";
-import { about, clients, contact, roles, whole } from "./content";
-import { pic } from "./pic";
+import { Wall } from "./Wall";
+import { about, contact, roles, whole } from "./content";
 import * as shows from "./shows";
 import type { Player } from "./stage";
 import "./pages.css";
@@ -140,24 +140,12 @@ export const ProjectsPage = ({ onOpen }: Open) => (
 );
 
 export const ClientsPage = () => (
-  <section id="clients" className="pp pp-clients is-dark">
-    <div className="pp-ears">
-      <PartView show={shows.ears} />
-      <PartView show={shows.ears} className="is-mirrored" />
-      <Title strong="Clients" light="& partners">
-        I've had the privilege of working with diverse companies across various industries, delivering innovative solutions that drive
-        business growth and digital transformation.
-      </Title>
-    </div>
-    <ul className="pp-logos">
-      {clients.map(({ name, field, logo }) => (
-        <li key={name}>
-          <img {...pic(`/clients_logos/${logo}`)} alt="" loading="lazy" decoding="async" />
-          <b>{name}</b>
-          {field}
-        </li>
-      ))}
-    </ul>
+  <section id="clients" className="pp pp-clients">
+    <Title strong="Clients" light="& partners">
+      I've had the privilege of working with diverse companies across various industries, delivering innovative solutions that drive
+      business growth and digital transformation.
+    </Title>
+    <Wall />
   </section>
 );
 

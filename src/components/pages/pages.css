@@ -31,15 +31,6 @@ html body {
 .pp * {
   min-width: 0;
 }
-.pp.is-dark {
-  color-scheme: dark;
-  --ground: #100e0d;
-  --text: #fcf8f5;
-  --quiet: #aaa39c;
-  --rule: rgb(252 248 245 / 0.17);
-  --hair: #6d6864;
-  --shade: 0;
-}
 .pp svg {
   display: inline-block;
   flex: none;
@@ -767,7 +758,7 @@ html body {
 }
 
 /* ------------------------------------------------------------------ projects */
-/* The box is as long as the ride. Its stage stays in the window while ride.ts moves the projects sideways past it.
+/* The box is as long as the ride. Its stage stays in the window while drive.ts moves the projects sideways past it.
    Phones and tablets: the texts stand below the picture; low windows: beside it; wide windows: below it in columns. */
 .pp-projects {
   padding: 88px 0 40px; /* below the helmet button, which would cover the end of the title */
@@ -1383,82 +1374,114 @@ html body {
 }
 
 /* ------------------------------------------------------------------ clients */
-.pp-ears {
+.pp-clients {
+  padding-top: 88px; /* below the helmet button, which would cover the end of the title */
+}
+.pp-clients .pp-title {
+  max-width: none;
+  font-size: min(10.2vw, 58px);
+}
+.pp-clients .pp-title h2 {
+  white-space: nowrap;
+}
+.pp-wall {
+  --space: 138px; /* the width there is for a logo */
   position: relative;
+  margin-top: 36px;
 }
-.pp-ears .pp-part {
-  height: clamp(300px, 50vh, 460px);
+/* it paints from one edge of the page to the other */
+.pp-wall canvas {
+  position: absolute;
+  left: calc(var(--edge) * -1);
+  top: 0;
+  width: calc(100% + var(--edge) * 2);
+  height: 100%;
+  pointer-events: none;
 }
-.pp-ears .is-mirrored {
+.pp-wall.is-done canvas {
   display: none;
 }
-.pp-ears .is-mirrored canvas {
-  transform: scaleX(-1);
-}
-.pp-logos {
+.pp-wall ul {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  margin-top: clamp(48px, 6vw, 96px);
-  border-top: 1px solid var(--rule);
+  grid-template-columns: 1fr 1fr;
+  gap: 26px 10px;
 }
-.pp-logos li {
-  padding: clamp(24px, 3vw, 44px) 12px clamp(22px, 2.4vw, 34px);
-  border-bottom: 1px solid var(--rule);
+.pp-wall li {
+  position: relative; /* above the paint */
   color: var(--quiet);
   font-size: 16px;
   line-height: 1.35;
   text-align: center;
 }
-.pp-logos img {
-  width: min(74%, 170px);
-  height: clamp(72px, 7.4vw, 108px);
-  margin: 0 auto clamp(18px, 2vw, 28px);
-  object-fit: contain;
-  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+.pp-wall li > div {
+  display: grid;
+  place-items: center;
+  height: calc(var(--space) * 0.68);
+  margin-bottom: 12px;
+  color: var(--text);
 }
-.pp-logos li:hover img {
-  transform: scale(1.07);
+.pp-wall div > :is(svg, img) {
+  width: calc(var(--space) * var(--wide));
+  height: auto;
+  fill: currentColor;
 }
-.pp-logos b {
+.pp-wall b {
   display: block;
   color: var(--text);
-  font-weight: 650;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
-@media (max-width: 860px) {
-  .pp-logos {
+/* the stroke leaves them behind */
+.pp-wall:not(.is-done) li:not(.is-in) {
+  opacity: 0;
+}
+.pp-wall .is-wet > div {
+  color: #fff;
+}
+/* the one that is pointed at, on phones the one in the middle, turns orange; nothing moves */
+.pp-wall li > div,
+.pp-wall b {
+  transition: color 0.13s;
+}
+.pp-wall .is-on:not(.is-wet) > div {
+  color: var(--orange);
+}
+.pp-wall .is-on b {
+  color: #c74600;
+}
+@media (hover: hover) {
+  .pp-wall li:not(.is-wet):hover > div {
+    color: var(--orange);
+  }
+  .pp-wall li:hover b {
+    color: #c74600;
+  }
+}
+@media (min-width: 561px) {
+  .pp-wall ul {
     grid-template-columns: repeat(3, 1fr);
+    gap: 40px 20px;
   }
 }
-@media (max-width: 560px) {
-  .pp-logos {
-    grid-template-columns: 1fr 1fr;
+@media (min-width: 861px) {
+  .pp-clients {
+    padding-top: clamp(48px, 7vw, 110px);
   }
-}
-/* wide: an ear on each side of the words */
-@media (min-width: 1000px) {
-  .pp-ears {
-    display: grid;
-    align-items: center;
-    min-height: min(70vh, 40vw);
+  .pp-clients .pp-title {
+    font-size: clamp(38px, 4.8vw, 80px);
   }
-  .pp-ears .pp-part {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(var(--edge) * -1 - 5vw);
-    width: 34vw;
-    height: auto;
+  .pp-wall {
+    --space: clamp(136px, 15vw, 216px);
+    margin-top: clamp(40px, 7vh, 72px);
   }
-  .pp-ears .is-mirrored {
-    left: auto;
-    right: calc(var(--edge) * -1 - 5vw);
-    display: block;
+  .pp-wall ul {
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(30px, 5vh, 52px) clamp(14px, 2vw, 36px);
   }
-  .pp-ears .pp-title {
-    position: relative;
-    max-width: 34vw;
-    font-size: clamp(42px, 5vw, 88px);
+  .pp-wall li {
+    font-size: clamp(16px, 1.2vw, 18px);
   }
 }
 

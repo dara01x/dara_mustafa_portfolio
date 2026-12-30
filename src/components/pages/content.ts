@@ -123,19 +123,36 @@ export const roles: Role[] = [
   },
 ];
 
-export const clients = [
-  { name: "Algorithmics International Coding School", field: "Education", logo: "Algorithmics International Coding School.png" },
-  { name: "Saziware Company", field: "Software company", logo: "Saziware Company.png" },
-  { name: "Ozkanlar Baskul Company", field: "Industrial", logo: "Ozkanlar Baskul Company.png" },
-  { name: "Environment Eagle Company", field: "Environmental", logo: "Environment Eagle Company.png" },
-  { name: "Civic Company", field: "Civil services", logo: "Civic Company.png" },
-  { name: "Shar Real Estate", field: "Real estate", logo: "Shar Real State.png" },
-  { name: "Ministry of Peshmerga Affairs", field: "Government", logo: "Fixed_Emblem_of_the_Ministry_of_Peshmerga_Affairs.png" },
-  { name: "Jehan Company", field: "Advertisement", logo: "Jehan logo white copy.png" },
-  { name: "P2P Express", field: "Online shopping app", logo: "P2P express.png" },
-  { name: "Pexira Company", field: "Fitness app", logo: "Pexira.png" },
-  { name: "Huj Company", field: "Beauty online shop", logo: "Huj Company.png" },
-  { name: "Business Lounge Cafe", field: "Coffee shop", logo: "Bussnise Lounge Cafe.png" },
+interface Client {
+  name: string;
+  field: string;
+  /** Its shape in assets/clients.svg, which can take any colour. */
+  logo?: string;
+  /** Or a picture in its own colours. */
+  picture?: string;
+  size: [number, number];
+  /** Its width compared with the space for a logo, so that all of them look equally large. */
+  wide: number;
+}
+export const clients: Client[] = [
+  { name: "Algorithmics International Coding School", field: "Education", logo: "algorithmics", size: [1000, 362], wide: 0.86 },
+  { name: "Saziware Company", field: "Software company", logo: "saziware", size: [1000, 116], wide: 0.94 },
+  { name: "Ozkanlar Baskul Company", field: "Industrial", logo: "ozkanlar", size: [1000, 393], wide: 0.84 },
+  { name: "Environment Eagle Company", field: "Environmental", logo: "eagle", size: [1000, 449], wide: 0.82 },
+  { name: "Civic Company", field: "Civil services", logo: "civic", size: [1000, 253], wide: 0.88 },
+  { name: "Shar Real Estate", field: "Real estate", logo: "shar", size: [1000, 1566], wide: 0.34 },
+  {
+    name: "Ministry of Peshmerga Affairs",
+    field: "Government",
+    picture: "/small/logo-fixed-emblem-of-the-ministry-of-peshmerga-affairs.webp",
+    size: [182, 204],
+    wide: 0.46,
+  },
+  { name: "Jehan Company", field: "Advertisement", logo: "jehan", size: [1000, 839], wide: 0.56 },
+  { name: "P2P Express", field: "Online shopping app", logo: "p2p", size: [1000, 878], wide: 0.5 },
+  { name: "Pexira Company", field: "Fitness app", logo: "pexira", size: [1000, 1369], wide: 0.37 },
+  { name: "Huj Company", field: "Beauty online shop", logo: "huj", size: [1000, 406], wide: 0.94 },
+  { name: "Business Lounge Cafe", field: "Coffee shop", logo: "lounge", size: [1000, 1170], wide: 0.42 },
 ];
 
 export const contact = {
