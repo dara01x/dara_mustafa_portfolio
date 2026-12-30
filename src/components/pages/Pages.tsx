@@ -1,21 +1,23 @@
-// The pages below the hero, in the same look: one part of the helmet for each of them.
-import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
-import { ArrowUpRight, Download } from "lucide-react";
+// The pages below the hero, in the same look.
+import { Fragment, useEffect, useRef } from "react";
+import { Download, Mail, MapPin, Phone } from "lucide-react";
+import { FaLinkedinIn } from "react-icons/fa6";
+import { SiGithub } from "react-icons/si";
 import resumePdf from "@/assets/Dara_Mustafa_Resume.pdf";
 import { Letters } from "../hero/Letters";
 import { createLettering } from "../hero/helmet/lettering";
 import { goToSection } from "../hero/links";
 import { Keyboard } from "./Keyboard";
 import { Panels } from "./Panels";
-import { PartView } from "./PartView";
+import { Postcard } from "./Postcard";
 import type { Open } from "./ProjectLink";
 import { RaceLine } from "./RaceLine";
 import { Ride } from "./Ride";
 import { Wall } from "./Wall";
 import { Wheel } from "./Wheel";
 import { about, contact, roles, whole } from "./content";
-import * as shows from "./shows";
-import type { Player } from "./stage";
+import { useMedia } from "./media";
+import { faces } from "./shows";
 import "./pages.css";
 
 const Title = ({ strong, light, children }: { strong: string; light: string; children?: string }) => (
@@ -48,7 +50,7 @@ const RacingTitle = ({ strong, light }: { strong: string; light: string }) => {
 export const AboutPage = () => (
   <section id="about" className="pp pp-about">
     <RacingTitle strong="About" light="me" />
-    <Panels faces={shows.faces}>
+    <Panels faces={faces}>
       {about.facts.map(({ value, name, more }) => (
         <dl key={name}>
           <dt>{name}</dt>
@@ -145,14 +147,9 @@ export const ClientsPage = () => (
   </section>
 );
 
-const large = window.matchMedia("(min-width: 1000px)");
-const watchLarge = (change: () => void) => {
-  large.addEventListener("change", change);
-  return () => large.removeEventListener("change", change);
-};
 /** A keyboard where there is room for its keys, and a wheel that turns while scrolling on phones and small tablets. */
 export const SkillsPage = () => {
-  const isLarge = useSyncExternalStore(watchLarge, () => large.matches);
+  const isLarge = useMedia("(min-width: 1000px)");
   return (
     <section id="skills" className="pp pp-skills">
       <Title strong="Technical" light="skills">
@@ -163,95 +160,40 @@ export const SkillsPage = () => {
   );
 };
 
-export const ContactPage = ({ onSend }: { onSend: (form: FormData) => Promise<void> }) => {
-  const player = useRef<Pick<Player, "talk"> | null>(null);
-  const [state, setState] = useState<"" | "sending" | "sent" | "failed">("");
-  const send = async (e: MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget.form!;
-    if (state === "sending" || !form.reportValidity()) return;
-    setState("sending");
-    try {
-      await onSend(new FormData(form));
-      form.reset();
-      setState("sent");
-    } catch (error) {
-      console.error("The message was not sent.", error);
-      setState("failed");
-    }
-  };
-  return (
-    <section id="contact" className="pp pp-contact">
-      <PartView show={shows.voice} player={player}>
-        <div className="pp-dial" data-dial />
-      </PartView>
-      <Title strong="Get" light="in touch">
-        Ready to discuss your next project or just want to say hello? I'd love to hear from you.
-      </Title>
-      <div className="pp-talk">
-        <div>
-          <p>
-            I'm always interested in new opportunities, freelance projects, or just connecting with fellow developers. Whether you have a
-            project in mind or want to discuss the latest in web development, feel free to reach out.
-          </p>
-          <dl>
-            <div>
-              <dt>Email</dt>
-              <dd>
-                <a href={`mailto:${contact.email}`}>{contact.email}</a>
-              </dd>
-            </div>
-            <div>
-              <dt>Phone</dt>
-              <dd>
-                <a href={`tel:${contact.phone.replace(/ /g, "")}`}>{contact.phone}</a>
-              </dd>
-            </div>
-            <div>
-              <dt>Location</dt>
-              <dd>{contact.place}</dd>
-            </div>
-          </dl>
-          <p className="pp-links">
-            <a href={contact.github} target="_blank" rel="noopener noreferrer" className="pp-link">
-              GitHub <ArrowUpRight aria-hidden="true" />
+const ways = [
+  { name: contact.email, href: `mailto:${contact.email}`, Icon: Mail },
+  { name: contact.phone, href: `tel:${contact.phone.replace(/ /g, "")}`, Icon: Phone },
+  { name: contact.place, Icon: MapPin },
+  { name: "GitHub", href: contact.github, Icon: SiGithub },
+  { name: "LinkedIn", href: contact.linkedin, Icon: FaLinkedinIn },
+  { name: "Résumé", href: resumePdf, file: "Dara_Mustafa_Resume.pdf", Icon: Download },
+];
+export const ContactPage = ({ onSend }: { onSend: (form: FormData) => Promise<void> }) => (
+  <section id="contact" className="pp pp-contact">
+    <Title strong="Get" light="in touch">
+      Ready to discuss your next project or just want to say hello? I'd love to hear from you.
+    </Title>
+    <Postcard onSend={onSend} />
+    <ul className="pp-ways">
+      {ways.map(({ name, href, file, Icon }) => (
+        <li key={name}>
+          {href ? (
+            <a href={href} download={file} {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}>
+              <Icon aria-hidden="true" /> {name}
             </a>
-            <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className="pp-link">
-              LinkedIn <ArrowUpRight aria-hidden="true" />
-            </a>
-            <a href={resumePdf} download="Dara_Mustafa_Resume.pdf" className="pp-link">
-              Résumé <Download aria-hidden="true" />
-            </a>
-          </p>
-        </div>
-        <form onInput={() => player.current?.talk()}>
-          <label htmlFor="pp-name">Name</label>
-          <input id="pp-name" name="name" autoComplete="name" placeholder="Your full name" required />
-          <label htmlFor="pp-email">Email</label>
-          <input id="pp-email" name="email" type="email" autoComplete="email" placeholder="your.email@example.com" required />
-          <label htmlFor="pp-subject">Subject (optional)</label>
-          <input id="pp-subject" name="subject" placeholder="What's this about?" />
-          <label htmlFor="pp-message">Message</label>
-          <textarea id="pp-message" name="message" rows={4} placeholder="Tell me about your project or just say hello" required />
-          <button type="submit" onClick={send} aria-disabled={state === "sending"}>
-            {state === "sending" ? "Sending…" : "Send message"} <ArrowUpRight aria-hidden="true" />
-          </button>
-          <p role="status">
-            {state === "sent" && "Thank you for your message. I'll get back to you soon."}
-            {state === "failed" && (
-              <>
-                Your message could not be sent. Please try again or write to <a href={`mailto:${contact.email}`}>{contact.email}</a>.
-              </>
-            )}
-          </p>
-        </form>
-      </div>
-      <footer>
-        <span>© 2026 Dara Mustafa Saleem</span>
-        <button type="button" className="pp-link" onClick={() => goToSection("hero")}>
-          Back to the top
-        </button>
-      </footer>
-    </section>
-  );
-};
+          ) : (
+            <span>
+              <Icon aria-hidden="true" /> {name}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+    <footer>
+      <span>© 2026 Dara Mustafa Saleem</span>
+      <button type="button" onClick={() => goToSection("hero")}>
+        Back to the top
+      </button>
+    </footer>
+  </section>
+);

@@ -14,12 +14,6 @@ html body {
   --ground: var(--paper);
   --text: var(--ink);
   --quiet: #5f5a56;
-  --rule: rgb(11 10 10 / 0.16);
-  /* the drawing of the part */
-  --tick: #f4561d;
-  --hand: var(--orange);
-  --hair: #8f8d8b;
-  --shade: 0.42;
   position: relative;
   padding: clamp(48px, 7vw, 110px) var(--edge) clamp(72px, 10vw, 160px);
   background: var(--ground);
@@ -73,55 +67,6 @@ html body {
   text-wrap: balance;
 }
 
-/* a part of the helmet */
-.pp-part {
-  position: relative;
-}
-.pp-part > canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.pp-dial {
-  width: 100%;
-  height: min(clamp(300px, 62vh, 640px), 100vw - var(--margin));
-}
-
-/* underlined, like "Let's talk" in the hero */
-.pp-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  padding: 0.1em 0 0.18em;
-  border-bottom: 2px solid currentColor;
-  font-size: clamp(16px, 1.2vw, 19px);
-  font-weight: 650;
-  line-height: 1.25;
-  white-space: nowrap;
-  transition: border-color 0.25s;
-}
-.pp-link::after {
-  content: "";
-  position: absolute;
-  inset: -9px -8px;
-}
-.pp-link:hover {
-  border-color: var(--orange);
-}
-.pp-link svg {
-  transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-.pp-link:hover svg.lucide-arrow-up-right {
-  transform: translate(2px, -2px);
-}
-.pp-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px 26px;
-}
 .pp :is(a, button, input, textarea):focus-visible {
   outline: 3px solid var(--orange);
   outline-offset: 4px;
@@ -1776,119 +1721,342 @@ html body {
 
 /* ------------------------------------------------------------------ contact */
 .pp-contact {
-  --ground: var(--orange);
-  --quiet: var(--ink);
-  --rule: rgb(11 10 10 / 0.35);
-  --tick: var(--ink);
-  --hand: var(--ink);
-  --hair: var(--ink);
-  --shade: 0.5;
-  padding-bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: 88px; /* below the helmet button, which would cover the end of the title */
+  padding-bottom: 0;
 }
-.pp-contact .pp-title i {
-  color: var(--paper);
+.pp-contact .pp-title {
+  max-width: none;
+  font-size: min(10.6vw, 58px);
 }
-.pp-contact .pp-link:hover {
-  border-color: var(--paper);
+.pp-contact .pp-title h2 {
+  white-space: nowrap;
 }
-.pp-contact :is(a, button, input, textarea):focus-visible {
-  outline-color: var(--ink);
-}
-.pp-talk {
+.pp-mail {
+  position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 56px clamp(32px, 6vw, 110px);
-  margin-top: clamp(48px, 6vw, 96px);
+  justify-items: center;
+  margin-top: 38px;
 }
-.pp-talk dl {
-  margin: 1.8em 0;
+/* the paint reaches from one edge of the page to the other */
+.pp-mail > canvas {
+  position: absolute;
+  left: calc(var(--edge) * -1);
+  top: -30px;
+  width: calc(100% + var(--edge) * 2);
+  height: 440px;
+  pointer-events: none;
 }
-.pp-talk dl > div {
-  padding: 14px 0;
-  border-top: 1px solid var(--rule);
+.pp-card {
+  position: relative;
+  width: calc(100% + 12px);
+  border: 13px solid;
+  border-image: repeating-linear-gradient(-45deg, var(--orange) 0 20px, #fff 20px 40px, var(--ink) 40px 60px, #fff 60px 80px) 13;
+  background: #fffdfb;
+  box-shadow:
+    0 34px 54px -26px rgb(70 40 15 / 0.5),
+    0 2px 8px rgb(70 40 15 / 0.14);
 }
-.pp-talk dd {
-  font-size: clamp(20px, 1.9vw, 30px);
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
-  overflow-wrap: anywhere;
+.pp-field label {
+  display: block;
+  font-size: 15px;
+  font-weight: 640;
+  line-height: 20px;
+  transition: color 0.12s;
 }
-.pp-talk dd a {
-  display: inline-block;
-  margin: -10px 0;
-  padding: 10px 0;
-}
-.pp-talk form {
-  display: grid;
-  align-content: start;
-}
-.pp-talk label {
-  font-weight: 650;
-}
-.pp-talk :is(input, textarea) {
+.pp-card :is(input, textarea) {
+  display: block;
   width: 100%;
-  min-height: 46px;
-  margin-bottom: 24px;
-  padding: 8px 0;
+  padding: 0;
   border: 0;
-  border-bottom: 2px solid var(--ink);
   border-radius: 0;
   background: none;
-  color: var(--ink);
-  font: inherit;
-  resize: vertical;
+  color: inherit;
+  font-size: 18px;
+  font-weight: 540;
+  resize: none;
 }
-.pp-talk ::placeholder {
-  color: rgb(11 10 10 / 0.72);
+.pp .pp-card :is(input, textarea):focus-visible {
+  outline: none; /* the name and the lines of the field turn orange instead */
+}
+.pp-card ::placeholder {
+  color: #756e68;
+  font-weight: 420;
   opacity: 1;
 }
-.pp-talk button {
+.pp-card :is(input, textarea):autofill {
+  -webkit-text-fill-color: var(--ink);
+  box-shadow: 0 0 0 99px #fffdfb inset;
+}
+.pp-field:focus-within label {
+  color: #d94e00;
+}
+@media (hover: hover) {
+  .pp-field:hover label {
+    color: #d94e00;
+  }
+}
+.pp-write {
+  padding: 6px 18px 18px;
+}
+.pp-write .pp-field {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+/* with lines to write on */
+.pp-write textarea {
+  flex: 1 0 auto;
+  margin-top: 4px;
+  background: repeating-linear-gradient(transparent 0 37px, rgb(11 10 10 / 0.2) 37px 38px) local;
+  font-size: 19px;
+  line-height: 38px;
+}
+.pp-write textarea:focus-visible {
+  background-image: repeating-linear-gradient(transparent 0 37px, rgb(255 100 5 / 0.75) 37px 38px);
+}
+.pp-address {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 34px;
+  padding: 18px 18px 14px;
+}
+.pp-address > p {
+  font-size: 16px;
+  line-height: 1.4;
+}
+.pp-address > p span {
+  display: block;
+  font-size: 15px;
+  font-weight: 640;
+  line-height: 20px;
+}
+.pp-address > p b {
+  display: block;
+  font-size: clamp(24px, 2.3vw, 32px);
+  font-weight: 740;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.pp-address .pp-field {
+  display: grid;
+  grid-template-columns: 66px 1fr;
+  align-items: center;
+  border-bottom: 1.5px solid rgb(11 10 10 / 0.3);
+  transition: border-color 0.12s;
+}
+.pp-address .pp-field:focus-within {
+  border-color: var(--orange);
+}
+.pp-address input {
+  height: 46px;
+}
+.pp-stamp {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 98px;
+  padding: 9px;
+  filter: drop-shadow(0 1px 2px rgb(70 40 15 / 0.45));
+}
+/* its paper, with a row of holes at the edges; the picture covers the others */
+.pp-stamp::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  -webkit-mask: radial-gradient(circle at 0 0, transparent 3.4px, #000 4px) 0 0 / 12px 12px round;
+  mask: radial-gradient(circle at 0 0, transparent 3.4px, #000 4px) 0 0 / 12px 12px round;
+}
+.pp-stamp img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pp .pp-mark {
+  position: absolute;
+  top: 46px;
+  right: 4px;
+  width: min(172px, 40vw); /* beside the name, not over it */
+  height: auto;
+  opacity: 0.86;
+  transform: rotate(-9deg);
+  animation: pp-mark 0.16s ease-out;
+}
+@keyframes pp-mark {
+  from {
+    opacity: 0;
+    transform: rotate(-9deg) scale(1.35);
+  }
+}
+.pp-mark g {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+}
+.pp-mark text {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 750;
+  text-anchor: middle;
+}
+.pp-mark .is-ring {
+  letter-spacing: 1.6px;
+  text-anchor: start;
+}
+.pp-mail > button {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  justify-self: start;
+  justify-content: center;
   gap: 0.5em;
-  min-height: 52px;
-  padding: 0 1.5em;
+  min-width: 192px;
+  height: 52px;
+  margin-top: 24px;
   border-radius: 99px;
   background: var(--ink);
   color: var(--paper);
-  font-weight: 650;
-  transition: background 0.25s, color 0.25s;
+  font-size: 17px;
+  font-weight: 660;
+  white-space: nowrap;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
-.pp-talk button:hover {
-  background: var(--paper);
-  color: var(--ink);
+@media (hover: hover) {
+  .pp-mail > button:not([aria-disabled="true"]):hover {
+    background: var(--orange);
+    color: var(--ink);
+  }
 }
-.pp-talk :is(input, textarea):autofill {
-  -webkit-text-fill-color: var(--ink);
-  box-shadow: 0 0 0 99px var(--orange) inset;
+.pp-mail > [role="status"] {
+  position: relative;
+  min-height: 48px;
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 640;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
 }
-.pp-talk [role="status"] {
-  min-height: 3em;
-  margin-top: 16px;
-  font-weight: 650;
-}
-.pp-talk [role="status"] a {
+.pp-mail > [role="status"] a {
   text-decoration: underline;
+}
+.pp-ways {
+  margin: 14px 0 26px;
+}
+.pp-ways :is(a, span) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  min-height: 46px;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 0.12s;
+}
+.pp-ways svg {
+  width: 1.15em;
+  height: 1.15em;
+  color: var(--orange);
 }
 .pp-contact footer {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px 24px;
-  margin-top: clamp(72px, 9vw, 150px);
-  padding-top: 22px;
-  border-top: 2px solid var(--ink);
+  gap: 12px;
+  margin-top: auto;
+  padding: 6px 0 14px;
+  border-top: 1px solid rgb(11 10 10 / 0.14);
+  color: var(--quiet);
+  font-size: clamp(13px, 4vw, 15px);
+  white-space: nowrap;
 }
-@media (max-width: 760px) {
-  .pp-talk {
-    grid-template-columns: 1fr;
+.pp-contact footer button {
+  min-height: 44px;
+  font-weight: 600;
+  transition: color 0.12s;
+}
+@media (hover: hover) {
+  .pp-ways a:hover,
+  .pp-contact footer button:hover {
+    color: #d94e00;
+  }
+}
+/* the message beside the address */
+@media (min-width: 760px) {
+  .pp-mail > canvas {
+    height: calc(100% + 20px);
+  }
+  .pp-card {
+    display: grid;
+    grid-template-columns: 1.08fr 1fr;
+    width: min(1000px, 100% - 40px);
+    min-height: clamp(322px, 43vh, 420px);
+  }
+  .pp-write,
+  .pp-address {
+    padding: clamp(18px, 2vw, 30px);
+  }
+  .pp-write {
+    border-right: 2px solid rgb(11 10 10 / 0.16);
+  }
+  .pp-stamp {
+    top: 18px;
+    right: 18px;
+    width: clamp(94px, 9vw, 122px);
+  }
+  .pp .pp-mark {
+    top: 40px;
+    right: clamp(6px, 1.2vw, 16px);
+    width: clamp(162px, 15vw, 214px);
+  }
+  .pp-mail > button {
+    margin-top: 20px;
+  }
+  .pp-mail > [role="status"] {
+    min-height: 24px;
+    margin-top: 8px;
+  }
+  .pp-ways {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 clamp(18px, 2.3vw, 34px);
+    max-width: 580px; /* two rows of three */
+    margin: clamp(10px, 2.4vh, 34px) auto 10px;
+  }
+  .pp-ways :is(a, span) {
+    font-size: clamp(15px, 1.2vw, 17px);
+  }
+}
+@media (min-width: 1000px) {
+  .pp-contact {
+    padding-top: clamp(40px, 9vh, 96px);
+  }
+  .pp-contact .pp-title {
+    font-size: clamp(38px, 4.8vw, 80px);
+  }
+  .pp-contact .pp-title p,
+  .pp-ways {
+    max-width: none;
+  }
+  .pp-mail {
+    margin-top: clamp(22px, 4.4vh, 60px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .pp *,
   .pp *::after {
     transition: none !important;
+  }
+  .pp .pp-mark {
+    animation: none;
   }
 }

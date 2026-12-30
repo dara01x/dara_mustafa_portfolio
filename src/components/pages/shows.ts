@@ -1,8 +1,5 @@
-// What each page shows of the helmet.
+// What the about page shows of the helmet.
 import type { Face } from "./faces";
-import type { Show } from "./stage";
-
-const watch = { ticks: 144, long: (i: number) => (i % 36 === 0 ? 1 : i % 12 === 0 ? 0.72 : 0) };
 
 /** About: one close-up for each fact. Pointed at, the first turns to the visitor, the second shows its mind, the third
  * talks, and the gears of the fourth turn. */
@@ -12,11 +9,3 @@ export const faces: Face[] = [
   { middle: ["mask", [0, 0.05, 0.1]], size: 1.5, face: [-0.04, 0.55], pointed: { face: [-0.04, 0.3], talks: true } },
   { middle: ["earL", [0, 0.02, 0]], size: 1.4, face: [0.08, -1.22], gears: 0.03, pointed: { face: [0.08, -1.05], gears: 0.4, open: 0.5 } },
 ];
-/** The voice: mouth and jaw, which move when the visitor types. */
-export const voice: Show = {
-  ...watch,
-  face: [0.08, -0.5],
-  fit: 0.94,
-  shift: [0, -0.14],
-  pieces: { jaw: { talk: 0.16, away: [0, -0.4, 0.2] }, mask: { talk: 0.04, away: [0, 0, 0.6] }, neck: {} },
-};
