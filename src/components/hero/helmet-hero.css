@@ -33,16 +33,6 @@
   width: 1.05em;
   height: 1.05em;
   stroke-width: 2.1;
-  transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-.hh a:hover svg.lucide-arrow-up-right {
-  transform: translate(2px, -2px);
-}
-.hh a:hover svg.lucide-arrow-down-right {
-  transform: translate(2px, 2px);
-}
-.hh a:hover :is(svg.lucide-download, svg.lucide-arrow-down) {
-  transform: translateY(2px);
 }
 
 .hh-header {
@@ -223,7 +213,6 @@
 }
 .hh-quiet:hover svg.lucide {
   color: var(--orange);
-  transform: translateY(2px);
 }
 :is(.hh-intro, .hh-buttons) {
   opacity: 0;
@@ -295,14 +284,13 @@
 }
 .hh-link span,
 .hh-link svg.lucide {
-  transition: opacity 0.12s, transform 0.18s;
+  transition: opacity 0.12s;
 }
 .hh-link.is-hot {
   border-color: var(--orange);
 }
 .hh-link.is-hot svg.lucide {
   color: var(--orange);
-  transform: translate(3px, -3px) scale(1.15);
 }
 
 /* the text and buttons; the links in here are placed around the dial */

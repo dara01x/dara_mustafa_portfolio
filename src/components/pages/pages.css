@@ -346,6 +346,7 @@ html body {
   background-position: 0 0;
 }
 .pp-four h3 {
+  font-size: 20px; /* larger, and the longest name would not fit on one line */
   font-style: italic;
   font-weight: 750;
   line-height: 1.15;
@@ -354,7 +355,7 @@ html body {
   margin-top: 0.5em;
   color: var(--quiet);
 }
-@media (max-width: 1000px) {
+@media (max-width: 1199px) {
   .pp-four {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -507,7 +508,7 @@ html body {
 }
 .pp-experience .pp-title {
   max-width: none;
-  font-size: min(8.4vw, 42px);
+  font-size: min(8.4vw, 58px);
 }
 .pp-experience .pp-title h2 {
   white-space: nowrap;
@@ -678,6 +679,9 @@ html body {
     display: flex;
     flex-wrap: wrap;
   }
+  .pp-where span:last-child {
+    flex-basis: 100%;
+  }
   .pp-ahead path {
     stroke-width: 5;
     stroke-dasharray: 22 16;
@@ -723,6 +727,13 @@ html body {
   height: calc(100vh + (var(--n) - 1) * 62vh);
   height: calc(100svh + (var(--n) - 1) * 62svh);
   container-type: inline-size;
+}
+/* the stage has its project in the middle, so there is room above it: the title ends in there */
+@media (max-width: 999px) and (min-height: 561px) {
+  .pp-ride {
+    --pic: min((min(100vw - 48px, 560px) - 12px) / 1.22, 100svh - 372px);
+    margin-top: calc((100svh - 344px - var(--pic)) / -2);
+  }
 }
 .pp-stage {
   position: sticky;
@@ -810,15 +821,6 @@ html body {
 }
 .pp-go a:hover {
   color: #c74600;
-}
-.pp-go svg {
-  transition: transform 0.18s;
-}
-.pp-go a:first-child:hover svg {
-  transform: translateX(3px);
-}
-.pp-go a:not(:first-child):hover svg {
-  transform: translate(2px, -2px);
 }
 .pp-lead {
   position: absolute;
@@ -913,6 +915,7 @@ html body {
 .pp-ride.is-plain,
 .is-plain .pp-stage {
   height: auto;
+  margin-top: 0;
 }
 .is-plain .pp-stage,
 .is-plain .pp-stage > ol {
@@ -963,12 +966,6 @@ html body {
 }
 .pp-project > header button:hover {
   color: #c74600;
-}
-.pp-project svg {
-  transition: transform 0.18s;
-}
-.pp-project > header button:first-child:hover svg {
-  transform: translateX(-3px);
 }
 .pp-project > .pp-title {
   padding: 18vh var(--edge) 0;
@@ -1026,9 +1023,6 @@ html body {
 .pp-buttons a:hover {
   background: var(--ink);
   color: var(--paper);
-}
-.pp-buttons a:hover svg {
-  transform: translate(2px, -2px);
 }
 .pp-painted {
   position: relative;
@@ -1212,13 +1206,6 @@ html body {
   object-position: top;
   transform: translateY(46px) rotate(-2.5deg);
   transform-origin: 50% 100%;
-  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.2, 1);
-}
-.pp-next:hover img {
-  transform: translateY(12px) rotate(-1deg);
-}
-.pp-next:hover b svg {
-  transform: translateX(8px);
 }
 .pp-next:hover,
 .pp .pp-next:focus-visible {
@@ -1312,8 +1299,7 @@ html body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pp-phone,
-  .pp-next img {
+  .pp-phone {
     transition: none;
   }
 }
