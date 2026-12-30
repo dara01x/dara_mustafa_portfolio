@@ -1,22 +1,18 @@
 // The pages below the hero, in the same look: one part of the helmet for each of them.
-import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react";
-import { ArrowUpRight, Boxes, Brain, Download, Eye, Webhook, Workflow } from "lucide-react";
-import type { IconType } from "react-icons";
-import {
-  SiAdobeillustrator, SiAdobephotoshop, SiCanva, SiCplusplus, SiCss3, SiDocker, SiExpress, SiFigma, SiFirebase, SiGit,
-  SiGithubactions, SiHtml5, SiJavascript, SiMongodb, SiNestjs, SiNextdotjs, SiNodedotjs, SiOpencv, SiPhp, SiPostgresql,
-  SiPostman, SiPython, SiPytorch, SiReact, SiScikitlearn, SiSupabase, SiTailwindcss, SiTypescript, SiVite,
-} from "react-icons/si";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { ArrowUpRight, Download } from "lucide-react";
 import resumePdf from "@/assets/Dara_Mustafa_Resume.pdf";
 import { Letters } from "../hero/Letters";
 import { createLettering } from "../hero/helmet/lettering";
 import { goToSection } from "../hero/links";
+import { Keyboard } from "./Keyboard";
 import { Panels } from "./Panels";
 import { PartView } from "./PartView";
 import type { Open } from "./ProjectLink";
 import { RaceLine } from "./RaceLine";
 import { Ride } from "./Ride";
 import { Wall } from "./Wall";
+import { Wheel } from "./Wheel";
 import { about, contact, roles, whole } from "./content";
 import * as shows from "./shows";
 import type { Player } from "./stage";
@@ -149,56 +145,23 @@ export const ClientsPage = () => (
   </section>
 );
 
-const skills: { name: string; list: [string, IconType | typeof Brain][] }[] = [
-  { name: "Languages", list: [["JavaScript", SiJavascript], ["TypeScript", SiTypescript], ["Python", SiPython], ["PHP", SiPhp], ["C++", SiCplusplus]] },
-  { name: "Frontend", list: [["React", SiReact], ["Next.js", SiNextdotjs], ["HTML5", SiHtml5], ["CSS3", SiCss3], ["Tailwind CSS", SiTailwindcss]] },
-  {
-    name: "Backend",
-    list: [
-      ["Node.js", SiNodedotjs], ["NestJS", SiNestjs], ["Express.js", SiExpress], ["REST APIs", Webhook],
-      ["PostgreSQL", SiPostgresql], ["MongoDB", SiMongodb], ["Firebase", SiFirebase], ["Supabase", SiSupabase],
-    ],
-  },
-  {
-    name: "AI/ML & computer vision",
-    list: [["PyTorch", SiPytorch], ["OpenCV", SiOpencv], ["Scikit-learn", SiScikitlearn], ["Deep Learning", Brain], ["Computer Vision", Eye]],
-  },
-  {
-    name: "DevOps & cloud",
-    list: [
-      ["Git", SiGit], ["GitHub Actions", SiGithubactions], ["Postman", SiPostman], ["Docker", SiDocker], ["CI/CD", Workflow],
-      ["Microservices", Boxes], ["Vite", SiVite],
-    ],
-  },
-  { name: "Design", list: [["Figma", SiFigma], ["Photoshop", SiAdobephotoshop], ["Illustrator", SiAdobeillustrator], ["Canva", SiCanva]] },
-];
-
-export const SkillsPage = () => (
-  <section id="skills" className="pp pp-skills">
-    <PartView show={shows.gears}>
-      <div className="pp-dial" data-dial />
-    </PartView>
-    <Title strong="Technical" light="skills">
-      Technologies and tools I work with to build modern, scalable applications
-    </Title>
-    <dl className="pp-tools">
-      {skills.map(({ name, list }) => (
-        <div key={name}>
-          <dt>{name}</dt>
-          <dd>
-            <ul>
-              {list.map(([tool, Icon]) => (
-                <li key={tool}>
-                  <Icon aria-hidden="true" /> {tool}
-                </li>
-              ))}
-            </ul>
-          </dd>
-        </div>
-      ))}
-    </dl>
-  </section>
-);
+const large = window.matchMedia("(min-width: 1000px)");
+const watchLarge = (change: () => void) => {
+  large.addEventListener("change", change);
+  return () => large.removeEventListener("change", change);
+};
+/** A keyboard where there is room for its keys, and a wheel that turns while scrolling on phones and small tablets. */
+export const SkillsPage = () => {
+  const isLarge = useSyncExternalStore(watchLarge, () => large.matches);
+  return (
+    <section id="skills" className="pp pp-skills">
+      <Title strong="Technical" light="skills">
+        Technologies and tools I work with to build modern, scalable applications
+      </Title>
+      {isLarge ? <Keyboard /> : <Wheel />}
+    </section>
+  );
+};
 
 export const ContactPage = ({ onSend }: { onSend: (form: FormData) => Promise<void> }) => {
   const player = useRef<Pick<Player, "talk"> | null>(null);

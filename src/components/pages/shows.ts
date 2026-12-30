@@ -12,13 +12,6 @@ export const faces: Face[] = [
   { middle: ["mask", [0, 0.05, 0.1]], size: 1.5, face: [-0.04, 0.55], pointed: { face: [-0.04, 0.3], talks: true } },
   { middle: ["earL", [0, 0.02, 0]], size: 1.4, face: [0.08, -1.22], gears: 0.03, pointed: { face: [0.08, -1.05], gears: 0.4, open: 0.5 } },
 ];
-/** The gears. */
-export const gears: Show = {
-  ...watch,
-  face: [0.24, -0.82],
-  fit: 0.94,
-  pieces: { earinL: { roll: 1, grow: 1.75 }, earL: { at: [0.92, 0, 0], roll: -1 } },
-};
 /** The voice: mouth and jaw, which move when the visitor types. */
 export const voice: Show = {
   ...watch,
