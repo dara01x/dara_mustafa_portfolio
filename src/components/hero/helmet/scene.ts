@@ -137,16 +137,14 @@ export const createHelmet = async (options: HelmetOptions): Promise<Helmet> => {
     for (const g of tags) g.spot = found.spots.get(g.el.dataset.id!);
     scale.open = Math.min((dial.r * 1.8) / OPEN.w, (dial.r * 1.72) / OPEN.h);
     scale.shut = Math.min((dial.r * RISE.tall) / SHUT.h, (dial.r * 1.8) / SHUT.w, scale.open * 2);
-    const from = options.name.offsetTop;
+    const { offsetTop: from, offsetHeight: tall } = options.name;
     // where the window is narrow, the lower links stand in front of the shoulders
     const low = Math.min(...tags.flatMap(({ spot, el }) => (spot && spot.y > dial.y + dial.r && Math.abs(spot.x - dial.x) < dial.r * 0.6 ? [spot.y - el.offsetHeight] : [])), from);
     const reach = view.h * 0.044;
-    // the shoulders are gone before the name begins, so that nothing stands behind its letters
-    const mist = dial.r * 0.36;
     Object.assign(spot, view, dial, {
       half: Math.max(broad * scale.shut, dial.r * 1.35) + dial.r * 0.3,
-      shade: low < from ? [low - reach * 0.6, low + reach * 0.2] : [from - mist - reach, from - mist * 0.2],
-      sink: low < from ? [mix(low, from, 0.35), from] : [from - mist, from],
+      shade: low < from ? [low - reach * 0.6, low + reach * 0.2] : [from - reach, from + reach * 0.5],
+      sink: low < from ? [mix(low, from, 0.35), from] : [from - dial.r * 0.02, from + tall + dial.r * 0.06],
     });
     sharpen();
     space.shut = [dial.r * 1.16, dial.r * 1.16];

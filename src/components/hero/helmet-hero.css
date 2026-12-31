@@ -229,7 +229,7 @@
   width: calc(var(--dial-r) * 3);
   max-width: none;
   transform: translate(-50%, -50%);
-  mask-image: linear-gradient(#000 70%, transparent 86%); /* gone above the name */
+  mask-image: linear-gradient(#000 76%, transparent 95%);
 }
 /* everything behind the text in one drawing: the falling code, the brush stroke, the dial and the robot */
 .hh-canvas {
