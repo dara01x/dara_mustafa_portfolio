@@ -1,6 +1,6 @@
 /* The pages below the hero (.pp): the hero's paper, ink and orange, in fields that reach from edge to edge. */
 html:root {
-  color-scheme: light !important; /* the theme switcher writes "dark" on it */
+  color-scheme: light !important;
 }
 html body {
   background: #fcf8f5; /* seen when scrolling past the top */
@@ -136,9 +136,6 @@ html body {
   color: var(--orange);
   font-style: normal;
   font-weight: 650;
-}
-.pp-racing .is-code {
-  color: var(--orange);
 }
 
 /* four slanted panels, wider than the window, so that their outer edges are not seen */

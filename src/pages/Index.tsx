@@ -7,7 +7,6 @@ import { sendMessage } from "@/components/pages/send";
 import { paintOver } from "@/components/pages/wipe";
 import { SEO } from "@/components/SEO";
 import { StructuredData } from "@/components/StructuredData";
-import { PerformanceMonitor } from "@/components/PerformanceMonitor";
 
 /** Where the visitor was when a project was opened, to come back to the same place. */
 let place = 0;
@@ -36,7 +35,6 @@ const Index = () => {
     <>
       <SEO />
       <StructuredData />
-      <PerformanceMonitor />
       <HelmetMenu />
       <main>
         <HelmetHero />

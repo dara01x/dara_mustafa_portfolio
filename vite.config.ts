@@ -32,9 +32,7 @@ export default defineConfig({
         manualChunks: {
           // Vendor chunks
           vendor: ['react', 'react-dom'],
-          ui: ['@radix-ui/react-accordion', '@radix-ui/react-alert-dialog', '@radix-ui/react-avatar'],
           icons: ['lucide-react'],
-          utils: ['clsx', 'tailwind-merge'],
         },
       },
     },

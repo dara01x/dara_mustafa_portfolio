@@ -1,33 +1,42 @@
 // The way into a project and back: wide orange strokes cover the window, and run out again on the new page.
 import { prefersCalm } from "../hero/links";
 import { clamp } from "../hero/helmet/motion";
-import { createPaint, rows, type Paint } from "./paint";
+import { compiled } from "../hero/helmet/build";
+import { createPaint, rows, startPaint, type Paint } from "./paint";
 import "./pages.css";
 
 const [ROWS, COVER, HOLD, OUT] = [5, 0.36, 0.07, 0.42]; // seconds
 /** Kept from page to page, so that the paint is there at once. */
+let canvas: HTMLCanvasElement | undefined;
 let paint: Paint | null | undefined;
+let finish = () => {};
 let busy = false;
 
 /** Makes the brush, before it is needed. */
 export const warmUp = () => {
-  if (paint !== undefined || prefersCalm()) return;
-  const canvas = document.createElement("canvas");
+  if (canvas || prefersCalm()) return;
+  canvas = document.createElement("canvas");
   canvas.className = "pp-wipe";
   canvas.setAttribute("aria-hidden", "true");
-  try {
-    paint = createPaint(canvas, () => {});
-  } catch (error) {
-    console.warn("No paint here.", error);
-    paint = null;
-  }
-  if (paint) document.body.append(canvas);
+  const started = startPaint(canvas);
+  finish = () => {
+    if (paint !== undefined) return;
+    try {
+      paint = createPaint(canvas!, () => {}, started);
+    } catch (error) {
+      console.warn("No paint here.", error);
+      paint = null;
+    }
+    if (paint) document.body.append(canvas!);
+  };
+  if (started) void compiled(started.g, started.brush.program).then(finish);
 };
 
 /** Covers the window with paint, changes the page below, and uncovers it. */
 export const paintOver = (change: () => void) => {
   if (busy) return;
   warmUp();
+  finish(); // in case it is needed right away
   if (!paint || paint.isLost() || prefersCalm()) return change();
   busy = true;
   const p = paint;

@@ -1,5 +1,5 @@
 // A brush stroke along any path, painted up to any length: the same dry brush as the ring behind the robot.
-import { build } from "../hero/helmet/build";
+import { build, compiled } from "../hero/helmet/build";
 
 /** x, y, half of its width. */
 export type Knot = [number, number, number];
@@ -79,15 +79,25 @@ void main(){
 }`;
 
 export type Stroke = NonNullable<ReturnType<typeof createStroke>>;
-/** Paints on this canvas. Null: not possible here. `onBack`: the graphics card had dropped it, and it must be laid again. */
-export const createStroke = (canvas: HTMLCanvasElement, onBack: () => void) => {
+/** Starts the brush of a canvas. Null: not possible here. */
+export const startStroke = (canvas: HTMLCanvasElement) => {
   const g = canvas.getContext("webgl2", { antialias: false, premultipliedAlpha: true });
-  if (!g) return null;
+  return g && { g, brush: build(g, VERTEX, FRAGMENT) };
+};
+/** The same as createStroke, but nothing on the page has to wait for it. */
+export const prepareStroke = async (canvas: HTMLCanvasElement, onBack: () => void) => {
+  const started = startStroke(canvas);
+  if (started) await compiled(started.g, started.brush.program);
+  return createStroke(canvas, onBack, started);
+};
+/** Paints on this canvas. Null: not possible here. `onBack`: the graphics card had dropped it, and it must be laid again. */
+export const createStroke = (canvas: HTMLCanvasElement, onBack: () => void, started = startStroke(canvas)) => {
+  if (!started) return null;
+  const { g } = started;
   const card = g.getExtension("WEBGL_debug_renderer_info");
-  let brush: ReturnType<typeof build>;
+  let { brush } = started;
   let count = 0;
   const setUp = () => {
-    brush = build(g, VERTEX, FRAGMENT);
     brush.check();
     g.useProgram(brush.program);
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
@@ -99,6 +109,7 @@ export const createStroke = (canvas: HTMLCanvasElement, onBack: () => void) => {
   setUp();
   const onLost = (e: Event) => e.preventDefault(); // so that it may come back
   const onRestored = () => {
+    brush = build(g, VERTEX, FRAGMENT);
     setUp();
     onBack();
   };

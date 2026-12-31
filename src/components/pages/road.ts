@@ -1,7 +1,8 @@
 // The road of the experience page: a cursor paints it past every job while the visitor scrolls, up to the finish line.
 import { prefersCalm } from "../hero/links";
 import { Glide, Spring, clamp, mix } from "../hero/helmet/motion";
-import { createStroke, trace, type Knot, type Line, type Stroke } from "./stroke";
+import { whenNear } from "../hero/helmet/build";
+import { prepareStroke, trace, type Knot, type Line, type Stroke } from "./stroke";
 
 /** Always the same "random" numbers. */
 const chance = (n: number) => {
@@ -45,6 +46,7 @@ export const drive = (box: HTMLElement) => {
   let [left, step] = [0, 1]; // where the canvas stands, and how far it moves at once
   let drawn = [-1, 0]; // the length that is painted, and the top of the canvas
   let ready = false;
+  let gone = false;
   const at = new Glide(0, 1.5); // the length that is painted
   const nod = new Spring(0, 3);
 
@@ -155,32 +157,32 @@ export const drive = (box: HTMLElement) => {
   };
   const resize = new ResizeObserver(() => line && again());
   // the brush is made shortly before it is needed
-  const near = new IntersectionObserver(
-    (entries) => {
-      if (line || !entries[entries.length - 1].isIntersecting) return;
-      try {
-        stroke = createStroke(canvas, again);
-      } catch (error) {
-        console.warn("No paint here.", error);
-      }
-      again();
-      box.classList.add("is-ready");
-    },
-    { rootMargin: "100% 0px" },
-  );
+  const prepare = async () => {
+    again();
+    try {
+      stroke = await prepareStroke(canvas, again);
+    } catch (error) {
+      console.warn("No paint here.", error);
+    }
+    if (gone) return stroke?.dispose();
+    again();
+    box.classList.add("is-ready");
+  };
+  const leave = whenNear(section, "100%", prepare);
   const watch = new IntersectionObserver((entries) => {
     cancelAnimationFrame(request);
     before = 0;
     if (entries[entries.length - 1].isIntersecting && !calm) request = requestAnimationFrame(loop);
   });
   resize.observe(section);
-  near.observe(section);
   watch.observe(section);
   if (calm) window.addEventListener("scroll", once, { passive: true });
   return () => {
+    gone = true;
+    leave();
     cancelAnimationFrame(request);
     window.removeEventListener("scroll", once);
-    for (const observer of [resize, near, watch]) observer.disconnect();
+    for (const observer of [resize, watch]) observer.disconnect();
     stroke?.dispose();
     canvas.remove();
   };

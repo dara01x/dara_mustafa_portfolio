@@ -1,5 +1,5 @@
 // Brush strokes on one canvas: any number of lines, each painted from here to there, in any colour.
-import { build } from "../hero/helmet/build";
+import { build, compiled } from "../hero/helmet/build";
 import { trace, type Knot, type Line } from "./stroke";
 
 const VERTEX = `#version 300 es
@@ -68,16 +68,26 @@ interface Look {
   x?: number;
 }
 export type Paint = NonNullable<ReturnType<typeof createPaint>>;
+/** Starts the brush of a canvas. Null: not possible here. */
+export const startPaint = (canvas: HTMLCanvasElement) => {
+  const g = canvas.getContext("webgl2", { antialias: false, premultipliedAlpha: true });
+  return g && { g, brush: build(g, VERTEX, FRAGMENT) };
+};
+/** The same as createPaint, but nothing on the page has to wait for it. */
+export const preparePaint = async (canvas: HTMLCanvasElement, onBack: () => void) => {
+  const started = startPaint(canvas);
+  if (started) await compiled(started.g, started.brush.program);
+  return createPaint(canvas, onBack, started);
+};
 /** Paints on this canvas. Null: not possible here. `onBack`: the graphics card had dropped everything, so strokes and
  * pictures must be made again. */
-export const createPaint = (canvas: HTMLCanvasElement, onBack: () => void) => {
-  const g = canvas.getContext("webgl2", { antialias: false, premultipliedAlpha: true });
-  if (!g) return null;
+export const createPaint = (canvas: HTMLCanvasElement, onBack: () => void, started = startPaint(canvas)) => {
+  if (!started) return null;
+  const { g } = started;
   const card = g.getExtension("WEBGL_debug_renderer_info");
-  let brush: ReturnType<typeof build>;
+  let { brush } = started;
   let whole = [1, 1];
   const setUp = () => {
-    brush = build(g, VERTEX, FRAGMENT);
     brush.check();
     g.useProgram(brush.program);
     g.enable(g.BLEND);
@@ -86,6 +96,7 @@ export const createPaint = (canvas: HTMLCanvasElement, onBack: () => void) => {
   setUp();
   const onLost = (e: Event) => e.preventDefault(); // so that it may come back
   const onRestored = () => {
+    brush = build(g, VERTEX, FRAGMENT);
     setUp();
     onBack();
   };

@@ -7,6 +7,7 @@ import { Letters } from "./Letters";
 import { measureDial } from "./helmet/dial";
 import { createLettering } from "./helmet/lettering";
 import type { Helmet } from "./helmet/scene";
+import { hero, loadFile } from "./helmet/shape";
 import "./helmet-hero.css";
 
 const goTo = (id: string) => (e: MouseEvent) => {
@@ -58,6 +59,7 @@ export const HelmetHero = () => {
       setNo3d(true);
     };
     const start = async () => {
+      loadFile().catch(() => undefined); // together with the code that draws it, not after it
       try {
         const { createHelmet } = await import("./helmet/scene");
         if (gone) return;
@@ -84,7 +86,7 @@ export const HelmetHero = () => {
     const seen = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       seen.disconnect();
-      start();
+      hero.ready = start();
     });
     seen.observe(el);
 

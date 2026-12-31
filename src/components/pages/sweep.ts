@@ -1,7 +1,7 @@
 // The wall of logos: a stroke of paint passes along each row and leaves the logos behind. Then the brush is put away.
 import { prefersCalm } from "../hero/links";
 import { ease } from "../hero/helmet/motion";
-import { createPaint, type Paint, type Stroke } from "./paint";
+import { preparePaint, type Paint, type Stroke } from "./paint";
 
 const SWEEP = 1.15; // seconds for one row
 const GAP = 0.16; // the next row starts this much later
@@ -25,6 +25,7 @@ export const paintWall = (box: HTMLElement) => {
   let paint: Paint | null = null;
   let rows: Row[] = [];
   let [request, last] = [0, 0];
+  let gone = false;
 
   /** Everything is there: from now on it is a plain list. */
   const finish = () => {
@@ -114,15 +115,19 @@ export const paintWall = (box: HTMLElement) => {
     request = requestAnimationFrame(loop);
   };
 
-  if (prefersCalm()) finish();
-  else {
+  const prepare = async () => {
     try {
-      paint = createPaint(canvas, lay);
+      paint = await preparePaint(canvas, lay);
     } catch (error) {
       console.warn("No paint here.", error);
     }
-    if (!paint) finish();
-  }
+    if (gone) return paint?.dispose();
+    if (!paint) return finish();
+    lay();
+    wake();
+  };
+  if (prefersCalm()) finish();
+  else void prepare();
   const resize = new ResizeObserver(() => {
     lay();
     wake();
@@ -136,6 +141,7 @@ export const paintWall = (box: HTMLElement) => {
   });
   seen.observe(box);
   return () => {
+    gone = true;
     cancelAnimationFrame(request);
     window.removeEventListener("scroll", wake);
     for (const observer of [resize, seen]) observer.disconnect();

@@ -1,7 +1,8 @@
 // A wide stroke of paint, from the left edge of the page to the right, behind the keyboard and the postcard.
 import { prefersCalm } from "../hero/links";
 import { ease } from "../hero/helmet/motion";
-import { createPaint, type Paint, type Stroke } from "./paint";
+import { whenNear } from "../hero/helmet/build";
+import { preparePaint, type Paint, type Stroke } from "./paint";
 
 const SWEEP = 0.95; // seconds
 
@@ -13,6 +14,7 @@ export const swoosh = (canvas: HTMLCanvasElement, front: HTMLElement, end = SWEE
   let paint: Paint | null = null;
   let stroke: Stroke | null = null;
   let [t, request, last] = [0, 0, 0];
+  let [ready, gone] = [false, false]; // ready: the brush is there, or there is none
 
   const draw = () => {
     if (!paint || !stroke || paint.isLost()) return;
@@ -48,7 +50,7 @@ export const swoosh = (canvas: HTMLCanvasElement, front: HTMLElement, end = SWEE
     request = t < end ? requestAnimationFrame(loop) : 0;
   };
   const look = () => {
-    if (front.getBoundingClientRect().top > window.innerHeight * 0.7) return;
+    if (!ready || front.getBoundingClientRect().top > window.innerHeight * 0.7) return;
     window.removeEventListener("scroll", look);
     if (prefersCalm()) {
       t = end;
@@ -56,19 +58,27 @@ export const swoosh = (canvas: HTMLCanvasElement, front: HTMLElement, end = SWEE
     } else request = requestAnimationFrame(loop);
   };
 
-  try {
-    paint = createPaint(canvas, () => {
-      stroke = null; // the graphics card had dropped it
-      lay();
-    });
-  } catch (error) {
-    console.warn("No paint here.", error);
-  }
+  const prepare = async () => {
+    try {
+      paint = await preparePaint(canvas, () => {
+        stroke = null; // the graphics card had dropped it
+        lay();
+      });
+    } catch (error) {
+      console.warn("No paint here.", error);
+    }
+    if (gone) return paint?.dispose();
+    ready = true;
+    lay();
+    look();
+  };
+  const leave = whenNear(front, "120%", prepare);
   const resize = new ResizeObserver(lay);
   resize.observe(canvas);
   window.addEventListener("scroll", look, { passive: true });
-  look();
   return () => {
+    gone = true;
+    leave();
     cancelAnimationFrame(request);
     window.removeEventListener("scroll", look);
     resize.disconnect();

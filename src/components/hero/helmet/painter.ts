@@ -3,11 +3,11 @@
 // The robot is lit by lamps that mirror in its paint; what a mirror would show is worked out once, for every direction
 // and for paint from smooth to rough, and only looked up from then on. Its lights spill a little over the robot.
 import { MeshoptDecoder } from "meshoptimizer/decoder";
-import shapeUrl from "@/assets/helmet/robot.bin?url";
 import { createBrush, type Box, type Stroke } from "./brush";
-import { build } from "./build";
+import { build, compiled } from "./build";
 import { COAT, EYES, LAMP_COUNT, PAINT, SHINE, SKY, drawMarks, lamps } from "./look";
 import { createRain, type Weather } from "./rain";
+import { loadFile } from "./shape";
 
 export const TICKS = 144;
 export const DISTANCE = 1.8 / Math.tan(Math.PI / 18); // of the camera
@@ -379,17 +379,7 @@ void main(){
   color=vec4(c*a,a);
 }`;
 
-/** The hero and the about page both need it, at about the same time: it is downloaded once. */
-let download: Promise<ArrayBuffer> | undefined;
-const loadFile = () =>
-  (download ??= fetch(shapeUrl)
-    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${r.status}`))))
-    .catch((error) => {
-      download = undefined; // the next one may try again
-      throw error;
-    }));
-
-const loadShape = async () => {
+const readShape = async () => {
   const [file] = await Promise.all([loadFile(), MeshoptDecoder.ready]);
   const start = 4 + new DataView(file).getUint32(0, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, start - 4))) as {
@@ -416,6 +406,13 @@ const loadShape = async () => {
   });
   return { head, vertices, triangles, parts };
 };
+/** Unpacked once, for the hero and the about page. */
+let unpacked: ReturnType<typeof readShape> | undefined;
+const loadShape = () =>
+  (unpacked ??= readShape().catch((error) => {
+    unpacked = undefined; // the next one may try again
+    throw error;
+  }));
 
 const parseColor = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
@@ -439,10 +436,15 @@ export const createPainter = async (canvas: HTMLCanvasElement, paper?: string) =
   const robot = build(g, ROBOT_VERTEX, robotFragment(slow));
   const [lightOnce, down, up, final] = [LIGHT, DOWN, UP, finalFragment(!paper)].map((f) => build(g, FULL, f));
   const flat = build(g, FLAT_VERTEX, FLAT_FRAGMENT);
-  const [shape] = await Promise.all([loadShape(), document.fonts.load("italic 800 44px 'Albert Sans'").catch(() => undefined)]);
-  const rain = paper ? await createRain(g) : null;
   const brush = paper ? createBrush(g) : null;
-  for (const p of [robot, lightOnce, down, up, final, flat, ...(brush ? [brush] : [])]) p.check();
+  const [shape, rain] = await Promise.all([
+    loadShape(),
+    paper ? createRain(g) : null,
+    document.fonts.load("italic 800 44px 'Albert Sans'").catch(() => undefined),
+  ]);
+  const programs = [robot, lightOnce, down, up, final, flat, ...(brush ? [brush] : [])];
+  await compiled(g, ...programs.map(({ program }) => program));
+  for (const p of programs) p.check();
 
   const nothing = g.createVertexArray();
   const body = g.createVertexArray();

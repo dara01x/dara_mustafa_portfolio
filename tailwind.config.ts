@@ -19,7 +19,7 @@ export default {
 		},
 		extend: {
 			fontFamily: {
-				sans: ['Poppins', 'system-ui', 'sans-serif'],
+				sans: ['Albert Sans', 'system-ui', 'sans-serif'],
 				mono: ['JetBrains Mono', 'Consolas', 'Monaco', 'Courier New', 'monospace'],
 			},
 			colors: {

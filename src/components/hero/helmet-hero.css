@@ -111,8 +111,17 @@
 .hh h1 > span [data-letter] {
   font-weight: calc(250 + 420 * var(--p, 0));
 }
-.hh h1 .is-code {
+/* code instead of the letter, which stays there unseen: so nothing on the page moves */
+[data-letter].is-code {
+  position: relative;
+  color: transparent;
+}
+[data-letter].is-code::after {
+  content: attr(data-code);
+  position: absolute;
+  inset: 0 -1em;
   color: var(--orange);
+  text-align: center;
 }
 .hh :is(.hh-build, .hh-pill, .hh-quiet, .hh-link, .hh-underlined) {
   font-style: italic;

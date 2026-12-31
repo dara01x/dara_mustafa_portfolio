@@ -1,15 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-SZFZEJD4VY"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-SZFZEJD4VY');
-    </script>
-
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
@@ -337,13 +328,29 @@
     ]
     </script>
 
-    <!-- Preconnect to external domains for performance -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,400..800;1,700&family=Archivo:ital,wdth,wght@0,112,400..650;1,112..125,250..850&display=swap" />
-    
-    <!-- Preload critical assets -->
-    <link rel="modulepreload" href="/src/main.tsx" />
+    <!-- The fonts of the first screen, together with the page -->
+    <link rel="preload" href="/src/assets/fonts/archivo-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- The robot: together with the page, but after everything that is needed before it -->
+    <link rel="preload" href="/src/assets/helmet/robot.bin" as="fetch" fetchpriority="low" crossorigin />
+
+    <!-- Google tag (gtag.js): counts the visit at once, but its script only loads once the page has settled -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-SZFZEJD4VY');
+      (function () {
+        function load() {
+          var script = document.createElement('script');
+          script.async = true;
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=G-SZFZEJD4VY';
+          document.head.appendChild(script);
+        }
+        addEventListener('load', function () { setTimeout(load, 3500); }); // the robot has flown in by then
+      })();
+    </script>
   </head>
 
   <body>

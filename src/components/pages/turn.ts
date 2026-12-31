@@ -1,7 +1,8 @@
 // The wheel of skills turns while the page scrolls, and is painted as far as it has turned.
 import { prefersCalm } from "../hero/links";
 import { Spring, clamp, mix } from "../hero/helmet/motion";
-import { createPaint, type Paint, type Stroke } from "./paint";
+import { whenNear } from "../hero/helmet/build";
+import { preparePaint, type Paint, type Stroke } from "./paint";
 import type { Knot } from "./stroke";
 
 const SIGHT = 62; // degrees up and down from the needle; what is further away is not there at all
@@ -22,6 +23,7 @@ export const turnWheel = (way: HTMLElement, places: number[], turn: number, show
   let stroke: Stroke | null = null;
   let [request, last, at, still, was] = [0, 0, 0, 1, 0];
   let moving = false;
+  let gone = false;
 
   const size = () => paint!.size(wheel.clientWidth, wheel.clientHeight, 4e6, moving ? 1.6e5 : 8e5);
   const draw = () => {
@@ -82,14 +84,20 @@ export const turnWheel = (way: HTMLElement, places: number[], turn: number, show
     request = requestAnimationFrame(loop);
   };
 
-  try {
-    paint = createPaint(canvas, () => {
-      stroke = null; // the graphics card had dropped it
-      lay();
-    });
-  } catch (error) {
-    console.warn("No paint here.", error);
-  }
+  const prepare = async () => {
+    try {
+      paint = await preparePaint(canvas, () => {
+        stroke = null; // the graphics card had dropped it
+        lay();
+      });
+    } catch (error) {
+      console.warn("No paint here.", error);
+    }
+    if (gone) return paint?.dispose();
+    lay();
+    wake();
+  };
+  const leave = whenNear(way, "120%", prepare);
   const resize = new ResizeObserver(() => {
     lay();
     wake();
@@ -103,6 +111,8 @@ export const turnWheel = (way: HTMLElement, places: number[], turn: number, show
   });
   seen.observe(way);
   return () => {
+    gone = true;
+    leave();
     cancelAnimationFrame(request);
     window.removeEventListener("scroll", wake);
     for (const observer of [resize, seen]) observer.disconnect();

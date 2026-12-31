@@ -171,7 +171,7 @@ export const playFaces = (box: HTMLElement, panels: HTMLElement[], faces: Face[]
     view.waited = 0;
   };
   const draw = (dt: number) => {
-    if (!actors.length) return;
+    if (!actors.length) return false;
     turn++;
     const tall = window.innerHeight;
     const visible = views.filter(({ el }) => {
@@ -183,10 +183,13 @@ export const playFaces = (box: HTMLElement, panels: HTMLElement[], faces: Face[]
     const pointed = !canHover && stacked ? visible.find(inMiddle) : visible.find(({ el }) => el.matches(":hover"));
     // without a graphics card only one of them is drawn in each frame: every other time the one that is pointed at
     const next = pointed && turn % 2 ? pointed : visible[(pointed ? turn >> 1 : turn) % visible.length];
+    const first = views.find((view) => view.empty && !visible.includes(view)); // ahead of time, one in each frame
     for (const view of views) {
       view.waited = Math.min(view.waited + dt, 0.25);
-      if (view.empty || (thrifty() ? view === next : visible.includes(view))) paint(view, view.waited, view === pointed);
+      const now = visible.includes(view);
+      if (view === first || (now && (view.empty || !thrifty() || view === next))) paint(view, view.waited, view === pointed);
     }
+    return views.some((view) => view.empty);
   };
   const still = () => {
     if (actors.length) for (const view of views) paint(view, 0, false);

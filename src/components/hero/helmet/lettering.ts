@@ -9,7 +9,6 @@ const any = () => CODE[Math.floor(Math.random() * CODE.length)];
 
 interface Letter {
   el: HTMLElement;
-  char: string;
   x: number; // its middle, at rest
   y: number;
   pull: Spring;
@@ -24,7 +23,6 @@ export const createLettering = ({ root, name, word, words }: { root: HTMLElement
   const { signal } = control;
   const letters: Letter[] = [...name.querySelectorAll<HTMLElement>("[data-letter]")].map((el, i) => ({
     el,
-    char: el.dataset.letter!,
     x: 0,
     y: 0,
     pull: new Spring(0, 2.6, 0.72),
@@ -70,12 +68,11 @@ export const createLettering = ({ root, name, word, words }: { root: HTMLElement
         busy = true;
         if (now > l.next) {
           l.next = now + 55;
-          l.el.textContent = any();
+          l.el.dataset.code = any(); // in front of the letter, which keeps its place
           l.el.classList.add("is-code");
         }
       } else if (l.next) {
         l.next = 0;
-        l.el.textContent = l.char;
         l.el.classList.remove("is-code");
       }
       l.pull.target = wants[i];

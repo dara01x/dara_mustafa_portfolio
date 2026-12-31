@@ -1,6 +1,6 @@
 // The code that rains behind the helmet. The graphics card works out where every letter is from the time alone, so it
 // moves by fractions of a pixel and costs next to nothing. It parts around the helmet and keeps away from the text.
-import { build } from "./build";
+import { build, compiled } from "./build";
 
 /** Everything that changes from frame to frame. Lengths are in CSS pixels, from the top left of the hero. */
 export interface Weather {
@@ -140,7 +140,7 @@ const drawLetters = () => {
 
 export const createRain = async (g: WebGL2RenderingContext) => {
   const { program, check, at } = build(g, VERTEX, FRAGMENT);
-  await document.fonts.load("500 42px 'JetBrains Mono'").catch(() => undefined);
+  await Promise.all([document.fonts.load("500 42px 'JetBrains Mono'").catch(() => undefined), compiled(g, program)]);
   check();
   g.activeTexture(g.TEXTURE6);
   g.bindTexture(g.TEXTURE_2D, g.createTexture());

@@ -2,14 +2,15 @@
 // in memory. Everything that shows a part of it (stage.ts, faces.ts) joins here and is called for each frame.
 import { prefersCalm } from "../hero/links";
 import { mix } from "../hero/helmet/motion";
+import { hero } from "../hero/helmet/shape";
 import { createPainter, type Frame, type Painter, type Place } from "../hero/helmet/painter";
 
 export interface Drawing {
   box: HTMLElement;
   /** The box has a new size, or the robot is ready now. */
   layout: () => void;
-  /** One frame, this many seconds after the last one. */
-  draw: (dt: number) => void;
+  /** One frame, this many seconds after the last one. True: something of it was never drawn yet. */
+  draw: (dt: number) => boolean | void;
   /** For visitors who prefer no movement: the finished picture, at once. */
   still: () => void;
 }
@@ -69,15 +70,32 @@ const wake = () => {
   }
 };
 
+/** Until the robot of the hero has flown in, or the visitor goes on. */
+const heroFirst = async () => {
+  await hero.ready;
+  if (window.scrollY < window.innerHeight * 0.1)
+    await new Promise<void>((go) => {
+      const on = () => {
+        window.clearTimeout(timer);
+        window.removeEventListener("scroll", on);
+        go();
+      };
+      const timer = window.setTimeout(on, 2600);
+      window.addEventListener("scroll", on, { passive: true });
+    });
+};
+const nextFrame = () => new Promise(requestAnimationFrame);
+
 const load = () =>
   (loading ??= (async () => {
+    await heroFirst();
     canvas = document.createElement("canvas");
     studio.painter = await createPainter(canvas);
     for (const d of drawings) {
       d.layout();
-      // the first drawing is the slowest one: better now than when the page scrolls into view
+      // the first drawing is the slowest one: better now than when the page scrolls into view, and a piece at a time
       if (prefersCalm()) d.still();
-      else d.draw(0);
+      else while (d.draw(0)) await nextFrame();
     }
   })().catch((error) => console.warn("No 3D here.", error)));
 
