@@ -1,5 +1,6 @@
-// How the projects are shown: their names split into the name itself and what it is, and which pictures go where.
-// Their texts and links stay in data/projects.ts. A project that is not listed here still works: it shows its image.
+// How the projects are shown: their names split into the name itself and what it is, and their main pictures.
+// Their texts and links stay in data/projects.ts, and what their own pages tell beyond that in cases.ts. A project that
+// is not listed here still works: it shows its image.
 import { projectsData, type ProjectGroup } from "@/data/projects";
 
 interface Look {
@@ -7,19 +8,13 @@ interface Look {
   name?: [string, string];
   /** What it is in a few words, for the boards: one line on phones, so up to 22 letters. */
   brief?: string;
-  /** Its pictures in public/projects; the first one is the main one. In small/, under the name of the first, is the one
-   * for the boards: the most telling part, and brighter where it is nearly black. */
-  shots: string[];
-  /** Close-ups for single features: the picture, and how that feature begins in the project's list. */
-  parts?: [string, string][];
+  /** Its main picture in public/projects. In small/, under the same name, is the one for the boards: the most telling
+   * part, and brighter where it is nearly black. */
+  shot: string;
   /** The same site on a phone. */
   mobile?: string;
-  /** Of a picture that is too wide, its left side says more than its middle. */
-  left?: boolean;
-  /** Has nothing at its edges that could be cut off. */
-  bleed?: boolean;
-  /** As white as the page, so it needs orange all around. */
-  light?: boolean;
+  /** Its pictures are nearly black, so they are shown brighter. */
+  dim?: boolean;
 }
 const GROUPS: [ProjectGroup, string][] = [
   ["hotels", "Hotels & food"],
@@ -33,216 +28,125 @@ const LOOKS: Record<string, Look> = {
   "hivi-hospital-management": {
     brief: "Hospital management",
     name: ["Hivi Hospital", "Management System"],
-    shots: ["hivi-home", "hivi-diseases", "hivi-inventory", "hivi-logs"],
-    parts: [
-      ["hivi-part-disease", "Specialized rare disease"],
-      ["hivi-part-inventory", "Inventory management"],
-      ["hivi-part-logs", "Complete audit logs"],
-    ],
+    shot: "hivi-home",
   },
   "kurdray-xray-detection": {
     brief: "Chest X-ray AI",
-    shots: ["kurdray-results", "kurdray-home", "kurdray-details"],
-    parts: [
-      ["kurdray-details", "Per-model probability"],
-      ["kurdray-analyze", "Support for multiple image"],
-    ],
+    shot: "kurdray-results",
   },
   "k-engineer-career-platform": {
     brief: "Career platform",
-    shots: ["k-engineer-home", "k-engineer-tools"],
-    parts: [["k-engineer-tools", "ATS-optimized resume"]],
+    shot: "k-engineer-home",
     mobile: "phone-k-engineer",
-    left: true,
   },
   "gulsher-group-platform": {
     brief: "Website & operations",
-    shots: ["gulsher-home", "gulsher-about"],
-    parts: [["gulsher-industries", "Public corporate website"]],
+    shot: "gulsher-home",
     mobile: "phone-gulsher",
-    left: true,
   },
   "fastaqar-portal-v2": {
     name: ["Fast Aqar", "Real estate portal"],
-    shots: ["fastaqar-browse", "fastaqar-property"],
-    parts: [["fastaqar-property", "Dynamic app variables"]],
-    left: true,
-    light: true,
+    shot: "fastaqar-browse",
   },
   "face-recognition-attendance-system": {
     brief: "Attendance system",
     name: ["Face Recognition", "Attendance System"],
-    shots: ["face-recognition"],
-    bleed: true,
+    shot: "face-recognition",
   },
   "invonest-invoice-generator": {
     brief: "Invoice generator",
-    shots: ["invonest", "invonest-languages"],
-    parts: [
-      ["invonest-maker", "Custom branding"],
-      ["invonest-languages", "Full RTL/LTR"],
-    ],
+    shot: "invonest",
     mobile: "phone-invonest",
   },
   "wan-hotel": {
-    shots: ["wan-hotel", "wan-hotel-1", "wan-hotel-2", "wan-hotel-3"],
-    parts: [
-      ["wan-hotel-1", "In-house list"],
-      ["wan-hotel-2", "Check-in with guest"],
-      ["wan-hotel-3", "Extensions and early"],
-    ],
+    shot: "wan-hotel",
     mobile: "phone-wan-hotel",
-    left: true,
+    dim: true,
   },
   "wan-hotel-inventory": {
-    shots: ["wan-inventory", "wan-inventory-1", "wan-inventory-2"],
-    parts: [["wan-inventory-2", "Take several items"]],
+    shot: "wan-inventory",
     mobile: "phone-wan-inventory",
-    left: true,
+    dim: true,
   },
   "wan-hotel-guide": {
-    shots: ["wan-guide", "wan-guide-1"],
-    parts: [["wan-guide-1", "Hotel services"]],
+    shot: "wan-guide",
     mobile: "phone-wan-guide",
   },
   "wan-lounge": {
-    shots: ["wan-lounge", "wan-lounge-1", "wan-lounge-2"],
-    parts: [
-      ["wan-lounge-2", "Food, sweets"],
-      ["wan-lounge-3", "Admin side"],
-    ],
+    shot: "wan-lounge",
     mobile: "phone-wan-lounge",
+    dim: true,
   },
   "ais-cafeteria": {
     brief: "School cafeteria",
-    shots: ["ais", "ais-1"],
-    parts: [["ais-1", "Card scanner"]],
+    shot: "ais",
     mobile: "phone-ais",
-    left: true,
+    dim: true,
   },
-  "business-lounge-cafe": { shots: ["lounge"], mobile: "phone-lounge" },
+  "business-lounge-cafe": { shot: "lounge", mobile: "phone-lounge" },
   "vonex-housekeeping": {
-    shots: ["housekeeping", "housekeeping-1", "housekeeping-2"],
-    parts: [
-      ["housekeeping-1", "Task board"],
-      ["housekeeping-2", "Staff list"],
-    ],
+    shot: "housekeeping",
     mobile: "phone-housekeeping",
-    left: true,
-    light: true,
   },
   "shaheen-oil": {
-    shots: ["shaheen-oil", "shaheen-oil-1", "shaheen-oil-2"],
-    parts: [
-      ["shaheen-oil-1", "Fuel check"],
-      ["shaheen-oil-2", "Debts of attendants"],
-    ],
+    shot: "shaheen-oil",
     mobile: "phone-shaheen-oil",
-    left: true,
+    dim: true,
   },
   "shaheen-carwash": {
     brief: "Car wash & shop till",
     name: ["Shaheen Carwash", "System"],
-    shots: ["shaheen-carwash", "shaheen-carwash-1", "shaheen-carwash-2"],
-    parts: [
-      ["shaheen-carwash-1", "Reports for sales"],
-      ["shaheen-carwash-3", "Touch and barcode sales"],
-      ["shaheen-carwash-2", "Products with cost"],
-    ],
-    light: true,
+    shot: "shaheen-carwash",
   },
-  "deutschland-boutique": { shots: ["boutique", "boutique-1"], mobile: "phone-boutique", left: true, light: true },
+  "deutschland-boutique": { shot: "boutique", mobile: "phone-boutique" },
   "amb-barber-shop": {
-    shots: ["amb", "amb-1", "amb-2"],
-    parts: [
-      ["amb-1", "Four steps"],
-      ["amb-4", "Barber dashboard"],
-    ],
+    shot: "amb",
     mobile: "phone-amb",
+    dim: true,
   },
   "gulsher-hr": {
-    shots: ["gulsher-hr", "gulsher-hr-1", "gulsher-hr-2"],
-    parts: [
-      ["gulsher-hr-1", "Employee register"],
-      ["gulsher-hr-2", "Recruitment"],
-      ["gulsher-hr-3", "Attendance from"],
-    ],
+    shot: "gulsher-hr",
     mobile: "phone-gulsher-hr",
-    left: true,
+    dim: true,
   },
   "gulsher-legal": {
-    shots: ["gulsher-legal", "gulsher-legal-1", "gulsher-legal-2"],
-    parts: [
-      ["gulsher-legal-1", "Templates the lawyer"],
-      ["gulsher-legal-2", "Companies and people"],
-    ],
+    shot: "gulsher-legal",
     mobile: "phone-gulsher-legal",
-    left: true,
   },
   "gulsher-supply-chain": {
-    shots: ["gulsher-supply", "gulsher-supply-1", "gulsher-supply-2"],
-    parts: [
-      ["gulsher-supply-1", "Branches, each"],
-      ["gulsher-supply-2", "Suppliers kept once"],
-    ],
+    shot: "gulsher-supply",
     mobile: "phone-gulsher-supply",
-    left: true,
+    dim: true,
   },
   "nawafith-alemaar": {
     brief: "Smart meters",
-    shots: ["meter", "meter-1"],
-    parts: [["meter-1", "Map of all meters"]],
+    shot: "meter",
     mobile: "phone-meter",
-    left: true,
-    light: true,
   },
-  vonex: { shots: ["vonex"], mobile: "phone-vonex", left: true },
+  vonex: { shot: "vonex", mobile: "phone-vonex" },
   "vonex-agency-crm": {
-    shots: ["vonex-crm", "vonex-crm-1", "vonex-crm-2"],
-    parts: [
-      ["vonex-crm-1", "Invoices with"],
-      ["vonex-crm-2", "Analytics from"],
-    ],
+    shot: "vonex-crm",
     mobile: "phone-vonex-crm",
-    left: true,
+    dim: true,
   },
   "vonex-sales": {
-    shots: ["vonex-sales", "vonex-sales-1", "vonex-sales-2"],
-    parts: [
-      ["vonex-sales-1", "Calendar with"],
-      ["vonex-sales-2", "Products, each"],
-    ],
+    shot: "vonex-sales",
     mobile: "phone-vonex-sales",
-    left: true,
   },
-  "vonex-flow": { shots: ["vonex-flow"], mobile: "phone-vonex-flow", left: true },
+  "vonex-flow": { shot: "vonex-flow", mobile: "phone-vonex-flow" },
   "ai-course": {
-    shots: ["ai-course", "ai-course-1"],
-    parts: [
-      ["ai-course", "Clusters found"],
-      ["ai-course-1", "Curves of different"],
-    ],
-    light: true,
+    shot: "ai-course",
   },
   azeen: {
-    shots: ["azeen", "azeen-1"],
-    parts: [["azeen-1", "Areas drawn"]],
+    shot: "azeen",
     mobile: "phone-azeen",
-    left: true,
-    light: true,
   },
   dealerflow: {
-    shots: ["dealerflow", "dealerflow-1", "dealerflow-2"],
-    parts: [
-      ["dealerflow-1", "Cars with plate"],
-      ["dealerflow-2", "Contracts for cash"],
-    ],
+    shot: "dealerflow",
     mobile: "phone-dealerflow",
-    left: true,
-    light: true,
   },
 };
-const file = (name: string) => `/projects/${name}.webp`;
+export const file = (name: string) => `/projects/${name}.webp`;
 
 /** Board after board, and on each as in data/projects.ts, so that what belongs together stands together. */
 const inOrder = GROUPS.flatMap(([id]) => projectsData.filter(({ group }) => group === id));
@@ -254,16 +158,10 @@ export const works = inOrder.map((project) => {
     name,
     what,
     brief: look?.brief ?? what,
-    small: look ? file(`small/${look.shots[0]}`) : project.image,
-    shots: look ? look.shots.map(file) : [project.image],
-    parts: (look?.parts ?? []).flatMap(([shot, begins]) => {
-      const feature = project.features.find((text) => text.startsWith(begins));
-      return feature ? [{ shot: file(shot), feature }] : [];
-    }),
+    small: look ? file(`small/${look.shot}`) : project.image,
+    shot: look ? file(look.shot) : project.image,
     mobile: look?.mobile && file(look.mobile),
-    left: look?.left,
-    bleed: look?.bleed,
-    light: look?.light,
+    dim: look?.dim,
   };
 });
 export type Work = (typeof works)[number];

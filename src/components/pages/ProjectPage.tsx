@@ -1,46 +1,35 @@
-// The page of one project.
-import { useEffect, useRef, type CSSProperties } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import { ProjectLink, type Open } from "./ProjectLink";
+// The page of one project: it stands on a laptop and a phone, then come its facts, its story and its further screens.
+import { useEffect, type CSSProperties } from "react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { cases } from "./cases";
 import { whole } from "./content";
-import { paintPictures } from "./painted";
+import { Laptop, Phone } from "./Device";
+import { ProjectLink, type Open } from "./ProjectLink";
+import { layers } from "./stack";
 import { warmUp } from "./wipe";
-import { works, type Work } from "./works";
+import { file, works, type Work } from "./works";
 import "./pages.css";
 
-/** A picture that is painted onto the page; the image is only shown where nothing can be painted. */
-const Painted = ({ src, alt, left }: { src: string; alt: string; left?: boolean }) => (
-  <div className="pp-painted" role="img" aria-label={alt}>
-    <img src={src} alt="" loading="lazy" decoding="async" className={left ? "is-left" : ""} />
-    <canvas />
-  </div>
-);
+const PART: Record<string, string> = { "Full-Stack": "Full-stack development", Frontend: "Frontend development", "AI/ML": "AI development" };
+const STATUS: Record<string, string> = { Production: "In production" };
 
 export const ProjectPage = ({ work, onOpen, onClose }: Open & { work: Work; onClose: (to: string) => void }) => {
-  const page = useRef<HTMLElement>(null);
   const next = works[(works.indexOf(work) + 1) % works.length];
-  const { parts } = work;
-  // the first sentence stands large
-  const [first, ...more] = (work.longDescription ?? work.description).split(/(?<=\.)\s+(?=[A-Z])/);
-  const rest = work.features.filter((text) => !parts.some(({ feature }) => feature === text));
+  const told = cases[work.slug];
+  const { name, dim } = work;
+  const facts = [...(told?.facts ?? []), ["My part", PART[work.type] ?? work.type], ["Status", STATUS[work.status] ?? work.status]];
+  const story = told
+    ? [["The need", told.need], ["The solution", told.solution], ["The result", told.result]]
+    : [["About", work.longDescription ?? work.description]];
+  const screens = told?.screens ?? [];
+  // what is not told with a screen
+  const features = work.features.filter((text) => !screens.some(([, , , begins]) => begins && text.startsWith(begins)));
+  const window = { name, dim, address: work.demo ? new URL(work.demo).host : `${name}, ${work.brief}` };
 
-  useEffect(() => {
-    const el = page.current!;
-    const { left, bleed, light, shots } = work;
-    const stop = paintPictures(
-      [...el.querySelectorAll<HTMLElement>(".pp-painted")].map((el, i) => ({ el, bleed, light, left: !i && left, shots: i ? [parts[i - 1].shot] : shots })),
-    );
-    const seen = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("is-seen")), { threshold: 0.3 });
-    seen.observe(el.querySelector(".pp-first")!);
-    warmUp();
-    return () => {
-      stop();
-      seen.disconnect();
-    };
-  }, [work, parts]);
+  useEffect(warmUp, []);
 
   return (
-    <main className="pp pp-project" ref={page}>
+    <main className="pp pp-project">
       <header>
         <button type="button" onClick={() => onClose("projects")}>
           <ArrowLeft aria-hidden="true" /> All projects
@@ -49,9 +38,9 @@ export const ProjectPage = ({ work, onOpen, onClose }: Open & { work: Work; onCl
           Let’s talk <ArrowUpRight aria-hidden="true" />
         </button>
       </header>
-      <div className="pp-opening" style={{ "--n": work.name.length + work.what.length + 2 } as CSSProperties}>
+      <div className="pp-opening" style={{ "--n": name.length + work.what.length + 2 } as CSSProperties}>
         <h1>
-          <b>{whole(work.name)}</b>{" "}
+          <b>{whole(name)}</b>{" "}
           <span>
             {whole(work.what)}
             <i>.</i>
@@ -62,7 +51,7 @@ export const ProjectPage = ({ work, onOpen, onClose }: Open & { work: Work; onCl
           <p className="pp-buttons">
             {work.demo && (
               <a href={work.demo} target="_blank" rel="noopener noreferrer">
-                Live demo <ArrowUpRight aria-hidden="true" />
+                Open the live site <ArrowUpRight aria-hidden="true" />
               </a>
             )}
             {work.github && (
@@ -73,59 +62,75 @@ export const ProjectPage = ({ work, onOpen, onClose }: Open & { work: Work; onCl
           </p>
         )}
       </div>
-      <div className="pp-first">
-        <Painted src={work.shots[0]} alt={`${work.name}, screenshot`} left={work.left} />
-        {work.mobile && (
-          <div className="pp-phone">
-            <img src={work.mobile} alt={`${work.name} on a phone`} decoding="async" />
+      <div className={work.mobile ? "pp-devices" : "pp-devices is-alone"}>
+        <Laptop src={work.shot} alt={`${name} on a laptop`} first {...window} />
+        {work.mobile && <Phone src={work.mobile} alt={`${name} on a phone`} dim={dim} first />}
+      </div>
+      <dl className="pp-facts">
+        {facts.map(([what, fact]) => (
+          <div key={what}>
+            <dt>{what}</dt>
+            <dd>{whole(fact)}</dd>
           </div>
-        )}
-      </div>
+        ))}
+      </dl>
       <div className="pp-story">
-        <div>
-          <p>{whole(first)}</p>
-          {!!more.length && <p>{whole(more.join(" "))}</p>}
-        </div>
-        <dl>
-          <dt>Type</dt>
-          <dd>{work.type}</dd>
-          <dt>Status</dt>
-          <dd>{work.status}</dd>
-          {!!work.technologies.length && (
-            <>
-              <dt>Built with</dt>
-              <dd>{whole(work.technologies.join(", "))}</dd>
-            </>
-          )}
-        </dl>
+        {story.map(([title, text]) => (
+          <section key={title}>
+            <h2>{title}</h2>
+            <p>{whole(text)}</p>
+          </section>
+        ))}
       </div>
-      {!!parts.length && (
-        <ol className="pp-close">
-          {parts.map(({ shot, feature }) => (
+      {!!screens.length && (
+        <ol className="pp-screens">
+          {screens.map(([shot, title, text]) => (
             <li key={shot}>
-              <Painted src={shot} alt={`${work.name}, screenshot of this feature`} />
-              <h2>{whole(feature)}</h2>
+              <Laptop src={file(shot)} alt={`${name}, ${title}`} {...window} />
+              <div>
+                <h2>{whole(title)}</h2>
+                <p>{whole(text)}</p>
+              </div>
             </li>
           ))}
         </ol>
       )}
-      <div className="pp-features">
-        <h2>{parts.length ? "And it also has" : "Key features"}</h2>
-        <ul>
-          {rest.map((text) => (
-            <li key={text}>{whole(text)}</li>
-          ))}
-        </ul>
+      <div className="pp-more">
+        <section>
+          <h2>{screens.length ? "What else it does" : "What it does"}</h2>
+          <ul>
+            {features.map((text) => (
+              <li key={text}>{whole(text)}</li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <h2>How it is built</h2>
+          <dl>
+            {layers(work.technologies).map((layer) => (
+              <div key={layer.name}>
+                <dt>
+                  {layer.name}
+                  <small>{layer.text}</small>
+                </dt>
+                <dd>
+                  {layer.with.map((text) => (
+                    <span key={text}>{whole(text)}</span>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       </div>
       <ProjectLink slug={next.slug} onOpen={onOpen} className="pp-next">
         <span>
           <small>Next project</small>
-          <b style={{ "--n": next.name.length } as CSSProperties}>
-            {whole(next.name)} <ArrowRight aria-hidden="true" />
-          </b>
-          <span>{whole(next.what)}</span>
+          <strong>
+            <b>{whole(next.name)}</b> {whole(next.what)}
+          </strong>
         </span>
-        <img src={next.shots[0]} alt="" loading="lazy" decoding="async" className={next.left ? "is-left" : ""} />
+        <ArrowUpRight aria-hidden="true" />
       </ProjectLink>
     </main>
   );

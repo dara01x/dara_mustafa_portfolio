@@ -5,13 +5,12 @@ import { trace, type Knot, type Line } from "./stroke";
 const VERTEX = `#version 300 es
 precision highp float;
 layout(location=0) in vec2 place;layout(location=1) in vec2 along;
-uniform vec2 whole;uniform float move;out vec2 at;out vec2 spot;
-void main(){at=along;spot=place+vec2(move,0.);gl_Position=vec4(spot/whole*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);}`;
+uniform vec2 whole;uniform float move;out vec2 at;
+void main(){at=along;vec2 spot=place+vec2(move,0.);gl_Position=vec4(spot/whole*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);}`;
 const FRAGMENT = `#version 300 es
 precision highp float;
 uniform float from;uniform float to;uniform float unit;uniform float shift;uniform float full;
-uniform sampler2D pic;uniform vec4 box;uniform float level;
-in vec2 at;in vec2 spot;out vec4 color;
+in vec2 at;out vec4 color;
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float noise(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
 void main(){
@@ -30,9 +29,7 @@ void main(){
   if(tip) rough=((hair-.5)*.10+(noise(vec2(v*3.4+shift*.13,2.5))-.5)*.10+(noise(vec2(v*9.+shift*.31,5.5))-.5)*.06)*unit;
   float a=smoothstep(0.,.10,edge)*wet*smoothstep(0.,unit*.012,to+rough-at.x)*smoothstep(0.,unit*.012,at.x-from-rough);
   if(a<.003) discard;
-  vec3 c;
-  if(box.z>0.) c=textureLod(pic,clamp((spot-box.xy)/box.zw,.003,.997),level).rgb;
-  else c=mix(vec3(1.,.42,.05),vec3(.95,.32,.0),noise(vec2(v*20.,k*4.+3.))*.8);
+  vec3 c=mix(vec3(1.,.42,.05),vec3(.95,.32,.0),noise(vec2(v*20.,k*4.+3.))*.8);
   color=vec4(c*a,a);
 }`;
 export interface Stroke {
@@ -43,21 +40,8 @@ export interface Stroke {
   /** The length after which the hairs of the brush change: more for a wider brush. */
   unit: number;
 }
-export interface Picture {
-  texture: WebGLTexture;
-  w: number;
-  h: number;
-}
-export type Box = [number, number, number, number];
-/** Where a picture goes so that it fills this box, from its top on; "left" shows its left side where it is too wide. */
-export const cover = (p: Picture, [x, y, w, h]: Box, left = false): Box => {
-  const k = Math.max(w / p.w, h / p.h);
-  return [left ? x : x + (w - p.w * k) / 2, y, p.w * k, p.h * k];
-};
+type Box = [number, number, number, number];
 interface Look {
-  /** Paints this picture, at this place, in place of orange. */
-  picture?: Picture | null;
-  box?: Box;
   from?: number;
   to?: number;
   /** Moves the hairs along the line. */
@@ -79,14 +63,13 @@ export const preparePaint = async (canvas: HTMLCanvasElement, onBack: () => void
   if (started) await compiled(started.g, started.brush.program);
   return createPaint(canvas, onBack, started);
 };
-/** Paints on this canvas. Null: not possible here. `onBack`: the graphics card had dropped everything, so strokes and
- * pictures must be made again. */
+/** Paints on this canvas. Null: not possible here. `onBack`: the graphics card had dropped everything, so strokes
+ * must be made again. */
 export const createPaint = (canvas: HTMLCanvasElement, onBack: () => void, started = startPaint(canvas)) => {
   if (!started) return null;
   const { g } = started;
   const card = g.getExtension("WEBGL_debug_renderer_info");
   let { brush } = started;
-  let whole = [1, 1];
   const setUp = () => {
     brush.check();
     g.useProgram(brush.program);
@@ -113,28 +96,7 @@ export const createPaint = (canvas: HTMLCanvasElement, onBack: () => void, start
       canvas.width = Math.round(w * density);
       canvas.height = Math.round(h * density);
       g.viewport(0, 0, canvas.width, canvas.height);
-      whole = [w, h];
       g.uniform2f(brush.at("whole"), w, h);
-    },
-    /** Loads a picture for painting with. */
-    async picture(src: string): Promise<Picture | null> {
-      try {
-        const answer = await fetch(src);
-        if (!answer.ok) return null;
-        const image = await createImageBitmap(await answer.blob());
-        if (g.isContextLost()) return null;
-        const texture = g.createTexture()!;
-        g.bindTexture(g.TEXTURE_2D, texture);
-        g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, image);
-        g.generateMipmap(g.TEXTURE_2D);
-        g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
-        for (const side of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, side, g.CLAMP_TO_EDGE);
-        const { width: w, height: h } = image;
-        image.close();
-        return { texture, w, h };
-      } catch {
-        return null;
-      }
     },
     /** `unit`: the length after which the hairs of the brush change; more for a wider brush. */
     lay(knots: Knot[], unit = Math.max(...knots.map((k) => k[2])) * 47): Stroke {
@@ -156,16 +118,10 @@ export const createPaint = (canvas: HTMLCanvasElement, onBack: () => void, start
       }
     },
     clear: () => g.clear(g.COLOR_BUFFER_BIT),
-    draw(s: Stroke, { from = -1e6, to = 1e6, shift = 0, full = 0, x = 0, picture, box }: Look = {}) {
+    draw(s: Stroke, { from = -1e6, to = 1e6, shift = 0, full = 0, x = 0 }: Look = {}) {
       if (to <= from) return;
       g.bindVertexArray(s.shape);
       for (const [name, value] of Object.entries({ from, to, unit: s.unit, shift, full, move: x })) g.uniform1f(brush.at(name), value);
-      const place: Box = picture && box ? box : [0, 0, 0, 0];
-      g.uniform4f(brush.at("box"), ...place);
-      if (picture && box) {
-        g.uniform1f(brush.at("level"), Math.max(0, Math.log2((picture.w / box[2]) * (whole[0] / canvas.width)) - 0.35));
-        g.bindTexture(g.TEXTURE_2D, picture.texture);
-      }
       g.drawArrays(g.TRIANGLE_STRIP, 0, s.line.points.length * 2);
     },
     dispose: () => {
