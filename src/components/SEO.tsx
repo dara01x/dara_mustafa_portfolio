@@ -46,7 +46,7 @@ export const SEO = ({
     // Update Open Graph image
     const ogImageMeta = document.querySelector('meta[property="og:image"]');
     if (ogImageMeta) {
-      ogImageMeta.setAttribute('content', `${canonicalUrl}${ogImage}`);
+      ogImageMeta.setAttribute('content', new URL(ogImage, canonicalUrl).href);
     }
 
     // Update Twitter title
@@ -64,7 +64,7 @@ export const SEO = ({
     // Update Twitter image
     const twitterImage = document.querySelector('meta[property="twitter:image"]');
     if (twitterImage) {
-      twitterImage.setAttribute('content', `${canonicalUrl}${ogImage}`);
+      twitterImage.setAttribute('content', new URL(ogImage, canonicalUrl).href);
     }
 
     // Update canonical URL

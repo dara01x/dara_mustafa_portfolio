@@ -913,9 +913,6 @@ html body {
 .pp-project > header button:hover {
   color: #c74600;
 }
-.pp-project > .pp-title {
-  padding: 18vh var(--edge) 0;
-}
 .pp-opening {
   padding: clamp(20px, 5.5svh, 60px) var(--edge) 0;
   text-align: center;
@@ -949,7 +946,7 @@ html body {
   gap: 12px;
   margin-top: 22px;
 }
-.pp-buttons a {
+.pp-buttons :is(a, button) {
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
@@ -966,7 +963,7 @@ html body {
   background: none;
   box-shadow: inset 0 0 0 2px var(--ink);
 }
-.pp-buttons a:hover {
+.pp-buttons :is(a, button):hover {
   background: var(--ink);
   color: var(--paper);
 }
@@ -1992,4 +1989,60 @@ html body {
   .pp .pp-mark {
     animation: none;
   }
+}
+
+/* ------------------------------------------------------- an address that leads nowhere (Lost.tsx) */
+.pp-lost {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding-block: 32px;
+  overflow: clip;
+}
+.pp-404 {
+  --size: min(33vw, 42svh, 400px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: italic 850 var(--size) / 1 "Archivo", system-ui, sans-serif;
+  font-stretch: 125%;
+}
+.pp-404 > span {
+  position: relative;
+  width: 1em;
+  height: 1em;
+  margin: 0 -0.05em;
+}
+/* the plain ring, where nothing can be painted */
+.pp-404 > span:not(.is-ready)::before {
+  content: "";
+  position: absolute;
+  inset: 5%;
+  border: 0.15em solid var(--orange);
+  border-radius: 50%;
+}
+.pp-404 canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pp-404 .pp-cursor {
+  width: clamp(48px, 0.25em, 100px);
+}
+.pp-404 .pp-cursor text {
+  font: 750 15.5px "Albert Sans", system-ui, sans-serif;
+  font-stretch: 100%;
+}
+.pp-lost .pp-title {
+  max-width: none;
+  margin-top: clamp(14px, 4svh, 44px);
+  font-size: min(9vw, 11svh, 58px);
+}
+.pp-lost h1 {
+  white-space: nowrap;
+}
+.pp-lost .pp-title p {
+  margin-top: 0.7em;
 }

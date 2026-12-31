@@ -1,6 +1,6 @@
 import { useLayoutEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { Lost } from "@/components/pages/Lost";
 import { ProjectPage } from "@/components/pages/ProjectPage";
 import { paintOver } from "@/components/pages/wipe";
 import { works } from "@/components/pages/works";
@@ -18,16 +18,10 @@ export const ProjectDetail = () => {
 
   if (!project)
     return (
-      <main className="pp pp-project">
-        <header>
-          <button type="button" onClick={() => goHome("projects")}>
-            <ArrowLeft aria-hidden="true" /> All projects
-          </button>
-        </header>
-        <div className="pp-title">
-          <h1>Project not found</h1>
-        </div>
-      </main>
+      <>
+        <SEO title="Project not found - Dara Mustafa" />
+        <Lost what="Project" back="All projects" onBack={() => goHome("projects")} />
+      </>
     );
   return (
     <>

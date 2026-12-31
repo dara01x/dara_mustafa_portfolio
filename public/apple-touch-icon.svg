@@ -1,10 +1,4 @@
-<svg width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="grad180" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#6366f1;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
-    </linearGradient>
-  </defs>
-  <circle cx="90" cy="90" r="90" fill="url(#grad180)"/>
-  <text x="90" y="110" font-family="Arial, sans-serif" font-size="70" font-weight="bold" text-anchor="middle" fill="white">DM</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="0" fill="#ff6405"/>
+  <path fill="#0b0a0a" fill-rule="evenodd" transform="translate(9.00 22.68) scale(0.04236)" d="M232 0H652L720 165L902 0H1086L877 440H722L827 210L644 357L594 210L505 390Q492 412 470 420L402 440H0ZM312 118L215 325H372L470 118Z"/>
 </svg>
