@@ -30,7 +30,7 @@ const Board = ({ group, onOpen }: Open & { group: (typeof groups)[number] }) => 
       <h3 id={`projects-${group.id}`} ref={title}>
         {group.name}
       </h3>
-      <ul className={count % 2 ? "is-odd" : undefined} style={{ "--columns": COLUMNS[count] ?? 4 } as CSSProperties}>
+      <ul className={count === 7 ? "is-odd is-seven" : count % 2 ? "is-odd" : undefined} style={{ "--columns": COLUMNS[count] ?? 4 } as CSSProperties}>
         {group.works.map((work) => (
           <li key={work.slug}>
             <ProjectLink slug={work.slug} onOpen={onOpen}>

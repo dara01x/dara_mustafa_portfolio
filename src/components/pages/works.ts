@@ -94,15 +94,6 @@ const LOOKS: Record<string, Look> = {
     mobile: "phone-wan-hotel",
     left: true,
   },
-  "wan-hotel-mini-bar": {
-    shots: ["wan-minibar", "wan-minibar-1", "wan-minibar-2"],
-    parts: [
-      ["wan-minibar-1", "Products with price"],
-      ["wan-minibar-2", "Reports over seven"],
-    ],
-    mobile: "phone-wan-minibar",
-    light: true,
-  },
   "wan-hotel-inventory": {
     shots: ["wan-inventory", "wan-inventory-1", "wan-inventory-2"],
     parts: [["wan-inventory-2", "Take several items"]],

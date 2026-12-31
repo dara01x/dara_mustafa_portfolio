@@ -104,14 +104,6 @@ Features: In-house list filtered by status, room type and date; Check-in with gu
 Details: https://daramustafa.dev/#/project/wan-hotel
 Status: Production
 
-### Wan Hotel Mini Bar — Point of sale
-Type: Full-Stack
-Description: A touch till for the hotel's mini bar, in Badini Kurdish and Arabic.
-Tech: 
-Features: Products with price, quantity and a warning when stock runs low; Reports over seven and thirty days, split into cash and FIB; One-tap sales with categories and a basket that is always in view; Discounts on a single item or on the whole basket
-Details: https://daramustafa.dev/#/project/wan-hotel-mini-bar
-Status: Production
-
 ### Wan Hotel Inventory — Stock system
 Type: Full-Stack
 Description: Stock for housekeeping, laundry, the mini bar and the restaurant, with a full history.
@@ -228,7 +220,7 @@ Projects: Companies & teams
 ### Gulsher Group — Corporate & Operations Platform
 Type: Full-Stack Web Application
 Description: Corporate web platform with a full internal operations suite for a multi-sector business group.
-Tech: Next.js, TypeScript, Node.js, PostgreSQL, Tailwind CSS
+Tech: React, Express.js, Firebase, Next.js, TypeScript, Tailwind CSS
 Features: HR and employee management, leave tracking, payment tracking, role-based access control
 Demo: https://gulshergroup.com/
 Details: https://daramustafa.dev/#/project/gulsher-group-platform
