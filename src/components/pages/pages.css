@@ -715,6 +715,12 @@ html body {
 .pp-projects .pp-title {
   max-width: none;
   padding: 0 20px;
+  font-size: min(10.4vw, 58px);
+}
+@media (min-width: 1000px) {
+  .pp-projects .pp-title {
+    font-size: clamp(38px, 4.8vw, 80px); /* as on the other pages */
+  }
 }
 .pp-boards {
   display: grid;

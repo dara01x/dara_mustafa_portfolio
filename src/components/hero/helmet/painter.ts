@@ -379,8 +379,18 @@ void main(){
   color=vec4(c*a,a);
 }`;
 
+/** The hero and the about page both need it, at about the same time: it is downloaded once. */
+let download: Promise<ArrayBuffer> | undefined;
+const loadFile = () =>
+  (download ??= fetch(shapeUrl)
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${r.status}`))))
+    .catch((error) => {
+      download = undefined; // the next one may try again
+      throw error;
+    }));
+
 const loadShape = async () => {
-  const [file] = await Promise.all([fetch(shapeUrl).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${r.status}`)))), MeshoptDecoder.ready]);
+  const [file] = await Promise.all([loadFile(), MeshoptDecoder.ready]);
   const start = 4 + new DataView(file).getUint32(0, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, start - 4))) as {
     size: number;

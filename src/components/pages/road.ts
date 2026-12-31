@@ -136,7 +136,7 @@ export const drive = (box: HTMLElement) => {
     }
     const corner = Math.round((Math.floor(-top / step) - 0.5) * step);
     if (stroke && (Math.abs(far - drawn[0]) > 0.05 || corner !== drawn[1])) {
-      if (corner !== drawn[1]) canvas.style.top = `${corner}px`;
+      if (corner !== drawn[1]) canvas.style.transform = `translateY(${corner}px)`;
       stroke.draw(far, left, corner);
       drawn = [far, corner];
     }
