@@ -1,6 +1,6 @@
 # Dara Mustafa Saleem — Software Developer & AI Engineer
 # llms.txt — Context file for AI language models
-# Last updated: 2026-09-08
+# Last updated: 2026-12-31
 # Website: https://daramustafa.dev
 
 ## Identity
@@ -92,7 +92,214 @@ Institution: University of Duhok, Faculty of Engineering
 Location: Duhok, Kurdistan Region, Iraq
 Period: September 2020 – July 2025
 
-## Key Projects
+## Projects
+
+Projects: Hotels & food
+
+### Wan Hotel — Front desk & revenue
+Type: Full-Stack
+Description: The hotel's front desk: check-ins, extensions, payments and refunds, in dinars and dollars.
+Tech: React, TypeScript, Vite, Tailwind CSS, Node.js, Express.js, Firebase
+Features: In-house list filtered by status, room type and date; Check-in with guest, room, deposit and booking source; Extensions and early departures without rewriting a payment; Dinars and dollars totalled apart, from the entry to the dashboard
+Details: https://daramustafa.dev/#/project/wan-hotel
+Status: Production
+
+### Wan Hotel Mini Bar — Point of sale
+Type: Full-Stack
+Description: A touch till for the hotel's mini bar, in Badini Kurdish and Arabic.
+Tech: 
+Features: Products with price, quantity and a warning when stock runs low; Reports over seven and thirty days, split into cash and FIB; One-tap sales with categories and a basket that is always in view; Discounts on a single item or on the whole basket
+Details: https://daramustafa.dev/#/project/wan-hotel-mini-bar
+Status: Production
+
+### Wan Hotel Inventory — Stock system
+Type: Full-Stack
+Description: Stock for housekeeping, laundry, the mini bar and the restaurant, with a full history.
+Tech: React, TypeScript, Vite, Tailwind CSS, Node.js, Express.js, Firebase
+Features: Take several items at once, with the name of who took them; Four sections: housekeeping, laundry, mini bar and restaurant; Every movement saved with the number before and after; Mistakes undone with a reason, never deleted
+Details: https://daramustafa.dev/#/project/wan-hotel-inventory
+Status: Production
+
+### Wan Hotel Guide — Guest concierge app
+Type: Full-Stack
+Description: A pocket guide for hotel guests: places, food, itineraries and services, in four languages.
+Tech: React, TypeScript, TanStack Start, Vite, Tailwind CSS
+Features: Hotel services, all in one place; Opens from a QR code, with nothing to download; Places, food and ready-made itineraries; Arabic, Kurdish, English and Turkish
+Details: https://daramustafa.dev/#/project/wan-hotel-guide
+Status: Completed
+
+### Wan Lounge — Digital menu
+Type: Full-Stack
+Description: The lounge's menu in three languages, with guest reviews and its own admin side.
+Tech: React, TypeScript, Vite, Tailwind CSS, Firebase, Framer Motion
+Features: Food, sweets, drinks and shisha in clear categories; Admin side for dishes, pictures, prices and backups; English, Arabic and Badini Kurdish without a jump in the layout; Reviews with one to five stars and comments
+Demo: https://wanlounge.com/
+Details: https://daramustafa.dev/#/project/wan-lounge
+Status: Production
+
+### AIS — School cafeteria system
+Type: Full-Stack
+Description: Meal cards for a school: scan the card, see the student's photo, serve the meal.
+Tech: React, TypeScript, Vite, Tailwind CSS, Node.js, Express.js, Firebase, jsQR
+Features: Card scanner that runs in the phone's browser, with search by name for a forgotten card; Allowed, denied or already served, each in one full-screen colour; Works without internet and syncs when it is back; Monthly subscriptions, with exempt students marked
+Details: https://daramustafa.dev/#/project/ais-cafeteria
+Status: Production
+
+### Business Lounge Cafe — Digital menu
+Type: Frontend
+Description: A searchable menu for a coffee shop, made for phones.
+Tech: HTML5, CSS3, JavaScript
+Features: Search that filters while typing; Fourteen drink categories, desserts and hookah; A picture for every category; Made for phones first
+Demo: https://dara01x.github.io/business-lounge-cafe-menu/
+GitHub: https://github.com/dara01x/business-lounge-cafe-menu
+Details: https://daramustafa.dev/#/project/business-lounge-cafe
+Status: Production
+
+### Vonex Housekeeping — Hotel cleaning board
+Type: Full-Stack
+Description: Rooms, tasks and inspections for hotel housekeeping, on one live board.
+Tech: React, TypeScript, Vite, Tailwind CSS, Firebase, Recharts
+Features: Task board by room and floor, from dirty to clean; Staff list with floors and current tasks; A room is clean only after a supervisor's inspection; Large buttons for staff on the move
+Details: https://daramustafa.dev/#/project/vonex-housekeeping
+Status: Completed
+
+Projects: Shops & services
+
+### Shaheen Oil — Station accounts
+Type: Full-Stack
+Description: Daily accounts for a fuel station: fuel, cash, debts and shortfalls, day by day.
+Tech: React, TypeScript, Vite, Tailwind CSS, Node.js, Express.js, Firebase, ExcelJS
+Features: Fuel check: litres times price, compared with what was due; Debts of attendants and companies, each marked paid on its own; Calendar with every day entered, missing or short; Shortfalls and surpluses kept apart, never netted
+Details: https://daramustafa.dev/#/project/shaheen-oil
+Status: Production
+
+### Shaheen Carwash System
+Type: Full-Stack
+Description: One system for a car wash and its market, which keeps selling without internet.
+Tech: React, TypeScript, Vite, TanStack Start, Tailwind CSS, Dexie, Firebase, Electron
+Features: Car wash counter with a number plate scanner; Reports for sales, costs, profit and margin, with cash and FIB apart; Products with cost, price, stock and expiry date; Touch and barcode sales with printed receipts
+Details: https://daramustafa.dev/#/project/shaheen-carwash
+Status: Production
+
+### Deutschland Boutique — Fashion store system
+Type: Full-Stack
+Description: The till, the staff's iPads and the owner's reports, all on one live shop.
+Tech: React, TypeScript, Vite, TanStack Router, Tailwind CSS, Supabase, Electron, ExcelJS
+Features: Till that keeps selling without internet; iPads for the staff, to scan items on the shop floor; Cashbox, returns, debts and expenses for every shift; Owner's reports on the same live data, with Excel export
+Details: https://daramustafa.dev/#/project/deutschland-boutique
+Status: In development
+
+### A.M.B Barber Shop — Online booking
+Type: Full-Stack
+Description: Book a barber in four short steps, with only the times that are really free.
+Tech: React, TypeScript, TanStack Start, Vite, Tailwind CSS, Firebase, Framer Motion
+Features: Four steps: barber, day, time and details; Barber dashboard with today, requests and the schedule; Only the times that are still free; A WhatsApp message ready when an appointment is cancelled
+Details: https://daramustafa.dev/#/project/amb-barber-shop
+Status: Production
+
+Projects: Property & cars
+
+### Fast Aqar — Real Estate Portal
+Type: Full-Stack Web Application
+Description: Real estate management portal with Mapbox mapping and property boundary drawing.
+Tech: Next.js, TypeScript, Tailwind CSS, Firebase, Firestore, Mapbox GL, Formik, Yup
+Features: CRUD, RBAC, search/filters, interactive Mapbox mapping with boundary drawing, image watermarking
+Details: https://daramustafa.dev/#/project/fastaqar-portal-v2
+Status: Completed
+
+### Azeen — Real estate portal
+Type: Full-Stack
+Description: Properties, projects and clients of a real estate company, on a map.
+Tech: Next.js, React, TypeScript, Tailwind CSS, Firebase, MapLibre, Zod
+Features: Areas drawn by hand on the map; Properties, projects and units in one place; Clients, users and their rights; Property types and features that the office changes itself
+Details: https://daramustafa.dev/#/project/azeen
+Status: Completed
+
+### DealerFlow — Car dealer system
+Type: Full-Stack
+Description: Cars, customers and contracts for car dealers, each with their own space.
+Tech: React, TypeScript, Vite, Tailwind CSS, Firebase, Recharts
+Features: Cars with plate, mileage, price and status; Contracts for cash and instalments; Customers, kept once and used in every contract; A separate space for every dealer, with a subscription
+Details: https://daramustafa.dev/#/project/dealerflow
+Status: Completed
+
+Projects: Companies & teams
+
+### Gulsher Group — Corporate & Operations Platform
+Type: Full-Stack Web Application
+Description: Corporate web platform with a full internal operations suite for a multi-sector business group.
+Tech: Next.js, TypeScript, Node.js, PostgreSQL, Tailwind CSS
+Features: HR and employee management, leave tracking, payment tracking, role-based access control
+Demo: https://gulshergroup.com/
+Details: https://daramustafa.dev/#/project/gulsher-group-platform
+Status: Production
+
+### Gulsher HR — Employee system
+Type: Full-Stack
+Description: Employees, contracts, leave and attendance for a group with eleven branches.
+Tech: React, TypeScript, Vite, Tailwind CSS, Node.js, Express.js, Firebase, Recharts, ExcelJS
+Features: Employee register with contract, hours and days off; Recruitment, from the application to the new employee; Attendance from fingerprint devices, checked before it is saved; Leave approved in two stages, by the supervisor and HR
+Details: https://daramustafa.dev/#/project/gulsher-hr
+Status: Production
+
+### Gulsher Legal — Contract system
+Type: Full-Stack
+Description: Contracts from templates, with a clause library and every version kept.
+Tech: React, TypeScript, Vite, Tailwind CSS, Node.js, Express.js, Firebase
+Features: Templates the lawyer writes without a developer; Companies and people kept once, with employees from the HR system; Clause library: one edit reaches every template; Clauses that appear only when they are needed
+Details: https://daramustafa.dev/#/project/gulsher-legal
+Status: Production
+
+### Gulsher Supply Chain — Suppliers & prices
+Type: Full-Stack
+Description: Every branch's suppliers, items and prices in one directory.
+Tech: React, TypeScript, Vite, Tailwind CSS, Node.js, Express.js, Firebase
+Features: Branches, each with its own categories and items; Suppliers kept once for the whole group, and searchable; Prices per supplier, with the cheapest first; Orders with an estimate from the listed prices
+Details: https://daramustafa.dev/#/project/gulsher-supply-chain
+Status: Production
+
+### Nawafith Alemaar — Smart meter operations
+Type: Full-Stack
+Description: Smart meter installation, from the plan in the office to the control room.
+Tech: React, TypeScript, Vite, Tailwind CSS, Supabase, PostgreSQL, MapLibre, PWA
+Features: Map of all meters, coloured by their status; Field app for phones that works without internet; Plans with date, team, feeder and target; Office review with automatic checks
+Details: https://daramustafa.dev/#/project/nawafith-alemaar
+Status: In development
+
+### Vonex — Agency website
+Type: Frontend
+Description: The website of a branding, software and media agency, with its case studies.
+Tech: React, TypeScript, Vite, Tailwind CSS, GSAP, Three.js, Framer Motion
+Features: 3D opening scene with the agency's logo; Three areas: agency, labs and studio; A case study for every project; Movement that follows the scrolling
+Demo: https://vonexagency.com/
+Details: https://daramustafa.dev/#/project/vonex
+Status: Production
+
+### Vonex Agency CRM — Clients & invoices
+Type: Full-Stack
+Description: Clients, invoices, expenses and monthly reports of an agency.
+Tech: React, TypeScript, Vite, Tailwind CSS, Node.js, Express.js, Firebase, Recharts
+Features: Invoices with total, paid and open amounts; Analytics from the start to the end of the month, for each platform; Client book with monthly fees and services; Expenses by client, agency, employee or advertising
+Details: https://daramustafa.dev/#/project/vonex-agency-crm
+Status: Production
+
+### Vonex Sales — Offers & follow-ups
+Type: Full-Stack
+Description: Who to call today, what was offered and what comes next.
+Tech: React, TypeScript, Vite, Tailwind CSS, Node.js, Express.js, Firebase
+Features: Calendar with every open offer on its follow-up day; Products, each with its offers and their status; A list of who to call today; Boards for every product and company
+Details: https://daramustafa.dev/#/project/vonex-sales
+Status: Production
+
+### Vonex Flow — Team planning
+Type: Full-Stack
+Description: Tasks, calendars and reports for a creative team.
+Tech: React, TypeScript, Vite, Tailwind CSS, Firebase, FullCalendar, Recharts
+Features: Calendar where a task is moved to another day by dragging it; Board from to do to done, with a review in between; Roles that decide who can approve; Monthly reports with completed and returned tasks
+Details: https://daramustafa.dev/#/project/vonex-flow
+Status: Completed
+
+Projects: Health & education
 
 ### Hivi Hospital Management System
 Type: Full-Stack Web Application
@@ -110,6 +317,25 @@ Features: Ensemble model (AUC ~0.87), per-model probability breakdown, disease-s
 Details: https://daramustafa.dev/#/project/kurdray-xray-detection
 Status: Completed
 
+### Face Recognition Attendance System
+Type: AI/ML Application
+Description: Automated attendance tracking system using computer vision and face recognition.
+Tech: Python, Flask, OpenCV, Scikit-learn, SQLite
+GitHub: https://github.com/dara01x/Face-Recognition-Based-Attendance-System
+Details: https://daramustafa.dev/#/project/face-recognition-attendance-system
+Status: Completed
+
+### AI Course — Visual code examples
+Type: AI/ML
+Description: Thirty-nine small programs that draw what a machine learning lesson explains.
+Tech: Python, NumPy, pandas, Matplotlib, Scikit-learn
+Features: Clusters found by K-means, with the elbow that gives their number; Curves of different degrees, to see when a model fits too much; Chapter 1: data, training and measuring a model; Chapter 2: choosing and preparing features
+GitHub: https://github.com/dara01x/ai_course
+Details: https://daramustafa.dev/#/project/ai-course
+Status: Completed
+
+Projects: Own products
+
 ### K-Engineer — AI Engineering Career Platform
 Type: AI/ML Web Application
 Description: AI-powered engineering career platform with ATS resume generation, multimodal PDF CV scoring, and a real-time job marketplace.
@@ -119,31 +345,6 @@ Demo: https://k-engineer-hub.vercel.app/
 GitHub: https://github.com/dara01x/k-engineer
 Details: https://daramustafa.dev/#/project/k-engineer-career-platform
 Status: Production
-
-### Gulsher Group — Corporate & Operations Platform
-Type: Full-Stack Web Application
-Description: Corporate web platform with a full internal operations suite for a multi-sector business group.
-Tech: Next.js, TypeScript, Node.js, PostgreSQL, Tailwind CSS
-Features: HR and employee management, leave tracking, payment tracking, role-based access control
-Demo: https://gulshergroup.com/
-Details: https://daramustafa.dev/#/project/gulsher-group-platform
-Status: Production
-
-### Fast Aqar — Real Estate Portal
-Type: Full-Stack Web Application
-Description: Real estate management portal with Mapbox mapping and property boundary drawing.
-Tech: Next.js, TypeScript, Tailwind CSS, Firebase, Firestore, Mapbox GL, Formik, Yup
-Features: CRUD, RBAC, search/filters, interactive Mapbox mapping with boundary drawing, image watermarking
-Details: https://daramustafa.dev/#/project/fastaqar-portal-v2
-Status: Completed
-
-### Face Recognition Attendance System
-Type: AI/ML Application
-Description: Automated attendance tracking system using computer vision and face recognition.
-Tech: Python, Flask, OpenCV, Scikit-learn, SQLite
-GitHub: https://github.com/dara01x/Face-Recognition-Based-Attendance-System
-Details: https://daramustafa.dev/#/project/face-recognition-attendance-system
-Status: Completed
 
 ### Invonest — Professional Invoice Generator
 Type: Web Application

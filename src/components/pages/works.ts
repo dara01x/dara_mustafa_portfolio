@@ -149,11 +149,14 @@ const LOOKS: Record<string, Look> = {
     mobile: "phone-shaheen-oil",
     left: true,
   },
-  "shaheen-market": {
-    shots: ["shaheen-market", "shaheen-market-1", "shaheen-market-2"],
+  "shaheen-carwash": {
+    brief: "Car wash & shop till",
+    name: ["Shaheen Carwash", "System"],
+    shots: ["shaheen-carwash", "shaheen-carwash-1", "shaheen-carwash-2"],
     parts: [
-      ["shaheen-market-1", "Reports for sales"],
-      ["shaheen-market-2", "Products with cost"],
+      ["shaheen-carwash-1", "Reports for sales"],
+      ["shaheen-carwash-3", "Touch and barcode sales"],
+      ["shaheen-carwash-2", "Products with cost"],
     ],
     light: true,
   },
