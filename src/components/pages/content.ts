@@ -127,31 +127,36 @@ interface Client {
   name: string;
   field: string;
   /** Its shape in assets/clients.svg, which can take any colour. */
-  logo?: string;
-  /** Or a picture in its own colours. */
-  picture?: string;
+  logo: string;
   size: [number, number];
   /** Its width compared with the space for a logo, so that all of them look equally large. */
   wide: number;
 }
+/** In this order on the page. 24 of them fill the rows of four, three and two. */
 export const clients: Client[] = [
-  { name: "Algorithmics International Coding School", field: "Education", logo: "algorithmics", size: [1000, 362], wide: 0.86 },
+  { name: "Gulsher Group", field: "Business group", logo: "gulsher", size: [1000, 296], wide: 0.84 },
   { name: "Saziware Company", field: "Software company", logo: "saziware", size: [1000, 116], wide: 0.94 },
+  { name: "Algorithmics International Coding School", field: "Education", logo: "algorithmics", size: [1000, 362], wide: 0.86 },
+  { name: "Vonex", field: "Creative agency", logo: "vonex", size: [1000, 200], wide: 0.84 },
+  { name: "Shaheen Oil", field: "Fuel station", logo: "shaheen-oil", size: [1000, 155], wide: 0.94 },
+  { name: "Nawafith Alemaar", field: "General contracting", logo: "nawafith", size: [1000, 1039], wide: 0.54 },
+  { name: "Wan Hotel", field: "Hotel", logo: "wan-hotel", size: [1000, 997], wide: 0.55 },
   { name: "Ozkanlar Baskul Company", field: "Industrial", logo: "ozkanlar", size: [1000, 393], wide: 0.84 },
-  { name: "Environment Eagle Company", field: "Environmental", logo: "eagle", size: [1000, 449], wide: 0.82 },
-  { name: "Civic Company", field: "Civil services", logo: "civic", size: [1000, 253], wide: 0.88 },
-  { name: "Shar Real Estate", field: "Real estate", logo: "shar", size: [1000, 1566], wide: 0.34 },
-  {
-    name: "Ministry of Peshmerga Affairs",
-    field: "Government",
-    picture: "/small/logo-fixed-emblem-of-the-ministry-of-peshmerga-affairs.webp",
-    size: [182, 204],
-    wide: 0.46,
-  },
-  { name: "Jehan Company", field: "Advertisement", logo: "jehan", size: [1000, 839], wide: 0.56 },
+  { name: "Azeen", field: "Real estate", logo: "azeen", size: [1000, 360], wide: 0.78 },
+  { name: "Fast Aqar", field: "Real estate portal", logo: "fast-aqar", size: [1000, 1081], wide: 0.46 },
+  { name: "PLING Energy", field: "Energy drink", logo: "pling", size: [1000, 976], wide: 0.58 },
+  { name: "American International School", field: "Education", logo: "ais", size: [1000, 1000], wide: 0.58 },
+  { name: "Ministry of Peshmerga Affairs", field: "Government", logo: "peshmerga", size: [1000, 1123], wide: 0.5 },
+  { name: "Cafe De Caret", field: "Cafe", logo: "cafe-de-caret", size: [1000, 118], wide: 0.98 },
+  { name: "Deutschland Boutique", field: "Fashion store", logo: "deutschland", size: [1000, 764], wide: 0.62 },
+  { name: "Wan Lounge", field: "Lounge", logo: "wan-lounge", size: [1000, 957], wide: 0.46 },
+  { name: "Dasinya Private School", field: "Education", logo: "dasinya", size: [1000, 1158], wide: 0.52 },
   { name: "P2P Express", field: "Online shopping app", logo: "p2p", size: [1000, 878], wide: 0.5 },
-  { name: "Pexira Company", field: "Fitness app", logo: "pexira", size: [1000, 1369], wide: 0.37 },
+  { name: "A.M.B Barber Shop", field: "Barber", logo: "amb", size: [1000, 1041], wide: 0.52 },
+  { name: "Environment Eagle Company", field: "Environmental", logo: "eagle", size: [1000, 449], wide: 0.82 },
+  { name: "Jehan Company", field: "Advertisement", logo: "jehan", size: [1000, 839], wide: 0.56 },
   { name: "Huj Company", field: "Beauty online shop", logo: "huj", size: [1000, 406], wide: 0.94 },
+  { name: "Shar Real Estate", field: "Real estate", logo: "shar", size: [1000, 1566], wide: 0.34 },
   { name: "Business Lounge Cafe", field: "Coffee shop", logo: "lounge", size: [1000, 1170], wide: 0.42 },
 ];
 

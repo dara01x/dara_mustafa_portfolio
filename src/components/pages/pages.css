@@ -1295,7 +1295,7 @@ html body {
   margin-bottom: 12px;
   color: var(--text);
 }
-.pp-wall div > :is(svg, img) {
+.pp-wall div > svg {
   width: calc(var(--space) * var(--wide));
   height: auto;
   fill: currentColor;

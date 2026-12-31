@@ -39,17 +39,13 @@ export const Wall = () => {
     <div className="pp-wall" ref={box}>
       <canvas aria-hidden="true" />
       <ul>
-        {clients.map(({ name, field, logo, picture, size: [w, h], wide }) => (
+        {clients.map(({ name, field, logo, size: [w, h], wide }) => (
           // no classes from here: the drawing sets them
           <li key={name}>
             <div style={{ "--wide": wide } as CSSProperties}>
-              {picture ? (
-                <img src={picture} width={w} height={h} alt="" loading="lazy" decoding="async" />
-              ) : (
-                <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-                  {near && <use href={`${shapes}#${logo}`} />}
-                </svg>
-              )}
+              <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+                {near && <use href={`${shapes}#${logo}`} />}
+              </svg>
             </div>
             <b>{name}</b>
             {field}
