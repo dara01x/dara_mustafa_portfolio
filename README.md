@@ -1,133 +1,32 @@
-# 🚀 Dara Mustafa Saleem - Portfolio
+# Dara Mustafa: programmer and software developer in Duhok, Kurdistan, Iraq
 
-<div align="center">
+The source of **[daramustafa.dev](https://daramustafa.dev/)**, the portfolio of Dara Mustafa Saleem.
 
-![Portfolio Preview](https://img.shields.io/badge/Status-Live-brightgreen?style=for-the-badge)
-![React](https://img.shields.io/badge/React-18.3.1-61DAFB?style=for-the-badge&logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.8.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-5.4.19-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)
+I'm a software developer with 6+ years of experience and Chief Technology Officer at Gulsher Group in Duhok, in the
+Kurdistan Region of Iraq. I build web applications, business systems and AI tools.
 
-**A modern, high-performance portfolio website showcasing full-stack development expertise**
+- [About me and frequent questions](https://daramustafa.dev/about/), also in [Arabic](https://daramustafa.dev/ar/) and [Kurdish](https://daramustafa.dev/ku/)
+- [All 29 projects](https://daramustafa.dev/#projects), such as [Wan Hotel](https://daramustafa.dev/project/wan-hotel/), [Gulsher HR](https://daramustafa.dev/project/gulsher-hr/) and [KurdRay](https://daramustafa.dev/project/kurdray-xray-detection/)
+- [LinkedIn](https://www.linkedin.com/in/dara01/) and [email](mailto:Daramistefa30@gmail.com), for freelance projects, consulting and full-time roles
 
-[🌐 **Live Demo**](https://daramustafa.dev) • [📧 **Contact Me**](mailto:Daramistefa30@gmail.com) • [📄 **Resume**](https://daramustafa.dev/#hero)
+## How the site is built
 
-</div>
+React, TypeScript and Vite. The robot in the hero and the brush strokes are drawn with plain WebGL, without a 3D library.
+Every page is written out as complete HTML when the site is built, so it can be read without scripts too.
 
----
+```bash
+npm install
+npm run dev      # http://localhost:8080
+npm run build    # the finished site, in dist/
+```
 
-## 🎯 Overview
+| Where | What |
+| --- | --- |
+| `src/data/projects.ts`, `src/components/pages/cases.ts` | The projects and their stories |
+| `src/components/pages/content.ts` | The texts of the home page |
+| `src/components/pages/profiles.ts` | The page about me, in three languages |
+| `src/seo` | Titles, descriptions and facts for search engines |
+| `scripts/pages.mjs` | Writes the pages, the sitemap and `llms.txt` |
+| `public/og` | The pictures of shared links, 1200 × 630, one for each project |
 
-A professional portfolio website showcasing 5+ years of full-stack development experience in React, TypeScript, Node.js, and modern web technologies. This project demonstrates expertise in building scalable, performant, and user-friendly web applications.
-
-### 🌟 Highlights
-
-- **🎨 Modern Design**: Clean UI with dark/light theme switching and smooth animations
-- **⚡ Lightning Fast**: Optimized for Core Web Vitals with lazy loading and code splitting
-- **📱 Fully Responsive**: Mobile-first design that works flawlessly on all devices
-- **🔍 SEO Optimized**: Complete meta tags, Open Graph, structured data, sitemap, and Google Analytics
-- **📧 Functional Contact**: EmailJS integration for direct communication
-- **🚀 Production Ready**: Enterprise-level code quality with TypeScript and modern tooling
-
-## 🛠️ Tech Stack
-
-<table>
-<tr>
-<td align="center" width="25%">
-
-**Frontend Core**
-- React 18.3.1
-- TypeScript 5.8.3
-- Vite 5.4.19
-- Tailwind CSS 3.4.17
-
-</td>
-<td align="center" width="25%">
-
-**UI & Design**
-- shadcn/ui Components
-- Framer Motion
-- Lucide React Icons
-- Custom CSS Animations
-
-</td>
-<td align="center" width="25%">
-
-**Performance**
-- Code Splitting
-- Lazy Loading
-- Asset Optimization
-- Bundle Analysis
-
-</td>
-<td align="center" width="25%">
-
-**Development**
-- ESLint 9
-- Prettier
-- Git Hooks
-- GitHub Actions
-
-</td>
-</tr>
-</table>
-
-## ✨ Key Features
-
-### 🎨 **Modern Design System**
-- **Dark/Light Theme**: Seamless theme switching with system preference detection
-- **Gradient Backgrounds**: Custom CSS gradients and glassmorphism effects
-- **Matrix Rain Effect**: Interactive background animation with customizable particles
-- **Smooth Animations**: Micro-interactions powered by Framer Motion
-
-### 🚀 **Performance Optimizations**
-- **Lazy Loading**: Components and images load only when needed
-- **Code Splitting**: Automatic bundle splitting for optimal loading
-- **Image Optimization**: WebP format with fallbacks and progressive loading
-- **Asset Preloading**: Critical resources preloaded for faster initial paint
-
-### 📧 **Contact Integration**
-- **EmailJS Integration**: Functional contact form without backend server
-- **Form Validation**: Real-time validation with error handling
-- **Loading States**: Visual feedback with spinner during submission
-- **Toast Notifications**: Success/error messages for user feedback
-
-### 🔍 **SEO & Analytics**
-- **Meta Tags**: Complete Open Graph support for social media sharing
-- **Structured Data**: JSON-LD schema for better search visibility
-- **Google Analytics**: Integrated GA4 tracking for visitor insights
-- **Sitemap & Robots**: XML sitemap and robots.txt for search engines
-- **Custom Domain**: Configured with CNAME for daramustafa.dev
-
-## 📊 Performance Metrics
-
-- **Bundle Size**: ~173KB gzipped
-- **Lighthouse Score**: 95+ across all metrics
-- **Load Time**: < 2s on 3G connection
-- **First Contentful Paint**: < 1s
-
-## 🛠️ Technologies Used
-
-- **[React](https://react.dev/)** - Modern UI library
-- **[TypeScript](https://www.typescriptlang.org/)** - Type-safe JavaScript
-- **[Vite](https://vitejs.dev/)** - Next-generation build tool
-- **[Tailwind CSS](https://tailwindcss.com/)** - Utility-first CSS framework
-- **[shadcn/ui](https://ui.shadcn.com/)** - Beautiful component library
-- **[EmailJS](https://www.emailjs.com/)** - Email integration service
-- **[React Router](https://reactrouter.com/)** - Client-side routing
-- **[Lucide React](https://lucide.dev/)** - Icon library
-
----
-
-## 📞 Get In Touch
-
-<div align="center">
-
-[![Portfolio](https://img.shields.io/badge/Portfolio-FF5722?style=for-the-badge&logo=google-chrome&logoColor=white)](https://daramustafa.dev)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/dara01/)
-[![GitHub](https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/dara01x)
-[![Email](https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:Daramistefa30@gmail.com)
-
-**Available for freelance projects and full-time opportunities**
-
-</div>
+Every push to `main` is published with GitHub Pages.

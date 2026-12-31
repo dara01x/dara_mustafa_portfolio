@@ -3,7 +3,7 @@
 export const whole = (text: string) => text.replace(/-(?=\w)/g, "-\u2060");
 
 export const about = {
-  bio: "Software developer with 6+ years of experience building production-grade web applications and AI-powered systems.",
+  bio: "Software developer in Duhok, Kurdistan, with 6+ years of experience building production-grade web applications and AI-powered systems.",
   more: "I combine deep full-stack expertise, from React frontends to deep learning pipelines, with hands-on team leadership and a passion for teaching AI to the next generation.",
   now: ["CTO at Gulsher Group", "Duhok, Kurdistan, Iraq", "Available worldwide"],
   facts: [

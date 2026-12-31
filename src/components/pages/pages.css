@@ -753,7 +753,7 @@ html body {
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   gap: clamp(14px, 1.5vw, 22px);
 }
-.pp-board a {
+:is(.pp-board, .pp-chosen) a {
   display: block;
   padding: 6px 6px 11px;
   border-radius: 13px;
@@ -765,7 +765,7 @@ html body {
     background 0.12s,
     color 0.12s;
 }
-.pp-board img {
+:is(.pp-board, .pp-chosen) img {
   display: block;
   width: 100%;
   height: auto;
@@ -775,34 +775,34 @@ html body {
   background: #2a2624;
   object-fit: cover;
 }
-.pp-board :is(b, span) {
+:is(.pp-board, .pp-chosen) :is(b, span) {
   display: block;
   overflow: hidden;
   padding: 0 8px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.pp-board b {
+:is(.pp-board, .pp-chosen) b {
   font-weight: 700;
 }
-.pp-board span {
+:is(.pp-board, .pp-chosen) span {
   color: #cfc8c2;
   transition: color 0.12s;
 }
-.pp-board a:focus-visible {
+:is(.pp-board, .pp-chosen) a:focus-visible {
   outline-color: var(--ink);
   background: #fff;
   color: var(--ink);
 }
-.pp-board a:focus-visible span {
+:is(.pp-board, .pp-chosen) a:focus-visible span {
   color: var(--quiet);
 }
 @media (hover: hover) {
-  .pp-board a:hover {
+  :is(.pp-board, .pp-chosen) a:hover {
     background: #fff;
     color: var(--ink);
   }
-  .pp-board a:hover span {
+  :is(.pp-board, .pp-chosen) a:hover span {
     color: var(--quiet);
   }
 }
@@ -1352,6 +1352,93 @@ html body {
     padding: 0 16px;
   }
   .pp-more dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------------------------ who Dara is, in three languages */
+.pp-languages {
+  display: flex;
+  justify-content: center;
+  gap: 0 26px;
+  margin-top: 10px;
+}
+.pp-languages a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  transition: color 0.12s;
+}
+.pp-languages a[aria-current] {
+  color: #c74600;
+}
+.pp-profile > :is(.pp-chosen, .pp-asked) {
+  max-width: 1240px;
+  margin-inline: max(var(--margin), calc((100% - 1240px) / 2));
+}
+.pp-chosen ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 20px);
+  margin-top: clamp(16px, 1.6vw, 24px);
+}
+.pp-asked {
+  padding: clamp(44px, 5vw, 80px) 0 clamp(50px, 6vw, 96px);
+}
+.pp-asked > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(26px, 5vw, 80px);
+  margin-top: clamp(16px, 1.6vw, 24px);
+}
+.pp-asked > div > div {
+  padding: 22px 0 24px;
+  border-top: 1px solid #e2d8cd;
+}
+.pp-asked h3 {
+  font-size: clamp(18px, 1.35vw, 21px);
+}
+.pp-asked p {
+  margin-top: 8px;
+  color: #35312e;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+/* its letters are joined, and need more room above and below */
+.pp-profile[dir="rtl"] {
+  font-family: "Vazirmatn", "Albert Sans", system-ui, sans-serif;
+  line-height: 1.7;
+}
+.pp-profile[dir="rtl"] :is(h1, h2, h3, b, strong) {
+  letter-spacing: 0;
+}
+.pp-profile[dir="rtl"] h1 {
+  line-height: 1.35;
+}
+.pp-profile[dir="rtl"] :is(h2, h3, dd, strong) {
+  line-height: 1.45;
+}
+.pp-profile[dir="rtl"] p {
+  line-height: 1.75;
+}
+.pp-profile[dir="rtl"] svg {
+  transform: scaleX(-1);
+}
+.pp-profile[dir="rtl"] .pp-chosen b[dir="ltr"] {
+  text-align: right;
+}
+@media (max-width: 900px) {
+  .pp-chosen ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pp-chosen :is(b, span) {
+    white-space: normal;
+  }
+  .pp-chosen a {
+    height: 100%;
+  }
+  .pp-asked > div {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -2016,6 +2103,29 @@ html body {
   font-size: clamp(13px, 4vw, 15px);
   white-space: nowrap;
 }
+.pp-contact footer nav {
+  display: flex;
+  gap: 4px 22px;
+}
+.pp-contact footer nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  transition: color 0.12s;
+}
+@media (max-width: 620px) {
+  .pp-contact footer {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    padding-bottom: 6px;
+  }
+  .pp-contact footer nav {
+    order: -1;
+    flex-basis: 100%;
+    justify-content: center;
+  }
+}
 .pp-contact footer button {
   min-height: 44px;
   font-weight: 600;
@@ -2023,7 +2133,7 @@ html body {
 }
 @media (hover: hover) {
   .pp-ways a:hover,
-  .pp-contact footer button:hover {
+  .pp-contact footer :is(button, a):hover {
     color: #d94e00;
   }
 }

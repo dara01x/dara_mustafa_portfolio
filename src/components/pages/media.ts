@@ -12,4 +12,5 @@ export const useMedia = (query: string) =>
       [query],
     ),
     () => window.matchMedia(query).matches,
+    () => true, // in the pages that are written out when the site is built: as on a large window
   );

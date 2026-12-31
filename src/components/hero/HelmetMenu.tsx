@@ -113,7 +113,7 @@ export const HelmetMenu = () => {
         {helmetLinks.map(({ id, name, part }) => (
           <a
             key={id}
-            href="#/"
+            href={`#${id}`}
             aria-current={here === id || undefined}
             onClick={(e) => {
               e.preventDefault();

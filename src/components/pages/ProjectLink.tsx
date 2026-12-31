@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes } from "react";
+import { projectPath } from "@/seo/paths";
 
 export interface Open {
   /** Shows the page of a project. */
@@ -8,7 +9,7 @@ export interface Open {
 export const ProjectLink = ({ slug, onOpen, ...rest }: Open & { slug: string } & AnchorHTMLAttributes<HTMLAnchorElement>) => (
   <a
     {...rest}
-    href={`#/project/${slug}`}
+    href={projectPath(slug)}
     onClick={(e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();

@@ -17,6 +17,7 @@ import { Wall } from "./Wall";
 import { Wheel } from "./Wheel";
 import { about, contact, roles, whole } from "./content";
 import { useMedia } from "./media";
+import { profiles } from "./profiles";
 import { faces } from "./shows";
 import "./pages.css";
 
@@ -168,7 +169,7 @@ const ways = [
   { name: "LinkedIn", href: contact.linkedin, Icon: FaLinkedinIn },
   { name: "Résumé", href: resumePdf, file: "Dara_Mustafa_Resume.pdf", Icon: Download },
 ];
-export const ContactPage = ({ onSend }: { onSend: (form: FormData) => Promise<void> }) => (
+export const ContactPage = ({ onSend, onGo }: { onSend: (form: FormData) => Promise<void>; onGo: (path: string) => void }) => (
   <section id="contact" className="pp pp-contact">
     <Title strong="Get" light="in touch">
       Ready to discuss your next project or just want to say hello? I'd love to hear from you.
@@ -191,6 +192,22 @@ export const ContactPage = ({ onSend }: { onSend: (form: FormData) => Promise<vo
     </ul>
     <footer>
       <span>© 2026 Dara Mustafa Saleem</span>
+      <nav aria-label="About Dara Mustafa">
+        {profiles.map(({ lang, path, label }) => (
+          <a
+            key={lang}
+            href={path}
+            hrefLang={lang}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+              e.preventDefault();
+              onGo(path);
+            }}
+          >
+            {lang === "en" ? "About Dara" : label}
+          </a>
+        ))}
+      </nav>
       <button type="button" onClick={() => goToSection("hero")}>
         Back to the top
       </button>

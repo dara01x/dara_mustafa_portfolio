@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   base: '/',
   server: {
     host: "::",
@@ -29,11 +29,8 @@ export default defineConfig({
     // Code splitting optimization
     rollupOptions: {
       output: {
-        manualChunks: {
-          // Vendor chunks
-          vendor: ['react', 'react-dom'],
-          icons: ['lucide-react'],
-        },
+        // Vendor chunks
+        manualChunks: isSsrBuild ? undefined : { vendor: ['react', 'react-dom'], icons: ['lucide-react'] },
       },
     },
     // Asset optimization
@@ -50,4 +47,4 @@ export default defineConfig({
       'lucide-react'
     ],
   },
-});
+}));

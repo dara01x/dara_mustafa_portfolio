@@ -11,7 +11,7 @@ import { hero, loadFile } from "./helmet/shape";
 import "./helmet-hero.css";
 
 const goTo = (id: string) => (e: MouseEvent) => {
-  e.preventDefault(); // the router owns the address after "#"
+  e.preventDefault(); // glides there instead, and keeps the address as it is
   goToSection(id);
 };
 
@@ -102,7 +102,7 @@ export const HelmetHero = () => {
   return (
     <section id="hero" className="hh" ref={root}>
       <header className="hh-header" ref={header}>
-        <a href="#/" onClick={goTo("hero")} aria-label="Dara Mustafa, home" className="hh-logo">
+        <a href="#hero" onClick={goTo("hero")} aria-label="Dara Mustafa, home" className="hh-logo">
           <svg viewBox="0 0 1086 440" aria-hidden="true">
             <path
               fillRule="evenodd"
@@ -110,7 +110,7 @@ export const HelmetHero = () => {
             />
           </svg>
         </a>
-        <a href="#/" onClick={goTo("contact")} className="hh-underlined">
+        <a href="#contact" onClick={goTo("contact")} className="hh-underlined">
           Let’s talk <ArrowUpRight aria-hidden="true" />
         </a>
       </header>
@@ -140,7 +140,7 @@ export const HelmetHero = () => {
           <span className="hh-now">Currently CTO at Gulsher Group.</span>
         </p>
         <div className="hh-buttons">
-          <a href="#/" onClick={goTo("projects")} className="hh-pill">
+          <a href="#projects" onClick={goTo("projects")} className="hh-pill">
             View my work <ArrowDownRight aria-hidden="true" />
           </a>
           <a href={resumePdf} download="Dara_Mustafa_Resume.pdf" className="hh-quiet">
@@ -149,14 +149,14 @@ export const HelmetHero = () => {
         </div>
         <nav ref={nav} aria-label="Main">
           {helmetLinks.map(({ id, name }) => (
-            <a key={id} className="hh-link" data-id={id} href="#/" onClick={goTo(id)}>
+            <a key={id} className="hh-link" data-id={id} href={`#${id}`} onClick={goTo(id)}>
               <span>
                 {name} <ArrowUpRight aria-hidden="true" />
               </span>
             </a>
           ))}
         </nav>
-        <a className="hh-scroll" href="#/" onClick={goTo("about")}>
+        <a className="hh-scroll" href="#about" onClick={goTo("about")}>
           Scroll to explore
           <i aria-hidden="true" />
         </a>

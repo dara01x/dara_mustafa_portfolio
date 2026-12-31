@@ -5,6 +5,7 @@ import { ProjectPage } from "@/components/pages/ProjectPage";
 import { paintOver } from "@/components/pages/wipe";
 import { works } from "@/components/pages/works";
 import { SEO } from "@/components/SEO";
+import { projectPath } from "@/seo/paths";
 
 export const ProjectDetail = () => {
   const { slug = "" } = useParams<{ slug: string }>();
@@ -19,18 +20,14 @@ export const ProjectDetail = () => {
   if (!project)
     return (
       <>
-        <SEO title="Project not found - Dara Mustafa" />
+        <SEO />
         <Lost what="Project" back="All projects" onBack={() => goHome("projects")} />
       </>
     );
   return (
     <>
-      <SEO
-        title={`${project.title} - Dara Mustafa`}
-        description={project.description}
-        keywords={`${project.technologies.join(", ")}, portfolio project`}
-      />
-      <ProjectPage key={slug} work={project} onOpen={(next) => paintOver(() => navigate(`/project/${next}`))} onClose={goHome} />
+      <SEO path={projectPath(slug)} />
+      <ProjectPage key={slug} work={project} onOpen={(next) => paintOver(() => navigate(projectPath(next)))} onClose={goHome} />
     </>
   );
 };

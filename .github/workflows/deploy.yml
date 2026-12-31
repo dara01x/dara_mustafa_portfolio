@@ -48,3 +48,12 @@ jobs:
     - name: Deploy to GitHub Pages
       id: deployment
       uses: actions/deploy-pages@v4
+
+    # Bing passes new pages on to Copilot and others. The key is public: it only proves that the site is ours.
+    - name: Tell the search engines with IndexNow about the pages
+      if: github.ref == 'refs/heads/main'
+      continue-on-error: true
+      run: |
+        grep -oP '(?<=<loc>)https://[^<]+' dist/sitemap.xml | jq -R . |
+          jq -s '{host: "daramustafa.dev", key: "cd9e9bb9c91107aac5da92fb584e8426", urlList: map(select(contains("/projects/") | not))}' |
+          curl -sS --fail-with-body -H 'Content-Type: application/json; charset=utf-8' -d @- https://api.indexnow.org/indexnow
