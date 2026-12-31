@@ -284,8 +284,9 @@ void main(){
     if(model.a>.002){
       vec3 m=film(release(model.rgb/model.a)+texture(glow,at).rgb*${alone ? ".14" : ".45"}),r1=sqrt(m),r2=sqrt(r1);
       m=.662*r1+.6841*r2-.3236*sqrt(r2)-.0225*m; // to the colours of a screen
-      float solid=model.a*(1.-smoothstep(sink.x,sink.y,y))*dawn;
-      ${alone ? "color=vec4(m,1.)*solid;" : "c=mix(c,mix(m,paper,.5*smoothstep(shade.x,shade.y,y)),solid);"}
+      ${alone ? "float solid=model.a*(1.-smoothstep(sink.x,sink.y,y))*dawn;" : ""}
+      // it turns into paper, and hides the brush stroke behind it until it is gone
+      ${alone ? "color=vec4(m,1.)*solid;" : "float gone=smoothstep(sink.x,sink.y,y);\n      c=mix(c,mix(m,paper,max(gone,.5*smoothstep(shade.x,shade.y,y))),model.a*dawn*(1.-smoothstep(.8,1.,gone)));"}
     }
   }
   ${alone ? "" : "color=vec4(c,1.);"}
