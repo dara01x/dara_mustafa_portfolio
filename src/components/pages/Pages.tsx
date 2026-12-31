@@ -7,13 +7,12 @@ import resumePdf from "@/assets/Dara_Mustafa_Resume.pdf";
 import { Letters } from "../hero/Letters";
 import { createLettering } from "../hero/helmet/lettering";
 import { goToSection } from "../hero/links";
-import { AllProjects } from "./AllProjects";
+import { Boards } from "./Boards";
 import { Keyboard } from "./Keyboard";
 import { Panels } from "./Panels";
 import { Postcard } from "./Postcard";
 import type { Open } from "./ProjectLink";
 import { RaceLine } from "./RaceLine";
-import { Ride } from "./Ride";
 import { Wall } from "./Wall";
 import { Wheel } from "./Wheel";
 import { about, contact, roles, whole } from "./content";
@@ -131,12 +130,10 @@ const Words = ({ list }: { list: string[] }) => (
 
 export const ProjectsPage = ({ onOpen }: Open) => (
   <section id="projects" className="pp pp-projects">
-    <Title strong="Featured" light="projects">
+    <Title strong="All" light="projects">
       A showcase of my latest work in full-stack development, AI integration, and modern web applications
     </Title>
-    <Ride name="Dara" onOpen={onOpen} />
-    <Title strong="All" light="projects" />
-    <AllProjects onOpen={onOpen} />
+    <Boards onOpen={onOpen} />
   </section>
 );
 

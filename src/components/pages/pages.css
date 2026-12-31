@@ -707,348 +707,165 @@ html body {
 }
 
 /* ------------------------------------------------------------------ projects */
-/* The box is as long as the ride. Its stage stays in the window while drive.ts moves the projects sideways past it.
-   Phones and tablets: the texts stand below the picture; low windows: beside it; wide windows: below it in columns. */
+/* A painted board for each kind. Its paper is cut by board.ts, as the shape follows the title. Only colours change when a
+   project is pointed at; nothing moves. */
 .pp-projects {
-  padding: 88px 0 40px; /* below the helmet button, which would cover the end of the title */
+  padding-inline: 0;
 }
 .pp-projects .pp-title {
   max-width: none;
   padding: 0 20px;
-  font-size: min(10.4vw, 58px);
 }
-.pp-projects .pp-title h2 {
-  white-space: nowrap;
-}
-.pp-projects .pp-title p {
-  max-width: 21em;
-}
-.pp-ride {
-  height: calc(100vh + (var(--n) - 1) * 62vh);
-  height: calc(100svh + (var(--n) - 1) * 62svh);
-  container-type: inline-size;
-}
-/* the stage has its project in the middle, so there is room above it: the title ends in there */
-@media (max-width: 999px) and (min-height: 561px) {
-  .pp-ride {
-    --pic: min((min(100vw - 48px, 560px) - 12px) / 1.22, 100svh - 372px);
-    margin-top: calc((100svh - 344px - var(--pic)) / -2);
-  }
-}
-.pp-stage {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  overflow: clip;
-}
-.pp-stage > canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.pp-stage > ol {
-  --wide: min(100cqw - 48px, 560px);
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: flex;
-  align-items: center;
-  gap: 34px;
-  height: 100%;
-  padding: 60px calc((100cqw - var(--wide)) / 2) 0; /* the helmet button is above */
-  will-change: transform;
-}
-.pp-stage > ol > li {
-  flex: none;
-  width: var(--wide);
+.pp-boards {
+  display: grid;
+  gap: clamp(26px, 3.4vw, 54px);
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: clamp(34px, 3.6vw, 60px) max(10px, 1.6vw) 0;
 }
 .pp-board {
+  position: relative;
+  padding: 0 clamp(12px, 2vw, 32px) clamp(12px, 2vw, 32px);
+}
+.pp-paint {
+  position: absolute;
+  inset: 0;
+  background: var(--orange) url("../../assets/paint.webp") 0 0 / 1480px;
+}
+.pp-board:nth-child(even) .pp-paint {
+  background-position: 0 -520px;
+}
+.pp-board h3 {
+  position: relative;
+  width: max-content;
+  margin: 0 0 clamp(12px, 1.7vw, 26px) clamp(0px, 4px - 0.2vw, 4px);
+  font-size: clamp(25px, 2.6vw, 40px);
+  font-weight: 760;
+  line-height: clamp(50px, 4.8vw, 74px);
+  letter-spacing: -0.035em;
+}
+.pp-board ul {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: clamp(14px, 1.5vw, 22px);
+}
+.pp-board a {
   display: block;
-  padding: 6px;
-  border-radius: 16px;
+  padding: 6px 6px 11px;
+  border-radius: 13px;
   background: var(--ink);
-  box-shadow: 0 24px 60px -18px rgb(40 18 5 / 0.4);
-  /* leans into its speed */
-  transform: skewX(calc(var(--lean, 0) * -7deg));
+  color: #fff;
+  font-size: 17px;
+  line-height: 1.25;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
 .pp-board img {
   display: block;
   width: 100%;
-  height: min((var(--wide) - 12px) / 1.22, 100svh - 372px);
-  border-radius: 11px;
-  object-fit: cover;
-  object-position: top;
-}
-.pp img.is-left {
-  object-position: left top;
-}
-.pp-told {
-  height: 272px;
-  padding-top: 32px;
-}
-.pp-ride h3 {
-  font-size: 29px;
-  font-weight: 750;
-  line-height: 1.04;
-  letter-spacing: -0.03em;
-}
-.pp-told .is-what {
-  margin-top: 5px;
-  color: var(--quiet);
-}
-.pp-told > p:not(.pp-go) {
-  max-width: 28em;
-  padding: 8px 30px 0 0;
-  line-height: 1.45;
-  text-wrap: pretty;
-}
-.pp-go {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 22px;
-  margin-top: 4px;
-}
-.pp-go a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35em;
-  min-height: 44px;
-  font-weight: 650;
-  white-space: nowrap;
-  transition: color 0.14s;
-}
-.pp-go a:hover {
-  color: #c74600;
-}
-.pp-lead {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.pp-lead .pp-cursor {
-  width: 70px;
-}
-@media (max-width: 620px) {
-  /* three of them side by side */
-  .pp-go:has(> :nth-child(3)) {
-    gap: 0 min(16px, 3.4vw);
-    font-size: min(15px, 4vw);
-  }
-}
-@media (min-width: 621px) {
-  .pp-stage > ol {
-    gap: 110px;
-  }
-}
-@media (max-height: 560px) and (min-width: 560px) and (max-width: 999px), (max-height: 430px) and (min-width: 1000px) {
-  .pp-stage > ol {
-    --wide: min(100cqw - 110px, 900px);
-    gap: 70px;
-    padding-top: 0;
-  }
-  .pp-stage > ol > li {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 28px;
-  }
-  .pp-board img {
-    height: min(var(--wide) * 0.36, 100svh - 130px);
-  }
-  .pp-told {
-    height: auto;
-    padding: 0;
-  }
-}
-@media (min-width: 1000px) {
-  .pp-projects {
-    padding-top: clamp(48px, 7vw, 110px);
-  }
-  .pp-projects .pp-title {
-    font-size: clamp(38px, 4.8vw, 80px);
-  }
-  .pp-projects .pp-title p {
-    max-width: 28em;
-  }
-  .pp-lead .pp-cursor {
-    width: clamp(85px, 6.8vw, 104px);
-  }
-}
-@media (min-width: 1000px) and (min-height: 431px) {
-  .pp-stage > ol {
-    --wide: min(72cqw, (100svh - 262px) * 1.86, 1240px);
-    gap: clamp(90px, 13cqw, 220px);
-    padding-top: 0;
-  }
-  .pp-board {
-    padding: 9px;
-    border-radius: 20px;
-  }
-  .pp-board img {
-    height: calc((var(--wide) - 18px) / 1.95);
-    border-radius: 12px;
-  }
-  .pp-told {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) auto;
-    align-items: start;
-    gap: 0 clamp(24px, 3.4vw, 56px);
-    height: 196px;
-    padding-top: clamp(38px, 6.4svh, 62px);
-    font-size: clamp(16px, 1.2vw, 19px);
-    line-height: 1.45;
-  }
-  .pp-ride h3 {
-    font-size: clamp(26px, 2.7vw, 44px);
-  }
-  .pp-told > p:not(.pp-go) {
-    padding: 0.4em 0 0;
-  }
-  .pp-go {
-    flex-direction: column;
-    margin-top: -2px;
-  }
-}
-/* the ride did not load: below each other */
-.pp-ride.is-plain,
-.is-plain .pp-stage {
   height: auto;
-  margin-top: 0;
-}
-.is-plain .pp-stage,
-.is-plain .pp-stage > ol {
-  position: static;
-}
-.is-plain .pp-stage > ol {
-  flex-direction: column;
-  gap: 48px;
-  height: auto;
-  padding-block: 60px;
-}
-
-/* every project by its name: with a mouse in two columns, with the picture of one of them beside it; without a mouse
-   each has a small picture */
-.pp-ride + .pp-title {
-  padding-top: clamp(56px, 10svh, 110px);
-}
-.pp-all {
-  padding: clamp(34px, 6svh, 64px) var(--edge) 0;
-}
-.pp-groups section {
-  break-inside: avoid;
-  padding-bottom: 40px;
-}
-.pp-groups h3 {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-bottom: 10px;
-  font-size: 22px;
-  font-weight: 750;
-  letter-spacing: -0.02em;
-}
-.pp-groups h3::before {
-  content: "";
-  width: 26px;
-  height: 8px;
-  background: var(--orange);
-  transform: skewX(-28deg);
-}
-.pp-groups a {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 76px;
-}
-.pp-groups img {
-  flex: none;
-  width: 104px;
-  height: 62px;
-  border: 3px solid var(--ink);
-  border-radius: 9px;
-  background: var(--ink);
+  margin-bottom: 9px;
+  border-radius: 8px;
+  aspect-ratio: 1.87;
+  background: #2a2624;
   object-fit: cover;
-  object-position: left top;
 }
-.pp-groups a b {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
-.pp-groups a span span {
+.pp-board :is(b, span) {
   display: block;
+  overflow: hidden;
+  padding: 0 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pp-board b {
+  font-weight: 700;
+}
+.pp-board span {
+  color: #cfc8c2;
+  transition: color 0.12s;
+}
+.pp-board a:focus-visible {
+  outline-color: var(--ink);
+  background: #fff;
+  color: var(--ink);
+}
+.pp-board a:focus-visible span {
   color: var(--quiet);
-  font-size: 16px;
-  line-height: 1.35;
 }
-@media (min-width: 621px) {
-  .pp-groups {
-    columns: 2;
-    column-gap: clamp(28px, 4vw, 60px);
-  }
-}
-.is-mouse {
-  display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-  gap: clamp(28px, 3.4vw, 64px);
-  padding-right: calc(var(--edge) * 0.5); /* the paint may leave the column */
-}
-.is-mouse .pp-groups {
-  column-gap: 8px;
-}
-.is-mouse .pp-groups h3 {
-  padding-left: 16px;
-  font-size: clamp(18px, 1.8vw, 22px);
-  white-space: nowrap;
-}
-.is-mouse .pp-groups a {
-  position: relative;
-  isolation: isolate;
-  min-height: 38px;
-  padding: 0 16px;
-  font-size: 16px;
-  white-space: nowrap;
-}
-.is-mouse .pp-groups a::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 1px 6px;
-  background: var(--orange);
-  opacity: 0;
-  transform: skewX(-14deg);
-}
-.is-mouse .pp-groups .is-on::before {
-  opacity: 1;
-}
-.is-mouse .pp-groups a span span {
-  display: none;
-}
-.pp-peek {
-  position: sticky;
-  top: max(92px, calc(50vh - 16vw)); /* the helmet button is above */
-  align-self: start;
-}
-.pp-peek p {
-  max-width: 30em;
-  min-height: 3em;
-  padding: 10px 5% 0 6.8%;
-  text-wrap: balance;
-}
-@media (min-width: 1360px) {
-  .is-mouse {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  }
-  .is-mouse .pp-groups a span span {
-    display: inline;
-    margin-left: 0.35em;
-  }
-  .is-mouse .pp-groups .is-on span span {
+@media (hover: hover) {
+  .pp-board a:hover {
+    background: #fff;
     color: var(--ink);
   }
+  .pp-board a:hover span {
+    color: var(--quiet);
+  }
+}
+@media (max-width: 1080px) {
+  .pp-board ul {
+    --columns: 2 !important;
+  }
+  .pp-board ul.is-odd {
+    --columns: 3 !important;
+  }
+}
+/* a phone on its side */
+@media (min-width: 780px) and (max-width: 1080px) and (max-height: 500px) {
+  .pp-board ul:not(.is-odd) {
+    --columns: 4 !important;
+  }
+  .pp-board a {
+    font-size: 15px;
+  }
+}
+@media (max-width: 620px) {
+  .pp-board h3 {
+    font-size: min(6.3vw, 27px);
+  }
+  .pp-board ul,
+  .pp-board ul.is-odd {
+    --columns: 2 !important;
+    gap: 10px;
+  }
+  .pp-board a {
+    padding: 4px 4px 9px;
+    border-radius: 11px;
+    font-size: clamp(13px, 3.8vw, 15px);
+    letter-spacing: -0.015em;
+  }
+  .pp-board img {
+    margin-bottom: 7px;
+    border-radius: 7px;
+    aspect-ratio: 1.6;
+    object-position: left top;
+  }
+  .pp-board :is(b, span) {
+    padding: 0 1px 0 4px;
+  }
+  /* the first one is as wide as two, so that no gap is left */
+  .pp-board .is-odd li:first-child {
+    grid-column: 1 / -1;
+  }
+  .pp-board .is-odd li:first-child img {
+    aspect-ratio: 1.87;
+  }
+}
+@media (max-width: 380px) {
+  .pp-projects {
+    padding-top: 84px; /* below the helmet button, which would touch the title */
+  }
+}
+/* very small phones: the words may take two lines */
+@media (max-width: 350px) {
+  .pp-board :is(b, span) {
+    white-space: normal;
+  }
+}
+
+.pp img.is-left {
+  object-position: left top;
 }
 
 /* the paint that covers the window on the way into a project and back; above everything else */

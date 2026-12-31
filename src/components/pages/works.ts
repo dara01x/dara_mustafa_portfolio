@@ -5,10 +5,10 @@ import { projectsData, type ProjectGroup } from "@/data/projects";
 interface Look {
   /** The name, and what it is, where the title is not written as "Name — what it is". */
   name?: [string, string];
-  /** What it is in a few words, for the list of all projects. */
+  /** What it is in a few words, for the boards: one line on phones, so up to 22 letters. */
   brief?: string;
-  /** Its pictures in public/projects; the first one is the main one, whose most telling part is also in
-   * small/ (960 pixels wide, for the list of all projects) and in thumb/ (288, for the same list on phones). */
+  /** Its pictures in public/projects; the first one is the main one. In small/, under the name of the first, is the one
+   * for the boards: the most telling part, and brighter where it is nearly black. */
   shots: string[];
   /** Close-ups for single features: the picture, and how that feature begins in the project's list. */
   parts?: [string, string][];
@@ -21,18 +21,6 @@ interface Look {
   /** As white as the page, so it needs orange all around. */
   light?: boolean;
 }
-/** The projects of the ride, in this order. All others are only in the list below it. */
-const RIDE = [
-  "hivi-hospital-management",
-  "wan-hotel",
-  "kurdray-xray-detection",
-  "ais-cafeteria",
-  "wan-lounge",
-  "shaheen-market",
-  "k-engineer-career-platform",
-  "vonex",
-  "gulsher-group-platform",
-];
 const GROUPS: [ProjectGroup, string][] = [
   ["hotels", "Hotels & food"],
   ["shops", "Shops & services"],
@@ -135,6 +123,7 @@ const LOOKS: Record<string, Look> = {
     mobile: "phone-wan-lounge",
   },
   "ais-cafeteria": {
+    brief: "School cafeteria",
     shots: ["ais", "ais-1"],
     parts: [["ais-1", "Card scanner"]],
     mobile: "phone-ais",
@@ -206,6 +195,7 @@ const LOOKS: Record<string, Look> = {
     left: true,
   },
   "nawafith-alemaar": {
+    brief: "Smart meters",
     shots: ["meter", "meter-1"],
     parts: [["meter-1", "Map of all meters"]],
     mobile: "phone-meter",
@@ -260,11 +250,9 @@ const LOOKS: Record<string, Look> = {
 };
 const file = (name: string) => `/projects/${name}.webp`;
 
-/** Its place among all: first the ride, then group by group. */
-const place = ({ slug, group }: { slug: string; group: ProjectGroup }) =>
-  RIDE.includes(slug) ? RIDE.indexOf(slug) : RIDE.length + GROUPS.findIndex(([id]) => id === group);
-
-export const works = [...projectsData].sort((a, b) => place(a) - place(b)).map((project) => {
+/** Board after board, and on each as in data/projects.ts, so that what belongs together stands together. */
+const inOrder = GROUPS.flatMap(([id]) => projectsData.filter(({ group }) => group === id));
+export const works = inOrder.map((project) => {
   const look = LOOKS[project.slug];
   const [name, what = ""] = look?.name ?? project.title.split(/ [—–] /);
   return {
@@ -273,7 +261,6 @@ export const works = [...projectsData].sort((a, b) => place(a) - place(b)).map((
     what,
     brief: look?.brief ?? what,
     small: look ? file(`small/${look.shots[0]}`) : project.image,
-    thumb: look ? file(`thumb/${look.shots[0]}`) : project.image,
     shots: look ? look.shots.map(file) : [project.image],
     parts: (look?.parts ?? []).flatMap(([shot, begins]) => {
       const feature = project.features.find((text) => text.startsWith(begins));
@@ -287,10 +274,4 @@ export const works = [...projectsData].sort((a, b) => place(a) - place(b)).map((
 });
 export type Work = (typeof works)[number];
 
-export const featured = works.filter(({ slug }) => RIDE.includes(slug));
-/** In each group as in data/projects.ts, so that what belongs together stands together. */
-export const groups = GROUPS.map(([id, name]) => ({
-  id,
-  name,
-  works: projectsData.filter(({ group }) => group === id).map(({ slug }) => works.find((work) => work.slug === slug)!),
-}));
+export const groups = GROUPS.map(([id, name]) => ({ id, name, works: works.filter(({ group }) => group === id) }));
