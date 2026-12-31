@@ -1,7 +1,7 @@
 {
-  "name": "Dara Mustafa Saleem - Full Stack Developer",
+  "name": "Dara Mustafa | Programmer & Software Developer in Duhok, Kurdistan, Iraq",
   "short_name": "Dara Mustafa",
-  "description": "Experienced Full Stack Developer specializing in React, TypeScript, Node.js, and modern web technologies.",
+  "description": "Programmer and software developer in Duhok, Kurdistan Region of Iraq, and CTO at Gulsher Group.",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -12,6 +12,12 @@
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/favicon.svg",
