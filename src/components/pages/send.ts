@@ -1,15 +1,20 @@
 import emailjs from "@emailjs/browser";
 
 /**
- * Sends the contact form with EmailJS. The keys come from the .env file (see .env.example), for the official site from
- * the secrets of the repository (see deploy.yml). Fails without them.
+ * The EmailJS account that delivers the contact form. These three are no secrets: every browser that sends the form sees
+ * them. Other ones can be given in the .env file (see .env.example). The private key never belongs in here.
  */
+const env = import.meta.env;
+const SERVICE = env.VITE_EMAILJS_SERVICE_ID || "service_0syx6pi";
+const TEMPLATE = env.VITE_EMAILJS_TEMPLATE_ID || "template_e28hgpm";
+const PUBLIC_KEY = env.VITE_EMAILJS_PUBLIC_KEY || "dO3w1v-UUjFHBZHa8";
+
+/** Sends the contact form with EmailJS. */
 export const sendMessage = async (form: FormData) => {
   const read = (name: string) => String(form.get(name) ?? "").trim();
-  const env = import.meta.env;
   await emailjs.send(
-    env.VITE_EMAILJS_SERVICE_ID,
-    env.VITE_EMAILJS_TEMPLATE_ID,
+    SERVICE,
+    TEMPLATE,
     {
       from_name: read("name"),
       from_email: read("email"),
@@ -18,6 +23,6 @@ export const sendMessage = async (form: FormData) => {
       to_name: "Dara Mustafa",
       reply_to: read("email"),
     },
-    env.VITE_EMAILJS_PUBLIC_KEY,
+    PUBLIC_KEY,
   );
 };
