@@ -30,7 +30,7 @@ const RIDE = [
   "wan-lounge",
   "shaheen-market",
   "k-engineer-career-platform",
-  "pling-energy",
+  "vonex",
   "gulsher-group-platform",
 ];
 const GROUPS: [ProjectGroup, string][] = [
@@ -177,38 +177,6 @@ const LOOKS: Record<string, Look> = {
     ],
     mobile: "phone-amb",
   },
-  "amb-barber-till": {
-    shots: ["amb-till", "amb-till-1", "amb-till-2"],
-    parts: [
-      ["amb-till-1", "Appointments from"],
-      ["amb-till-2", "Earnings, costs"],
-    ],
-    light: true,
-  },
-  "barber-schedule": { shots: ["schedule"], mobile: "phone-schedule", light: true },
-  "jehan-copy": {
-    shots: ["jehan", "jehan-1", "jehan-2"],
-    parts: [
-      ["jehan-1", "Study booklets"],
-      ["jehan-2", "Price list"],
-    ],
-    mobile: "phone-jehan",
-    light: true,
-  },
-  "pling-energy": {
-    shots: ["pling", "pling-2", "pling-4"],
-    parts: [
-      ["pling-2", "Every flavour"],
-      ["pling-3", "Eight flavours"],
-    ],
-    mobile: "phone-pling",
-  },
-  "high-wood": {
-    shots: ["highwood", "highwood-1"],
-    parts: [["highwood-1", "Collections for"]],
-    mobile: "phone-highwood",
-    left: true,
-  },
   "gulsher-hr": {
     shots: ["gulsher-hr", "gulsher-hr-1", "gulsher-hr-2"],
     parts: [
@@ -264,21 +232,6 @@ const LOOKS: Record<string, Look> = {
     left: true,
   },
   "vonex-flow": { shots: ["vonex-flow"], mobile: "phone-vonex-flow", left: true },
-  "smart-dental-center": {
-    shots: ["dental", "dental-1"],
-    parts: [["dental-1", "Treatments, each"]],
-    mobile: "phone-dental",
-    left: true,
-  },
-  auk: {
-    shots: ["auk", "auk-1", "auk-2"],
-    parts: [
-      ["auk-1", "Campus pages"],
-      ["auk-2", "Colleges, each"],
-    ],
-    mobile: "phone-auk",
-    left: true,
-  },
   "ai-course": {
     shots: ["ai-course", "ai-course-1"],
     parts: [
@@ -303,12 +256,6 @@ const LOOKS: Record<string, Look> = {
     mobile: "phone-dealerflow",
     left: true,
     light: true,
-  },
-  atlas: {
-    shots: ["atlas", "atlas-1"],
-    parts: [["atlas-1", "Quests for every"]],
-    mobile: "phone-atlas",
-    left: true,
   },
 };
 const file = (name: string) => `/projects/${name}.webp`;
