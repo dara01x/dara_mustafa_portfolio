@@ -7,8 +7,9 @@ import { works } from "@/components/pages/works";
 import { SITE, projectPath } from "./paths";
 import type { Head } from "./head";
 
-/** The day the content last really changed. Search engines trust it as long as it is true. */
-export const UPDATED = "2026-12-31";
+/** When the content last really changed. Search engines trust it as long as it is true.
+ * Google wants the time and the time zone too; the sitemap takes only the day. */
+export const UPDATED = "2026-12-31T21:06:31+00:00";
 
 const skills = tools.map(({ name }) => name);
 const ID = { "@id": `${SITE}/#person` };

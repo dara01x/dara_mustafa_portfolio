@@ -60,7 +60,7 @@ ${pages
     return [
       "  <url>",
       `    <loc>${SITE}${path}</loc>`,
-      `    <lastmod>${UPDATED}</lastmod>`,
+      `    <lastmod>${UPDATED.slice(0, 10)}</lastmod>`,
       ...(translated ? profiles.map((each) => `    <xhtml:link rel="alternate" hreflang="${each.lang}" href="${SITE}${each.path}" />`) : []),
       ...(work ? [`    <image:image><image:loc>${SITE}${work.shot}</image:loc></image:image>`] : []),
       "  </url>",
